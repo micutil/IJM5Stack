@@ -3,9 +3,19 @@
 
 #include <Arduino.h>
 
+// LED types:
+// 0 = Virtual (shown on LCD status bar)
+// 1 = WS2812/SK6812 RGB LED via RMT
+// 2 = Simple GPIO LED (Active LOW)
+#define IJ_LED_TYPE_VIRTUAL   0
+#define IJ_LED_TYPE_RGB       1
+#define IJ_LED_TYPE_GPIO_LOW  2
+
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
   // M5Stamp C3U Mate (ESP32-C3 RISC-V)
   #define IJ_BOARD_NAME      "M5Stamp C3U"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
   #define IJ_LED_PIN         2
   #define IJ_LED_COUNT       1
   #define IJ_LED_BRIGHTNESS  48
@@ -20,16 +30,78 @@
   static const uint8_t kInPins[4]  = {7, 10, 4, 5};
   static const uint8_t kAnaPins[6] = {0, 1, 0, 3, 4, 5};
 
+#elif defined(ARDUINO_m5stack_atoms3)
+  // M5AtomS3 (ESP32-S3, 0.85" 128x128 LCD)
+  #define IJ_BOARD_NAME      "M5AtomS3"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         41
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         2
+  #define IJ_I2C_SCL         1
+  #define IJ_UART_TX         6
+  #define IJ_UART_RX         5
+  #define IJ_BUZZER_PIN      7
+  static const uint8_t kOutPins[6] = {5, 6, 7, 8, 38, 39};
+  static const uint8_t kInPins[4]  = {1, 2, 8, 38};
+  static const uint8_t kAnaPins[6] = {5, 6, 5, 7, 8, 1};
+
+#elif defined(ARDUINO_m5stack_stickc_plus)
+  // M5StickC Plus (ESP32-PICO-D4, 1.14" 135x240 LCD, Buzzer, Red LED)
+  #define IJ_BOARD_NAME      "M5StickC Plus"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_GPIO_LOW
+  #define IJ_LED_PIN         10
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         37
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         32
+  #define IJ_I2C_SCL         33
+  #define IJ_UART_TX         0
+  #define IJ_UART_RX         26
+  #define IJ_BUZZER_PIN      2
+  static const uint8_t kOutPins[6] = {0, 26, 2, 25, 32, 33};
+  static const uint8_t kInPins[4]  = {39, 36, 32, 33};
+  static const uint8_t kAnaPins[6] = {36, 32, 36, 33, 25, 26};
+
+#elif defined(ARDUINO_m5stack_core)
+  // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
+  #define IJ_BOARD_NAME      "M5Stack Core"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         39
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         21
+  #define IJ_I2C_SCL         22
+  #define IJ_UART_TX         17
+  #define IJ_UART_RX         16
+  #define IJ_BUZZER_PIN      25
+  static const uint8_t kOutPins[6] = {2, 5, 25, 26, 16, 17};
+  static const uint8_t kInPins[4]  = {38, 37, 35, 36};
+  static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 2};
+
 #else
   // M5Atom Lite / M5Atom Matrix (ESP32-PICO-D4)
   #define IJ_BOARD_NAME      "M5Atom Lite/Matrix"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
   #define IJ_LED_PIN         27
   #define IJ_LED_COUNT       25   // Works for both Atom Lite (1 LED) and Atom Matrix (5x5=25 LEDs)
-  #define IJ_LED_BRIGHTNESS  24   // Safe brightness for 25-LED Matrix
-  #define IJ_BTN_PIN         39   // Input-only pin with external 10k pull-up on M5Atom
+  #define IJ_LED_BRIGHTNESS  24
+  #define IJ_BTN_PIN         39
   #define IJ_BTN_PULLUP      0
-  #define IJ_I2C_SDA         26   // Grove Port
-  #define IJ_I2C_SCL         32   // Grove Port
+  #define IJ_I2C_SDA         26
+  #define IJ_I2C_SCL         32
   #define IJ_UART_TX         22
   #define IJ_UART_RX         19
   #define IJ_BUZZER_PIN      23

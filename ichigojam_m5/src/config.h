@@ -14,6 +14,12 @@
 #define IJB_VER_STR 1.4
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 RISC-V)\n"
+#elif defined(ARDUINO_m5stack_atoms3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 AtomS3)\n"
+#elif defined(ARDUINO_m5stack_stickc_plus)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickC+)\n"
+#elif defined(ARDUINO_m5stack_core)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Core)\n"
 #else
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Atom)\n"
 #endif

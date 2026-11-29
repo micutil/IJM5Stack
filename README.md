@@ -9,6 +9,9 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 - `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
 - `release/m5stamp_c3u/`: M5Stamp C3U 用ビルド済みバイナリ一式
 - `release/m5atom/`: M5Atom Lite / Matrix 用ビルド済みバイナリ一式
+- `release/m5atoms3/`: M5AtomS3 用ビルド済みバイナリ一式（LCD 表示対応）
+- `release/m5stickc_plus/`: M5StickC Plus 用ビルド済みバイナリ一式（LCD 表示・内蔵ブザー・赤 LED 対応）
+- `release/m5stack_core/`: M5Stack Core / Basic 用ビルド済みバイナリ一式（LCD 表示・内蔵スピーカー対応）
 
 ## 対応ボード＆ピン対応表
 
@@ -39,6 +42,20 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 | `I2CR` / `I2CW` | **SDA=G26, SCL=G32** | Grove 端子 I2C |
 | 外部 `UART` / `BPS` | **TX=G22, RX=G19** | `Serial1` |
 | `BEEP` / `PLAY` | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 3. M5AtomS3 (`m5stack:esp32:atoms3:CDCOnBoot=cdc`)
+- **LCD**: 内蔵 0.85" 128×128 に 32×24 テキストを自動縮小表示（右上に仮想 `LED` インジケータ表示）
+- **`BTN()`**: GPIO 41 / **`I2C` (Grove)**: SDA=G2, SCL=G1 / **`OUT1〜6`**: G5, G6, G7, G8, G38, G39 / **`BEEP`**: G7
+
+### 4. M5StickC Plus (`m5stack:esp32:stickc_plus`)
+- **LCD**: 内蔵 1.14" 240×135（横向き）に 32×24 テキスト表示
+- **`LED n`**: 内蔵赤色 LED (GPIO 10) / **`BTN()`**: BtnA (GPIO 37) / **`BEEP`/`PLAY`**: 内蔵ブザー (GPIO 2)
+- **`I2C` (Grove)**: SDA=G32, SCL=G33 / **`OUT1〜6`**: G0, G26, G2, G25, G32, G33 / **`IN1〜4`**: G39(BtnB), G36, G32, G33
+
+### 5. M5Stack Core / Basic (`m5stack:esp32:core`)
+- **LCD**: 内蔵 2.0" 320×240 に 32×24 テキストを 1:1（256×192）中央表示（右上に仮想 `LED` インジケータ表示）
+- **`BTN()`**: BtnA (GPIO 39) / **`BEEP`/`PLAY`**: 内蔵スピーカー (GPIO 25)
+- **`I2C` (Port A)**: SDA=G21, SCL=G22 / **`OUT1〜6`**: G2, G5, G25, G26, G16, G17 / **`IN1〜4`**: G38(BtnB), G37(BtnC), G35, G36
 
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。

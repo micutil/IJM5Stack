@@ -20,6 +20,9 @@ static int g_sound_freq = 0;
 static bool g_sound_on = false;
 static uint32_t g_last_psg_ms = 0;
 
+static uint32_t g_virtual_led_rgb = 0;
+
+#if IJ_LED_TYPE == IJ_LED_TYPE_RGB
 static rmt_obj_t* g_rmt_led = NULL;
 static bool g_rmt_init = false;
 
@@ -56,6 +59,16 @@ static void ws2812_send_grb(const uint8_t* grb, int num_leds) {
     }
   }
   rmtWrite(g_rmt_led, led_data, idx);
+}
+#endif
+
+static uint8_t in_pin_mode(uint8_t pin) {
+#if defined(CONFIG_IDF_TARGET_ESP32)
+  // On classic ESP32, GPIO 34..39 are input-only without internal pull-up
+  return (pin >= 34) ? INPUT : INPUT_PULLUP;
+#else
+  return INPUT_PULLUP;
+#endif
 }
 
 static void ensure_buzzer_init(void) {
@@ -140,19 +153,26 @@ extern "C" {
     }
   }
 
+  uint32_t ij_get_virtual_led_rgb(void) {
+    return g_virtual_led_rgb;
+  }
+
   void ij_led_set(int st) {
     uint8_t b = IJ_LED_BRIGHTNESS;
     uint8_t g = 0, r = 0, bl = 0;
     switch (st) {
       case 0: break;
-      case 1: r = b; break;                      // Red (IchigoJam standard)
-      case 2: g = b; break;                      // Green
-      case 3: r = b; g = (uint8_t)(b * 3 / 4); break; // Yellow
-      case 4: bl = b; break;                     // Blue
-      case 5: r = b; bl = b; break;              // Magenta
-      case 6: g = b; bl = b; break;              // Cyan
-      default: r = b; g = b; bl = b; break;      // White
+      case 1: r = b; break;
+      case 2: g = b; break;
+      case 3: r = b; g = (uint8_t)(b * 3 / 4); break;
+      case 4: bl = b; break;
+      case 5: r = b; bl = b; break;
+      case 6: g = b; bl = b; break;
+      default: r = b; g = b; bl = b; break;
     }
+    g_virtual_led_rgb = ((uint32_t)r << 16) | ((uint32_t)g << 8) | bl;
+
+#if IJ_LED_TYPE == IJ_LED_TYPE_RGB
     uint8_t buf[IJ_LED_COUNT * 3];
     for (int i = 0; i < IJ_LED_COUNT; i++) {
       buf[i * 3 + 0] = g;
@@ -160,10 +180,20 @@ extern "C" {
       buf[i * 3 + 2] = bl;
     }
     ws2812_send_grb(buf, IJ_LED_COUNT);
+#elif IJ_LED_TYPE == IJ_LED_TYPE_GPIO_LOW
+    pinMode(IJ_LED_PIN, OUTPUT);
+    digitalWrite(IJ_LED_PIN, st ? LOW : HIGH);
+#endif
   }
 
   void ij_ws_led(int nled, int repeat, const int16_t* arr, int max_len) {
-    if (!arr || nled <= 0 || repeat <= 0) return;
+    if (!arr || nled <= 0 || repeat <= 0 || max_len < 3) return;
+    uint8_t g0 = (uint8_t)constrain(arr[0], 0, 255);
+    uint8_t r0 = (uint8_t)constrain(arr[1], 0, 255);
+    uint8_t b0 = (uint8_t)constrain(arr[2], 0, 255);
+    g_virtual_led_rgb = ((uint32_t)r0 << 16) | ((uint32_t)g0 << 8) | b0;
+
+#if IJ_LED_TYPE == IJ_LED_TYPE_RGB
     uint8_t buf[IJ_LED_COUNT * 3];
     memset(buf, 0, sizeof(buf));
     int total = 0;
@@ -171,15 +201,16 @@ extern "C" {
       for (int i = 0; i < nled && total < IJ_LED_COUNT; i++) {
         int base = i * 3;
         if (base + 2 >= max_len) break;
-        buf[total * 3 + 0] = (uint8_t)constrain(arr[base + 0], 0, 255); // G
-        buf[total * 3 + 1] = (uint8_t)constrain(arr[base + 1], 0, 255); // R
-        buf[total * 3 + 2] = (uint8_t)constrain(arr[base + 2], 0, 255); // B
+        buf[total * 3 + 0] = (uint8_t)constrain(arr[base + 0], 0, 255);
+        buf[total * 3 + 1] = (uint8_t)constrain(arr[base + 1], 0, 255);
+        buf[total * 3 + 2] = (uint8_t)constrain(arr[base + 2], 0, 255);
         total++;
       }
     }
     if (total > 0) {
       ws2812_send_grb(buf, total);
     }
+#endif
   }
 
   int ij_btn_get(void) {
@@ -196,7 +227,7 @@ extern "C" {
       pinMode(kOutPins[i], INPUT);
     }
     for (int i = 0; i < 4; i++) {
-      pinMode(kInPins[i], INPUT_PULLUP);
+      pinMode(kInPins[i], in_pin_mode(kInPins[i]));
     }
     pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
   }
@@ -229,11 +260,10 @@ extern "C" {
   int ij_in_get(void) {
     int val = 0;
     for (int i = 0; i < 4; i++) {
-      // IN3/IN4 share pins with OUT4/OUT5 when configured as output
       if ((i == 2 && g_out_active[3]) || (i == 3 && g_out_active[4])) {
         if (digitalRead(kInPins[i])) val |= (1 << i);
       } else {
-        pinMode(kInPins[i], INPUT_PULLUP);
+        pinMode(kInPins[i], in_pin_mode(kInPins[i]));
         if (digitalRead(kInPins[i])) val |= (1 << i);
       }
     }
@@ -242,7 +272,7 @@ extern "C" {
 
   int ij_ana_get(int n) {
     if (n < 0 || n >= 6) return 0;
-    return analogRead(kAnaPins[n]) >> 2; // 12-bit (0..4095) -> 10-bit (0..1023)
+    return analogRead(kAnaPins[n]) >> 2;
   }
 
   void ij_pwm_set(int port, int plen, int len) {
