@@ -160,34 +160,38 @@ static void mj_handle_command(const String& cmd_raw) {
     return;
   }
 
-  if (!cmd.startsWith("MJ ")) return;
+  String upper = cmd;
+  upper.toUpperCase();
+  if (!upper.startsWith("MJ ")) return;
   String arg = cmd.substring(3);
   arg.trim();
+  String argU = arg;
+  argU.toUpperCase();
 
-  if (arg == "MJVER") {
+  if (argU == "MJVER") {
     mj_reply_comment("MicJack-M5 1.4");
-  } else if (arg == "PCT") {
+  } else if (argU == "PCT") {
     mj_reply_comment(WiFi.status() == WL_CONNECTED ? "1" : "0");
-  } else if (arg == "LIP") {
+  } else if (argU == "LIP") {
     mj_reply_comment(WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "0.0.0.0");
-  } else if (arg == "MAC" || arg == "MACADDR") {
+  } else if (argU == "MAC" || argU == "MACADDR") {
     mj_reply_comment(WiFi.macAddress());
-  } else if (arg == "SSID") {
+  } else if (argU == "SSID") {
     if (g_mj_prefs.begin("micjack", true)) {
       String s = g_mj_prefs.getString("ssid", "");
       g_mj_prefs.end();
       mj_reply_comment(s);
     }
-  } else if (arg == "APD") {
+  } else if (argU == "APD") {
     WiFi.disconnect(false);
     mj_reply_comment("DISCONNECTED");
-  } else if (arg == "APL") {
+  } else if (argU == "APL") {
     int n = WiFi.scanNetworks();
     for (int i = 0; i < n && i < 16; i++) {
       mj_reply_comment(WiFi.SSID(i) + " (" + String(WiFi.RSSI(i)) + "dBm)");
     }
     WiFi.scanDelete();
-  } else if (arg.startsWith("APC ") || arg.startsWith("APS ")) {
+  } else if (argU.startsWith("APC ") || argU.startsWith("APS ")) {
     String rest = arg.substring(4);
     rest.trim();
     int sp = rest.indexOf(' ');
@@ -211,21 +215,21 @@ static void mj_handle_command(const String& cmd_raw) {
     } else {
       mj_reply_comment("ERR: CONNECT TIMEOUT");
     }
-  } else if (arg.startsWith("GETS ")) {
+  } else if (argU.startsWith("GETS ")) {
     mj_http_get(arg.substring(5), true);
-  } else if (arg.startsWith("GET ")) {
+  } else if (argU.startsWith("GET ")) {
     mj_http_get(arg.substring(4), false);
-  } else if (arg.startsWith("POSTS START ")) {
+  } else if (argU.startsWith("POSTS START ")) {
     g_mj_post_url = arg.substring(12);
     g_mj_post_body = "";
     g_mj_post_ssl = true;
     g_mj_posting = true;
-  } else if (arg.startsWith("POST START ")) {
+  } else if (argU.startsWith("POST START ")) {
     g_mj_post_url = arg.substring(11);
     g_mj_post_body = "";
     g_mj_post_ssl = false;
     g_mj_posting = true;
-  } else if (arg.startsWith("UDP ")) {
+  } else if (argU.startsWith("UDP ")) {
     if (WiFi.status() != WL_CONNECTED) {
       mj_reply_comment("ERR: WiFi not connected");
       return;
@@ -247,7 +251,7 @@ static void mj_handle_command(const String& cmd_raw) {
         mj_reply_comment("ERR: UDP FAIL");
       }
     }
-  } else if (arg == "NTP") {
+  } else if (argU == "NTP") {
     if (WiFi.status() != WL_CONNECTED) {
       mj_reply_comment("ERR: WiFi not connected");
       return;
@@ -283,7 +287,7 @@ void ij_micjack_feed_byte(uint8_t b) {
     if (g_mj_pos > 0) {
       g_mj_line[g_mj_pos] = '\0';
       g_mj_pos = 0;
-      if (g_mj_posting || strncmp(g_mj_line, "MJ ", 3) == 0) {
+      if (g_mj_posting || strncasecmp(g_mj_line, "MJ ", 3) == 0) {
         mj_handle_command(String(g_mj_line));
       }
     }
