@@ -12,7 +12,11 @@
 #define PSG_TRUE_TONE
 
 #define IJB_VER_STR 1.4
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 RISC-V)\n"
+#else
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Atom)\n"
+#endif
 
 #define VER_PLATFORM PLATFORM_CONSOLE
 #define USE_EXTENSION

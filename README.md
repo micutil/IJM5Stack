@@ -7,9 +7,12 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 - `console/`: コンソール向け共通ヘッダ
 - `ichigojam_m5/`: M5Stamp C3U Mate (ESP32-C3) 向け Arduino / PlatformIO ファームウェア
 - `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
-- `release/m5stamp_c3u/`: ビルド済みバイナリ一式（`esptool` ですぐ書き込み可能）
+- `release/m5stamp_c3u/`: M5Stamp C3U 用ビルド済みバイナリ一式
+- `release/m5atom/`: M5Atom Lite / Matrix 用ビルド済みバイナリ一式
 
-## M5Stamp C3U Mate ピン対応表
+## 対応ボード＆ピン対応表
+
+### 1. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`)
 | IchigoJam 機能 | M5Stamp C3U ピン | 仕様・備考 |
 | :--- | :--- | :--- |
 | コンソール入出力 | **USB-C** (GPIO18/19) | `115200bps` USB-CDC（`IJUtilities` の `Echo back` は OFF 推奨） |
@@ -22,6 +25,20 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 | `I2CR` / `I2CW` | **SDA=G8, SCL=G10** | `Wire` 経由 |
 | 外部 `UART` / `BPS` | **TX=G21, RX=G20** | `Serial1`（`UART 1,1` 等で有効化） |
 | `BEEP` / `PLAY` | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 2. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`)
+| IchigoJam 機能 | M5Atom ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール入出力 | **USB-C** (`115200bps`) | そのまま接続可（`IJUtilities` の `Echo back` は OFF 推奨） |
+| `LED n` | **GPIO 27** (SK6812) | Lite=1個、Matrix=5×5（25個）を7色点灯/消灯 |
+| `WS.LED n, [m]` | **GPIO 27** (SK6812) | `[0]`=G, `[1]`=R, `[2]`=B … 最大25個個別制御可（Matrix対応） |
+| `BTN()` | **GPIO 39** | 本体ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G22, G19, G23, G33, G21, G25** | `OUT 1,1` / `OUT n` / `OUT 7,n` / `PWM` |
+| `IN1` 〜 `IN4` | **G26, G32, G33, G25** | G26/G32 は Grove 端子 |
+| `ANA(n)` | **G33, G32, G25** | `ANA(0)`/`ANA()`=G33, `ANA(1)`=G32, `ANA(5)`=G25 |
+| `I2CR` / `I2CW` | **SDA=G26, SCL=G32** | Grove 端子 I2C |
+| 外部 `UART` / `BPS` | **TX=G22, RX=G19** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。

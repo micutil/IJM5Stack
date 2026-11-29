@@ -1,21 +1,11 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <Wire.h>
+#include "board_config.h"
 
 static Preferences g_prefs;
 
-// M5Stamp C3U Mate (ESP32-C3) Pin Assignments
-static const uint8_t kLedPin = 2;       // Onboard SK6812 RGB LED
-static const uint8_t kBtnPin = 9;       // Onboard Button (Active LOW)
-static const uint8_t kI2cSdaPin = 8;
-static const uint8_t kI2cSclPin = 10;
-static const uint8_t kUartTxPin = 21;
-static const uint8_t kUartRxPin = 20;
-static const uint8_t kBuzzerPin = 3;    // Shared with OUT3 when BEEP/PLAY is used
 static const uint8_t kBuzzerChannel = 7;
-
-static const uint8_t kOutPins[6] = {0, 1, 3, 4, 5, 6}; // OUT1..OUT6
-static const uint8_t kInPins[4]  = {7, 10, 4, 5};      // IN1..IN4
 
 static bool g_pwm_active[6] = {false};
 static bool g_out_active[6] = {false};
@@ -29,6 +19,44 @@ static bool g_sound_init = false;
 static int g_sound_freq = 0;
 static bool g_sound_on = false;
 static uint32_t g_last_psg_ms = 0;
+
+static rmt_obj_t* g_rmt_led = NULL;
+static bool g_rmt_init = false;
+
+static void ws2812_send_grb(const uint8_t* grb, int num_leds) {
+  if (num_leds <= 0 || num_leds > IJ_LED_COUNT) return;
+  if (!g_rmt_init) {
+    g_rmt_led = rmtInit(IJ_LED_PIN, RMT_TX_MODE, RMT_MEM_64);
+    if (g_rmt_led != NULL) {
+      rmtSetTick(g_rmt_led, 100);
+    }
+    g_rmt_init = true;
+  }
+  if (!g_rmt_led) return;
+
+  rmt_data_t led_data[IJ_LED_COUNT * 24];
+  int idx = 0;
+  for (int p = 0; p < num_leds; p++) {
+    for (int c = 0; c < 3; c++) {
+      uint8_t val = grb[p * 3 + c];
+      for (int bit = 7; bit >= 0; bit--) {
+        if (val & (1 << bit)) {
+          led_data[idx].level0 = 1;
+          led_data[idx].duration0 = 8;
+          led_data[idx].level1 = 0;
+          led_data[idx].duration1 = 4;
+        } else {
+          led_data[idx].level0 = 1;
+          led_data[idx].duration0 = 4;
+          led_data[idx].level1 = 0;
+          led_data[idx].duration1 = 8;
+        }
+        idx++;
+      }
+    }
+  }
+  rmtWrite(g_rmt_led, led_data, idx);
+}
 
 static void ensure_buzzer_init(void) {
   if (!g_sound_init) {
@@ -98,7 +126,7 @@ extern "C" {
     g_uart1_tx_en = (txd != 0);
     g_uart1_rx_en = (rxd != 0);
     if ((g_uart1_tx_en || g_uart1_rx_en) && !g_uart1_begun) {
-      Serial1.begin(g_uart1_baud, SERIAL_8N1, kUartRxPin, kUartTxPin);
+      Serial1.begin(g_uart1_baud, SERIAL_8N1, IJ_UART_RX, IJ_UART_TX);
       g_uart1_begun = true;
     }
   }
@@ -113,31 +141,49 @@ extern "C" {
   }
 
   void ij_led_set(int st) {
+    uint8_t b = IJ_LED_BRIGHTNESS;
+    uint8_t g = 0, r = 0, bl = 0;
     switch (st) {
-      case 0: neopixelWrite(kLedPin, 0, 0, 0); break;       // OFF
-      case 1: neopixelWrite(kLedPin, 48, 0, 0); break;      // Red (IchigoJam standard)
-      case 2: neopixelWrite(kLedPin, 0, 48, 0); break;      // Green
-      case 3: neopixelWrite(kLedPin, 40, 32, 0); break;     // Yellow
-      case 4: neopixelWrite(kLedPin, 0, 0, 48); break;      // Blue
-      case 5: neopixelWrite(kLedPin, 40, 0, 40); break;     // Magenta
-      case 6: neopixelWrite(kLedPin, 0, 36, 40); break;     // Cyan
-      default: neopixelWrite(kLedPin, 32, 32, 32); break;   // White
+      case 0: break;
+      case 1: r = b; break;                      // Red (IchigoJam standard)
+      case 2: g = b; break;                      // Green
+      case 3: r = b; g = (uint8_t)(b * 3 / 4); break; // Yellow
+      case 4: bl = b; break;                     // Blue
+      case 5: r = b; bl = b; break;              // Magenta
+      case 6: g = b; bl = b; break;              // Cyan
+      default: r = b; g = b; bl = b; break;      // White
     }
+    uint8_t buf[IJ_LED_COUNT * 3];
+    for (int i = 0; i < IJ_LED_COUNT; i++) {
+      buf[i * 3 + 0] = g;
+      buf[i * 3 + 1] = r;
+      buf[i * 3 + 2] = bl;
+    }
+    ws2812_send_grb(buf, IJ_LED_COUNT);
   }
 
   void ij_ws_led(int nled, int repeat, const int16_t* arr, int max_len) {
-    (void)nled;
-    (void)repeat;
-    if (!arr || max_len < 3) return;
-    // IchigoJam WS.LED uses [0]=G, [1]=R, [2]=B
-    uint8_t g = (uint8_t)constrain(arr[0], 0, 255);
-    uint8_t r = (uint8_t)constrain(arr[1], 0, 255);
-    uint8_t b = (uint8_t)constrain(arr[2], 0, 255);
-    neopixelWrite(kLedPin, r, g, b);
+    if (!arr || nled <= 0 || repeat <= 0) return;
+    uint8_t buf[IJ_LED_COUNT * 3];
+    memset(buf, 0, sizeof(buf));
+    int total = 0;
+    for (int r = 0; r < repeat && total < IJ_LED_COUNT; r++) {
+      for (int i = 0; i < nled && total < IJ_LED_COUNT; i++) {
+        int base = i * 3;
+        if (base + 2 >= max_len) break;
+        buf[total * 3 + 0] = (uint8_t)constrain(arr[base + 0], 0, 255); // G
+        buf[total * 3 + 1] = (uint8_t)constrain(arr[base + 1], 0, 255); // R
+        buf[total * 3 + 2] = (uint8_t)constrain(arr[base + 2], 0, 255); // B
+        total++;
+      }
+    }
+    if (total > 0) {
+      ws2812_send_grb(buf, total);
+    }
   }
 
   int ij_btn_get(void) {
-    return (digitalRead(kBtnPin) == LOW) ? 1 : 0;
+    return (digitalRead(IJ_BTN_PIN) == LOW) ? 1 : 0;
   }
 
   void ij_io_init(void) {
@@ -149,11 +195,10 @@ extern "C" {
       g_out_active[i] = false;
       pinMode(kOutPins[i], INPUT);
     }
-    pinMode(kInPins[0], INPUT_PULLUP);
-    pinMode(kInPins[1], INPUT_PULLUP);
-    pinMode(kInPins[2], INPUT_PULLUP);
-    pinMode(kInPins[3], INPUT_PULLUP);
-    pinMode(kBtnPin, INPUT_PULLUP);
+    for (int i = 0; i < 4; i++) {
+      pinMode(kInPins[i], INPUT_PULLUP);
+    }
+    pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
   }
 
   void ij_out_set(int port, int st) {
@@ -184,7 +229,7 @@ extern "C" {
   int ij_in_get(void) {
     int val = 0;
     for (int i = 0; i < 4; i++) {
-      // IN3 (G4) and IN4 (G5) are shared with OUT4/OUT5 when configured as output
+      // IN3/IN4 share pins with OUT4/OUT5 when configured as output
       if ((i == 2 && g_out_active[3]) || (i == 3 && g_out_active[4])) {
         if (digitalRead(kInPins[i])) val |= (1 << i);
       } else {
@@ -196,17 +241,8 @@ extern "C" {
   }
 
   int ij_ana_get(int n) {
-    uint8_t pin = 0;
-    switch (n) {
-      case 0: pin = 0; break;
-      case 1: pin = 1; break;
-      case 2: pin = 0; break; // Default ANA()
-      case 3: pin = 3; break;
-      case 4: pin = 4; break;
-      case 5: pin = 5; break;
-      default: return 0;
-    }
-    return analogRead(pin) >> 2; // 12-bit (0..4095) -> 10-bit (0..1023)
+    if (n < 0 || n >= 6) return 0;
+    return analogRead(kAnaPins[n]) >> 2; // 12-bit (0..4095) -> 10-bit (0..1023)
   }
 
   void ij_pwm_set(int port, int plen, int len) {
@@ -236,7 +272,7 @@ extern "C" {
   int ij_i2c_xfer(uint8_t writemode, uint16_t* param, uint8_t* ram_area, int offset_ramrom) {
     if (!param || !ram_area) return 2;
     if (!g_wire_begun) {
-      Wire.begin(kI2cSdaPin, kI2cSclPin);
+      Wire.begin(IJ_I2C_SDA, IJ_I2C_SCL);
       g_wire_begun = true;
     }
     uint8_t addr = (uint8_t)(param[0] & 0x7F);
@@ -285,11 +321,11 @@ extern "C" {
     ensure_buzzer_init();
     g_sound_freq = (period_us > 0) ? (1000000 / period_us) : 0;
     if (g_sound_on && g_sound_freq > 0) {
-      ledcAttachPin(kBuzzerPin, kBuzzerChannel);
+      ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
       ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
     } else if (g_sound_freq == 0) {
       ledcWriteTone(kBuzzerChannel, 0);
-      ledcDetachPin(kBuzzerPin);
+      ledcDetachPin(IJ_BUZZER_PIN);
     }
   }
 
@@ -297,11 +333,11 @@ extern "C" {
     ensure_buzzer_init();
     g_sound_on = (on != 0);
     if (g_sound_on && g_sound_freq > 0) {
-      ledcAttachPin(kBuzzerPin, kBuzzerChannel);
+      ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
       ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
     } else {
       ledcWriteTone(kBuzzerChannel, 0);
-      ledcDetachPin(kBuzzerPin);
+      ledcDetachPin(IJ_BUZZER_PIN);
     }
   }
 
