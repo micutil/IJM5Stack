@@ -87,9 +87,19 @@ esptool.py --chip esp32c3 --port /dev/cu.usbmodem1101 --baud 921600 \
 ```bash
 cd ichigojam_m5
 arduino-cli compile \
-  --fqbn m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,FlashFreq=40 \
+  --fqbn m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,FlashFreq=40,PartitionScheme=huge_app \
   --output-dir build/m5stamp_c3u \
   --build-property "compiler.c.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
   --build-property "compiler.cpp.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
   .
 ```
+
+## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP）コマンド
+IchigoJam BASIC から `?"MJ ..."` を出力するだけで内蔵 Wi-Fi が動作します（NVS に SSID/パスワードを自動保存し、次回起動時に自動接続）。
+- `?"MJ APL"`: 周囲の Wi-Fi AP 一覧を表示
+- `?"MJ APC <SSID> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存
+- `?"MJ APD"` / `?"MJ PCT"` / `?"MJ LIP"` / `?"MJ MAC"`: 切断 / 接続状態 / IP / MAC 取得
+- `?"MJ GET <url>"` / `?"MJ GETS <url>"`: HTTP / HTTPS GET（レスポンスを `INPUT` / `INKEY()` 等で受信可）
+- `?"MJ POST START <url>"` 〜 `?"MJ POST END"`（HTTPS は `POSTS`）: HTTP / HTTPS POST
+- `?"MJ UDP <host> <port> <msg>"`: UDP 送信
+- `?"MJ NTP"`: NTP（JST）時刻同期＆現在時刻取得

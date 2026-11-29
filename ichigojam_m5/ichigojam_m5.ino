@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "src/board_config.h"
+#include "src/ij_micjack.h"
 
 #if IJ_HAS_LCD
 #include <M5Unified.h>
@@ -45,9 +46,10 @@ void setup() {
 #endif
   pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
   ij_led_set(0);
+  ij_micjack_init();
   Serial.begin(115200);
   delay(500);
-  xTaskCreate(ij_task, "ij_task", 16384, NULL, 1, NULL);
+  xTaskCreate(ij_task, "ij_task", 24576, NULL, 1, NULL);
 }
 
 void loop() {

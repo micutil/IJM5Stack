@@ -2,6 +2,7 @@
 #include <Preferences.h>
 #include <Wire.h>
 #include "board_config.h"
+#include "ij_micjack.h"
 
 static Preferences g_prefs;
 
@@ -116,12 +117,16 @@ extern "C" {
     if (g_uart1_begun && g_uart1_tx_en) {
       Serial1.write(b);
     }
+    ij_micjack_feed_byte(b);
   }
 
   void ij_serial_write_bytes(const uint8_t* buf, int len) {
     Serial.write(buf, (size_t)len);
     if (g_uart1_begun && g_uart1_tx_en) {
       Serial1.write(buf, (size_t)len);
+    }
+    for (int i = 0; i < len; i++) {
+      ij_micjack_feed_byte(buf[i]);
     }
   }
 
