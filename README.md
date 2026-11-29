@@ -8,6 +8,8 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 - `ichigojam_m5/`: M5Stamp C3U Mate (ESP32-C3) 向け Arduino / PlatformIO ファームウェア
 - `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
 - `release/m5stamp_c3u/`: M5Stamp C3U 用ビルド済みバイナリ一式
+- `release/m5stamp_s3/`: M5Stamp S3 用ビルド済みバイナリ一式
+- `release/m5stamp_pico/`: M5Stamp Pico 用ビルド済みバイナリ一式
 - `release/m5atom/`: M5Atom Lite / Matrix 用ビルド済みバイナリ一式
 - `release/m5atoms3/`: M5AtomS3 用ビルド済みバイナリ一式（LCD 表示対応）
 - `release/m5stickc_plus/`: M5StickC Plus 用ビルド済みバイナリ一式（LCD 表示・内蔵ブザー・赤 LED 対応）
@@ -56,6 +58,14 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 - **LCD**: 内蔵 2.0" 320×240 に 32×24 テキストを 1:1（256×192）中央表示（右上に仮想 `LED` インジケータ表示）
 - **`BTN()`**: BtnA (GPIO 39) / **`BEEP`/`PLAY`**: 内蔵スピーカー (GPIO 25)
 - **`I2C` (Port A)**: SDA=G21, SCL=G22 / **`OUT1〜6`**: G2, G5, G25, G26, G16, G17 / **`IN1〜4`**: G38(BtnB), G37(BtnC), G35, G36
+
+### 6. M5Stamp S3 (`m5stack:esp32:stamp_s3:CDCOnBoot=cdc`)
+- **`LED n` / `WS.LED`**: SK6812 RGB LED (GPIO 21) / **`BTN()`**: GPIO 0 / **`BEEP`/`PLAY`**: GPIO 5
+- **`I2C`**: SDA=G13, SCL=G15 / **`OUT1〜6`**: G1, G3, G5, G7, G9, G11 / **`IN1〜4`**: G13, G15, G7, G9 / 外部 **`UART`**: TX=G43, RX=G44
+
+### 7. M5Stamp Pico (`m5stack:esp32:stamp_pico`)
+- **`LED n` / `WS.LED`**: SK6812 RGB LED (GPIO 27) / **`BTN()`**: GPIO 39 / **`BEEP`/`PLAY`**: GPIO 25
+- **`I2C`**: SDA=G32, SCL=G33 / **`OUT1〜6`**: G18, G19, G25, G26, G21, G22 / **`IN1〜4`**: G32, G33, G26, G36 / 外部 **`UART`**: TX=G22, RX=G21
 
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。

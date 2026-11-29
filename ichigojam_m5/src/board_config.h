@@ -30,6 +30,44 @@
   static const uint8_t kInPins[4]  = {7, 10, 4, 5};
   static const uint8_t kAnaPins[6] = {0, 1, 0, 3, 4, 5};
 
+#elif defined(ARDUINO_m5stack_stamp_s3)
+  // M5Stamp S3 (ESP32-S3FN8, USB-CDC, RGB LED G21, Btn G0)
+  #define IJ_BOARD_NAME      "M5Stamp S3"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
+  #define IJ_LED_PIN         21
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         0
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         13
+  #define IJ_I2C_SCL         15
+  #define IJ_UART_TX         43
+  #define IJ_UART_RX         44
+  #define IJ_BUZZER_PIN      5
+  static const uint8_t kOutPins[6] = {1, 3, 5, 7, 9, 11};
+  static const uint8_t kInPins[4]  = {13, 15, 7, 9};
+  static const uint8_t kAnaPins[6] = {1, 3, 1, 5, 7, 9};
+
+#elif defined(ARDUINO_m5stack_stamp_pico)
+  // M5Stamp Pico (ESP32-PICO-D4, RGB LED G27, Btn G39)
+  #define IJ_BOARD_NAME      "M5Stamp Pico"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
+  #define IJ_LED_PIN         27
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         39
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         32
+  #define IJ_I2C_SCL         33
+  #define IJ_UART_TX         22
+  #define IJ_UART_RX         21
+  #define IJ_BUZZER_PIN      25
+  static const uint8_t kOutPins[6] = {18, 19, 25, 26, 21, 22};
+  static const uint8_t kInPins[4]  = {32, 33, 26, 36};
+  static const uint8_t kAnaPins[6] = {32, 33, 32, 36, 25, 26};
+
 #elif defined(ARDUINO_m5stack_atoms3)
   // M5AtomS3 (ESP32-S3, 0.85" 128x128 LCD)
   #define IJ_BOARD_NAME      "M5AtomS3"
