@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IchigoJam BASIC 1.4 for M5Cardputer / M5Cardputer-Adv テスト版インストール手順</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #d92d20;
+      --accent-soft: #fef2f2;
+      --code-bg: #111827;
+      --code-text: #f9fafb;
+      --inline-bg: #f3f4f6;
+      --link: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.55rem;
+      line-height: 1.4;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+    }
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.25rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    h3 {
+      margin-top: 1.4rem;
+      font-size: 1.05rem;
+      color: #111827;
+    }
+    p, li { color: var(--text); }
+    a { color: var(--link); word-break: break-all; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--inline-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: 0.9em;
+    }
+    .box {
+      background: var(--accent-soft);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 16px 0;
+    }
+    .box ul { margin: 8px 0 0; padding-left: 20px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th { background: #f3f4f6; }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>IchigoJam BASIC 1.4 for M5Cardputer / M5Cardputer-Adv<br>テスト版インストール手順</h1>
+
+    <p>このフォルダには、テスト用の <strong>1ファイル結合バイナリ（<code>*_merged.bin</code>）</strong> が入っています。<br>
+    機種に合わせて以下のどちらかのファイルをご使用ください。</p>
+
+    <div class="box">
+      <strong>対象機種別バイナリ</strong>
+      <ul>
+        <li><strong>初代 M5Cardputer（V1.0 / V1.1）用</strong>：<br><code>M5Cardputer/ichigojam_m5cardputer_merged.bin</code></li>
+        <li><strong>M5Cardputer-Adv 用</strong>：<br><code>M5Cardputer-Adv/ichigojam_m5cardputer_adv_merged.bin</code></li>
+      </ul>
+    </div>
+
+    <h2>1. 本体を書き込みモード（ダウンロードモード）にする</h2>
+    <ol>
+      <li>Cardputer 本体の電源を OFF にします（USB-C も外した状態）。</li>
+      <li>本体の <strong><code>G0</code> ボタン（BOOT ボタン）を押したまま</strong>、PC と USB-C ケーブルで接続します。</li>
+      <li>接続できたらボタンを離します。</li>
+    </ol>
+
+    <h2>2. ファームウェアを書き込む（いずれかの方法）</h2>
+
+    <h3>方法 A：Web ブラウザから書き込む（アプリインストール不要・おすすめ）</h3>
+    <p>Google Chrome または Microsoft Edge で以下の公式 Web ツールを開きます：<br>
+      <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener noreferrer">https://espressif.github.io/esptool-js/</a>
+    </p>
+    <ol>
+      <li><strong>Program</strong> セクションの上にある <strong>Connect</strong> をクリックし、表示されたシリアルポート（例: <code>USB JTAG/serial debug unit</code> や <code>cu.usbmodem...</code> / <code>COMx</code>）を選択します（Baudrate は <code>921600</code> または <code>115200</code>）。</li>
+      <li>接続後、<strong>Flash Address</strong> に <strong><code>0x0</code></strong> と入力します。</li>
+      <li><strong>ファイル選択</strong> でお使いの機種用の <code>*_merged.bin</code> を選びます。</li>
+      <li><strong>Program</strong> をクリックし、100% 完了するまで待ちます。</li>
+      <li>完了したら USB-C ケーブルを一度抜いて、何もボタンを押さずに挿し直す（またはリセットする）と起動します。</li>
+    </ol>
+
+    <h3>方法 B：<code>esptool</code> コマンドで書き込む</h3>
+    <p>環境がある場合は、以下のコマンドで <code>0x0</code> 番地に直接書き込めます（<code>&lt;ポート名&gt;</code> は環境に合わせて変更してください）。</p>
+    <p><strong>初代 M5Cardputer：</strong></p>
+    <pre><code>esptool.py --chip esp32s3 --port &lt;ポート名&gt; --baud 921600 write_flash 0x0 M5Cardputer/ichigojam_m5cardputer_merged.bin</code></pre>
+    <p><strong>M5Cardputer-Adv：</strong></p>
+    <pre><code>esptool.py --chip esp32s3 --port &lt;ポート名&gt; --baud 921600 write_flash 0x0 M5Cardputer-Adv/ichigojam_m5cardputer_adv_merged.bin</code></pre>
+    <p>書き込み後、USB-C ケーブルを一度抜いて挿し直すと起動します。</p>
+
+    <hr />
+
+    <h2>3. キー操作・画面切替コマンド</h2>
+
+    <h3>キーボード操作（PC シリアル <code>115200bps</code> とも併用可）</h3>
+    <ul>
+      <li><strong>文字・Enter・Backspace・Space</strong>：そのまま入力可能</li>
+      <li><strong>矢印キー</strong>：
+        <ul>
+          <li><code>Fn</code> + <code>;</code> ： <strong>↑</strong></li>
+          <li><code>Fn</code> + <code>.</code> ： <strong>↓</strong></li>
+          <li><code>Fn</code> + <code>,</code> ： <strong>←</strong></li>
+          <li><code>Fn</code> + <code>/</code> ： <strong>→</strong></li>
+        </ul>
+      </li>
+      <li><strong><code>ESC</code>（プログラム停止）</strong>：<code>Fn</code> + <code>`</code>（左上キー）または <code>Ctrl</code> + <code>C</code></li>
+    </ul>
+
+    <h3>画面表示モード切替（<code>M5.DISP n</code>）</h3>
+    <p><code>240×135</code> の液晶を見やすく切り替える専用コマンドを追加しています（<code>?M5.DISP</code> で現在値確認）。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>コマンド</th>
+          <th>表示内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>M5.DISP 0</code></td>
+          <td>従来フォント（<code>Font0</code>）＋ 全体縮小表示</td>
+        </tr>
+        <tr>
+          <td><code>M5.DISP 1</code></td>
+          <td>IchigoJam 本家 8×8 フォント ＋ 全体縮小表示</td>
+        </tr>
+        <tr>
+          <td><code>M5.DISP 2</code></td>
+          <td><strong>本家 8×8 フォント ＋ 等倍（1:1）カーソル追従</strong>（初期値）</td>
+        </tr>
+        <tr>
+          <td><code>M5.DISP 3</code></td>
+          <td><strong>本家 8×8 フォント ＋ 2倍拡大（15列×8行）カーソル追従</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. テストで確認いただきたい項目</h2>
+    <ol>
+      <li><strong>起動・画面表示</strong>：電源投入後に液晶へ <code>IchigoJam BASIC 1.4</code> / <code>OK</code> が表示されるか</li>
+      <li><strong>キーボード入力</strong>：<code>?123</code> や <code>10 ?"HELLO":RUN</code>、Backspace、矢印（<code>Fn+;/./,/</code>）、<code>ESC</code> が反応するか</li>
+      <li><strong>表示切替</strong>：<code>M5.DISP 3</code> や <code>M5.DISP 1</code> で画面表示が切り替わるか</li>
+      <li><strong>スピーカー出力</strong>：<code>BEEP</code> や <code>PLAY "CDE"</code> で内蔵スピーカーから音が鳴るか（音量は控えめに設定しています）</li>
+      <li><strong>保存・読込</strong>：<code>SAVE 0</code> → <code>NEW</code> → <code>LOAD 0</code> → <code>RUN</code> で保存・復元できるか</li>
+      <li><strong>内蔵 Wi-Fi（MicJack）</strong>：<code>?"MJ APL"</code> で周辺の Wi-Fi 一覧が表示されるか</li>
+    </ol>
+
+    <hr />
+
+    <h2>5. オリジナルのファームウェアに戻す方法</h2>
+    <p>テスト終了後に工場出荷時のオリジナルファームウェアへ戻す場合は、M5Stack 公式ツール <strong>M5Burner</strong> を使用します（<code>M5Cardputer</code> / <code>M5Cardputer-Adv</code> どちらの純正ファームも M5Burner 内からダウンロードして書き戻せます）。</p>
+
+    <h3>公式ツール・公式ガイドのリンク</h3>
+    <ul>
+      <li><strong>M5Burner ダウンロードページ</strong>：<br><a href="https://docs.m5stack.com/en/download" target="_blank" rel="noopener noreferrer">https://docs.m5stack.com/en/download</a></li>
+      <li><strong>Cardputer 工場出荷ファーム復旧公式ガイド</strong>：<br><a href="https://docs.m5stack.com/en/related_documents/restore_factory_firmware/cardputer" target="_blank" rel="noopener noreferrer">https://docs.m5stack.com/en/related_documents/restore_factory_firmware/cardputer</a></li>
+    </ul>
+
+    <h3>戻し方の手順（M5Burner）</h3>
+    <ol>
+      <li>上記ページから <strong>M5Burner</strong>（Windows / macOS / Linux 版）をダウンロードして起動します。</li>
+      <li>左側のカテゴリから <strong>Cardputer</strong>（または <strong>Cardputer-Adv</strong> 向けのカテゴリ / UserDemo・UIFlow2）を選択し、戻したい公式ファームウェア（<strong>Factory / UserDemo</strong> または <strong>UIFlow2</strong>）を <strong>Download</strong> します。</li>
+      <li>本体の電源スイッチを <strong>OFF</strong> にし、<strong><code>G0</code> ボタンを押したまま</strong> USB-C ケーブルを PC に接続してダウンロードモードに入れます（接続後にボタンを離します）。</li>
+      <li>M5Burner で <strong>Burn</strong> をクリックし、表示されたシリアルポートを選んで書き込みを実行します。</li>
+      <li>完了したら USB-C を抜いて電源を入れ直すと、元の公式ファームウェアで起動します。</li>
+    </ol>
+
+    <h3>（任意）テスト前に現在の環境を丸ごとバックアップしたい場合</h3>
+    <p><code>esptool</code> が使える環境であれば、書き込む前に以下を実行して 8MB フラッシュ全体をバックアップしておくこともできます：</p>
+    <pre><code>esptool.py --chip esp32s3 --port &lt;ポート名&gt; --baud 921600 read_flash 0x0 0x800000 cardputer_backup_8MB.bin</code></pre>
+    <p>戻すときは以下でそのまま完全復元できます：</p>
+    <pre><code>esptool.py --chip esp32s3 --port &lt;ポート名&gt; --baud 921600 write_flash 0x0 cardputer_backup_8MB.bin</code></pre>
+  </div>
+</body>
+</html>
