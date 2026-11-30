@@ -37,6 +37,7 @@ static int g_mj_spw_line = 0;
 // SPIFFS save capture state
 static bool g_spiffs_ready = false;
 static bool g_mj_saving = false;
+static bool g_mj_save_started = false;
 static String g_mj_save_path;
 static String g_mj_save_buf;
 
@@ -370,8 +371,15 @@ static void mj_handle_command(const String& cmd_raw) {
 
   // Finish SPIFFS LIST capture for MJ SAVE
   if (g_mj_saving) {
+    if (!g_mj_save_started) {
+      if (cmd.equalsIgnoreCase("LIST")) {
+        g_mj_save_started = true;
+      }
+      return;
+    }
     if (cmd == "OK") {
       g_mj_saving = false;
+      g_mj_save_started = false;
       if (ensure_spiffs()) {
         SPIFFS.mkdir("/files");
         File f = SPIFFS.open(g_mj_save_path.c_str(), "w");
@@ -745,6 +753,7 @@ static void mj_handle_command(const String& cmd_raw) {
     if (name.length() == 0) name = "0";
     g_mj_save_path = "/files/" + name + ".txt";
     g_mj_save_buf = "";
+    g_mj_save_started = false;
     g_mj_saving = true;
     mj_reply_line("LIST");
   } else if (argU == "LOAD" || argU.startsWith("LOAD ") || (argU.startsWith("LOAD") && isDigit(argU[4]))) {
