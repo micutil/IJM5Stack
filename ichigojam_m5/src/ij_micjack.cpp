@@ -4,6 +4,8 @@
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <WiFiUdp.h>
+#include <WebServer.h>
+#include <SPIFFS.h>
 #include <Preferences.h>
 #include <time.h>
 
@@ -14,17 +16,56 @@ extern "C" {
 static Preferences g_mj_prefs;
 static char g_mj_line[512];
 static int g_mj_pos = 0;
+
+// AP scan list (0..9)
 static String g_aplist[10];
 
+// HTTP / POST / Proxy / Delay state
 static bool g_mj_posting = false;
 static bool g_mj_post_ssl = false;
 static String g_mj_post_url;
 static String g_mj_post_body;
+static String g_mj_home = "mj.micutil.com/index.txt";
+static String g_mj_last_url = "mj.micutil.com/index.txt";
+static String g_mj_pct = "application/x-www-form-urlencoded";
+static String g_mj_proxy_host = "";
+static uint16_t g_mj_proxy_port = 0;
+static uint16_t g_mj_port_override = 0;
+static int g_mj_spw_char = 0;
+static int g_mj_spw_line = 0;
+
+// SPIFFS save capture state
+static bool g_spiffs_ready = false;
+static bool g_mj_saving = false;
+static String g_mj_save_path;
+static String g_mj_save_buf;
+
+// UDP state
+static WiFiUDP g_udp;
+static bool g_udp_started = false;
+static uint16_t g_udp_local_port = 20001;
+static String g_udp_remote_ip = "";
+static uint16_t g_udp_remote_port = 20001;
+
+// WebServer (MJ SVR)
+static WebServer* g_web_svr = nullptr;
+
+// Tello drone state
+static WiFiUDP g_tello_udp;
+static bool g_tello_init = false;
+static bool g_tello_reson = false;
+static const char* kTelloIP = "192.168.10.1";
+static const uint16_t kTelloPort = 8889;
+static String g_tello_queue[16];
+static int g_tello_q_len = 0;
 
 static void mj_reply_raw(const char* s) {
   if (!s) return;
   while (*s) {
-    ij_push_key((unsigned char)*s++);
+    char c = *s++;
+    ij_push_key((unsigned char)c);
+    if (c == '\n' && g_mj_spw_line > 0) delay(g_mj_spw_line);
+    else if (g_mj_spw_char > 0) delay(g_mj_spw_char);
   }
 }
 
@@ -39,13 +80,56 @@ static void mj_reply_comment(const String& s) {
   ij_push_key('\n');
 }
 
+static bool ensure_spiffs(void) {
+  if (!g_spiffs_ready) {
+    g_spiffs_ready = SPIFFS.begin(true);
+  }
+  return g_spiffs_ready;
+}
+
+static void ensure_wifi_sta(void) {
+  if (WiFi.getMode() != WIFI_STA && WiFi.getMode() != WIFI_AP_STA) {
+    WiFi.mode(WIFI_STA);
+    delay(100);
+  }
+}
+
 static String normalize_url(const String& raw, bool ssl) {
   String u = raw;
   u.trim();
-  if (u.startsWith("http://") || u.startsWith("https://")) {
-    return u;
+  if (!u.startsWith("http://") && !u.startsWith("https://")) {
+    u = (ssl ? "https://" : "http://") + u;
   }
-  return (ssl ? "https://" : "http://") + u;
+  if (g_mj_port_override > 0) {
+    int scheme_end = u.indexOf("://");
+    int host_start = (scheme_end >= 0) ? scheme_end + 3 : 0;
+    int path_start = u.indexOf('/', host_start);
+    String host_part = (path_start >= 0) ? u.substring(host_start, path_start) : u.substring(host_start);
+    if (host_part.indexOf(':') < 0) {
+      String rest = (path_start >= 0) ? u.substring(path_start) : "";
+      u = u.substring(0, host_start) + host_part + ":" + String(g_mj_port_override) + rest;
+    }
+  }
+  return u;
+}
+
+static void mj_connect_sta(const String& ssid, const String& pwd) {
+  if (g_mj_prefs.begin("micjack", false)) {
+    g_mj_prefs.putString("ssid", ssid);
+    g_mj_prefs.putString("pwd", pwd);
+    g_mj_prefs.end();
+  }
+  ensure_wifi_sta();
+  WiFi.begin(ssid.c_str(), pwd.c_str());
+  uint32_t t0 = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {
+    delay(100);
+  }
+  if (WiFi.status() == WL_CONNECTED) {
+    mj_reply_comment("CONNECTED " + WiFi.localIP().toString());
+  } else {
+    mj_reply_comment("ERR: CONNECT TIMEOUT");
+  }
 }
 
 static void mj_http_get(const String& raw_url, bool ssl) {
@@ -53,6 +137,8 @@ static void mj_http_get(const String& raw_url, bool ssl) {
     mj_reply_comment("ERR: WiFi not connected");
     return;
   }
+  g_mj_last_url = raw_url;
+  g_mj_last_url.trim();
   String url = normalize_url(raw_url, ssl);
   HTTPClient http;
   http.setTimeout(10000);
@@ -110,7 +196,7 @@ static void mj_http_post(const String& raw_url, const String& body, bool ssl) {
     client.setInsecure();
     ok = http.begin(client, url);
     if (ok) {
-      http.addHeader("Content-Type", "application/x-www-form-urlencoded");
+      http.addHeader("Content-Type", g_mj_pct);
       int code = http.POST(body);
       if (code > 0) {
         String res = http.getString();
@@ -125,7 +211,7 @@ static void mj_http_post(const String& raw_url, const String& body, bool ssl) {
     WiFiClient client;
     ok = http.begin(client, url);
     if (ok) {
-      http.addHeader("Content-Type", "application/x-www-form-urlencoded");
+      http.addHeader("Content-Type", g_mj_pct);
       int code = http.POST(body);
       if (code > 0) {
         String res = http.getString();
@@ -142,9 +228,160 @@ static void mj_http_post(const String& raw_url, const String& body, bool ssl) {
   }
 }
 
+static void tello_send(const String& cmd, bool show_res) {
+  if (!g_tello_init) {
+    g_tello_udp.begin(kTelloPort);
+    g_tello_init = true;
+  }
+  g_tello_udp.beginPacket(kTelloIP, kTelloPort);
+  g_tello_udp.print(cmd);
+  g_tello_udp.endPacket();
+
+  if (show_res || g_tello_reson) {
+    uint32_t t0 = millis();
+    while (millis() - t0 < 1500) {
+      int pkt = g_tello_udp.parsePacket();
+      if (pkt > 0) {
+        String res = g_tello_udp.readString();
+        res.trim();
+        mj_reply_comment("TJ: " + res);
+        return;
+      }
+      delay(10);
+    }
+    mj_reply_comment("TJ: TIMEOUT");
+  }
+}
+
+static String translate_fp_cmd(const String& raw) {
+  String s = raw;
+  s.trim();
+  String u = s;
+  u.toUpperCase();
+  if (u == "TO") return "takeoff";
+  if (u == "LD") return "land";
+  if (u == "EM") return "emergency";
+  if (u.startsWith("U ")) return "up " + s.substring(2);
+  if (u.startsWith("D ")) return "down " + s.substring(2);
+  if (u.startsWith("F ")) return "forward " + s.substring(2);
+  if (u.startsWith("B ")) return "back " + s.substring(2);
+  if (u.startsWith("L ")) return "left " + s.substring(2);
+  if (u.startsWith("R ")) return "right " + s.substring(2);
+  if (u.startsWith("TR ")) return "cw " + s.substring(3);
+  if (u.startsWith("TL ")) return "ccw " + s.substring(3);
+  if (u.startsWith("FL ")) return "flip " + s.substring(3);
+  return s;
+}
+
+static void mj_handle_tello(const String& arg, const String& argU) {
+  if (argU == "INIT" || argU == "START") {
+    g_tello_udp.begin(kTelloPort);
+    g_tello_init = true;
+    tello_send("command", true);
+  } else if (argU == "CLOSE") {
+    g_tello_udp.stop();
+    g_tello_init = false;
+    mj_reply_comment("TJ CLOSED");
+  } else if (argU == "RESON") {
+    g_tello_reson = true;
+    mj_reply_comment("TJ RESON");
+  } else if (argU == "RESOFF") {
+    g_tello_reson = false;
+    mj_reply_comment("TJ RESOFF");
+  } else if (argU == "STATE") {
+    WiFiUDP st_udp;
+    st_udp.begin(8890);
+    uint32_t t0 = millis();
+    bool got = false;
+    while (millis() - t0 < 1500) {
+      int pkt = st_udp.parsePacket();
+      if (pkt > 0) {
+        String s = st_udp.readString();
+        s.trim();
+        mj_reply_comment(s);
+        got = true;
+        break;
+      }
+      delay(10);
+    }
+    st_udp.stop();
+    if (!got) mj_reply_comment("TJ STATE TIMEOUT");
+  } else if (argU == "QCLR") {
+    g_tello_q_len = 0;
+    mj_reply_comment("TJ QCLR");
+  } else if (argU == "QRUN") {
+    for (int i = 0; i < g_tello_q_len; i++) {
+      tello_send(g_tello_queue[i], true);
+      delay(50);
+    }
+    g_tello_q_len = 0;
+  } else if (argU.startsWith("Q")) {
+    if (g_tello_q_len < 16) {
+      g_tello_queue[g_tello_q_len++] = translate_fp_cmd(arg.substring(1));
+    }
+  } else if (argU.startsWith("S ")) {
+    tello_send(translate_fp_cmd(arg.substring(2)), true);
+  } else {
+    tello_send(translate_fp_cmd(arg), false);
+  }
+}
+
+static void mj_start_web_server(void) {
+  if (!g_web_svr) {
+    g_web_svr = new WebServer(80);
+    g_web_svr->on("/", []() {
+      if (g_web_svr->args() > 0) {
+        String q = g_web_svr->argName(0);
+        if (g_web_svr->arg(0).length() > 0) {
+          q += "=" + g_web_svr->arg(0);
+        }
+        mj_reply_line(q.c_str());
+        g_web_svr->send(200, "text/plain", "OK: " + q);
+      } else {
+        g_web_svr->send(200, "text/html",
+          "<html><body><h2>MicJack-M5 Web</h2>"
+          "<p>Send BASIC command via <code>/?LED1</code></p></body></html>");
+      }
+    });
+    g_web_svr->onNotFound([]() {
+      String u = g_web_svr->uri();
+      if (u.startsWith("/?")) u = u.substring(2);
+      g_web_svr->send(200, "text/plain", "MicJack-M5");
+    });
+  }
+  g_web_svr->begin();
+  IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
+  mj_reply_comment("SVR STARTED " + ip.toString());
+}
+
 static void mj_handle_command(const String& cmd_raw) {
   String cmd = cmd_raw;
   cmd.trim();
+
+  // Finish SPIFFS LIST capture for MJ SAVE
+  if (g_mj_saving) {
+    if (cmd == "OK") {
+      g_mj_saving = false;
+      if (ensure_spiffs()) {
+        SPIFFS.mkdir("/files");
+        File f = SPIFFS.open(g_mj_save_path.c_str(), "w");
+        if (f) {
+          f.print(g_mj_save_buf);
+          int sz = g_mj_save_buf.length();
+          f.close();
+          mj_reply_comment("SAVED " + String(sz) + "B");
+        } else {
+          mj_reply_comment("ERR: SAVE FAIL");
+        }
+      }
+      g_mj_save_buf = "";
+      return;
+    }
+    if (cmd.length() > 0) {
+      g_mj_save_buf += cmd_raw + "\n";
+    }
+    return;
+  }
 
   if (g_mj_posting) {
     if (cmd.equalsIgnoreCase("MJ POST END") || cmd.equalsIgnoreCase("MJ POSTS END")) {
@@ -154,7 +391,8 @@ static void mj_handle_command(const String& cmd_raw) {
       return;
     }
     if (cmd.equalsIgnoreCase("MJ POST CANCEL") || cmd.equalsIgnoreCase("MJ POSTS CANCEL") ||
-        cmd.equalsIgnoreCase("MJ POST STOP") || cmd.equalsIgnoreCase("MJ POSTS STOP")) {
+        cmd.equalsIgnoreCase("MJ POST STOP") || cmd.equalsIgnoreCase("MJ POSTS STOP") ||
+        cmd.equalsIgnoreCase("MJ POST ESC") || cmd.equalsIgnoreCase("MJ POSTS ESC")) {
       g_mj_posting = false;
       g_mj_post_body = "";
       mj_reply_comment("POST CANCELED");
@@ -167,38 +405,149 @@ static void mj_handle_command(const String& cmd_raw) {
 
   String upper = cmd;
   upper.toUpperCase();
-  if (!upper.startsWith("MJ ")) return;
+
+  bool is_mj = upper.startsWith("MJ ");
+  bool is_tj = upper.startsWith("TJ ");
+  bool is_fp = upper.startsWith("FP ");
+  if (!is_mj && !is_tj && !is_fp) return;
+
   String arg = cmd.substring(3);
   arg.trim();
   String argU = arg;
   argU.toUpperCase();
 
+  // TJ / FP commands (except Wi-Fi aliases APC/APD/APL/APS/RGA/RGC/RGL/RGD)
+  if (is_tj || is_fp) {
+    if (!(argU == "APS" || argU == "APD" || argU == "APL" || argU == "APC" ||
+          argU.startsWith("APC ") || argU == "RGL" ||
+          argU.startsWith("RGA ") || argU.startsWith("RGC ") || argU.startsWith("RGD "))) {
+      mj_handle_tello(arg, argU);
+      return;
+    }
+  }
+
   if (argU == "MJVER") {
     mj_reply_comment("MicJack-M5 1.4");
-  } else if (argU == "PCT" || argU == "APS" || argU == "APC") {
+  } else if (argU == "VER") {
+    mj_reply_comment("1.4.0");
+  } else if (argU == "APS" || argU == "APC") {
     if (WiFi.status() == WL_CONNECTED) {
       mj_reply_comment("1 (" + WiFi.localIP().toString() + ")");
+    } else if (argU == "APC") {
+      if (g_mj_prefs.begin("micjack", true)) {
+        String s = g_mj_prefs.getString("ssid", "");
+        String p = g_mj_prefs.getString("pwd", "");
+        g_mj_prefs.end();
+        if (s.length() > 0) {
+          mj_connect_sta(s, p);
+          return;
+        }
+      }
+      mj_reply_comment("0");
     } else {
       mj_reply_comment("0");
     }
   } else if (argU == "LIP") {
     mj_reply_comment(WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "0.0.0.0");
   } else if (argU == "MAC" || argU == "MACADDR") {
-    mj_reply_comment(WiFi.macAddress());
+    mj_reply_comment("MAC Address: " + WiFi.macAddress());
   } else if (argU == "SSID") {
     if (g_mj_prefs.begin("micjack", true)) {
       String s = g_mj_prefs.getString("ssid", "");
       g_mj_prefs.end();
       mj_reply_comment(s);
     }
+  } else if (argU.startsWith("SSID ")) {
+    String s = arg.substring(5);
+    s.trim();
+    if (g_mj_prefs.begin("micjack", false)) {
+      g_mj_prefs.putString("ssid", s);
+      g_mj_prefs.end();
+    }
+    mj_reply_comment("SSID: " + s);
+  } else if (argU == "PWD") {
+    if (g_mj_prefs.begin("micjack", true)) {
+      String p = g_mj_prefs.getString("pwd", "");
+      g_mj_prefs.end();
+      mj_reply_comment(p);
+    }
+  } else if (argU.startsWith("PWD ")) {
+    String p = arg.substring(4);
+    p.trim();
+    if (g_mj_prefs.begin("micjack", false)) {
+      g_mj_prefs.putString("pwd", p);
+      g_mj_prefs.end();
+    }
+    mj_reply_comment("PWD SET");
+  } else if (argU == "SOFTAP") {
+    mj_reply_comment("AP:" + WiFi.softAPSSID() + " IP:" + WiFi.softAPIP().toString());
+  } else if (argU.startsWith("SOFTAP ")) {
+    String rest = arg.substring(7);
+    rest.trim();
+    int sp = rest.indexOf(' ');
+    String ap_ssid = (sp >= 0) ? rest.substring(0, sp) : rest;
+    String ap_pass = (sp >= 0) ? rest.substring(sp + 1) : "";
+    ap_ssid.trim();
+    ap_pass.trim();
+    WiFi.mode(WIFI_AP_STA);
+    bool ok = (ap_pass.length() >= 8)
+      ? WiFi.softAP(ap_ssid.c_str(), ap_pass.c_str())
+      : WiFi.softAP(ap_ssid.c_str());
+    if (ok) {
+      mj_reply_comment("AP:" + ap_ssid + " IP:" + WiFi.softAPIP().toString());
+    } else {
+      mj_reply_comment("ERR: SOFTAP FAIL");
+    }
+  } else if (argU.startsWith("RGA ")) {
+    String rest = arg.substring(4);
+    rest.trim();
+    int sp1 = rest.indexOf(' ');
+    int sp2 = (sp1 >= 0) ? rest.indexOf(' ', sp1 + 1) : -1;
+    if (sp1 > 0) {
+      int slot = rest.substring(0, sp1).toInt();
+      if (slot >= 0 && slot < 8) {
+        String s = (sp2 > sp1) ? rest.substring(sp1 + 1, sp2) : rest.substring(sp1 + 1);
+        String p = (sp2 > sp1) ? rest.substring(sp2 + 1) : "";
+        s.trim();
+        p.trim();
+        if (g_mj_prefs.begin("mj_reg", false)) {
+          g_mj_prefs.putString(("s" + String(slot)).c_str(), s);
+          g_mj_prefs.putString(("p" + String(slot)).c_str(), p);
+          g_mj_prefs.end();
+        }
+        mj_reply_comment("RGA " + String(slot) + ":" + s);
+      }
+    }
+  } else if (argU.startsWith("RGC ")) {
+    int slot = arg.substring(4).toInt();
+    if (slot >= 0 && slot < 8 && g_mj_prefs.begin("mj_reg", true)) {
+      String s = g_mj_prefs.getString(("s" + String(slot)).c_str(), "");
+      String p = g_mj_prefs.getString(("p" + String(slot)).c_str(), "");
+      g_mj_prefs.end();
+      if (s.length() > 0) mj_connect_sta(s, p);
+      else mj_reply_comment("ERR: EMPTY SLOT");
+    }
+  } else if (argU == "RGL") {
+    if (g_mj_prefs.begin("mj_reg", true)) {
+      for (int i = 0; i < 8; i++) {
+        String s = g_mj_prefs.getString(("s" + String(i)).c_str(), "");
+        if (s.length() > 0) mj_reply_comment(String(i) + ":" + s);
+      }
+      g_mj_prefs.end();
+    }
+  } else if (argU.startsWith("RGD ")) {
+    int slot = arg.substring(4).toInt();
+    if (slot >= 0 && slot < 8 && g_mj_prefs.begin("mj_reg", false)) {
+      g_mj_prefs.remove(("s" + String(slot)).c_str());
+      g_mj_prefs.remove(("p" + String(slot)).c_str());
+      g_mj_prefs.end();
+      mj_reply_comment("RGD " + String(slot));
+    }
   } else if (argU == "APD") {
     WiFi.disconnect(false);
     mj_reply_comment("DISCONNECTED");
   } else if (argU == "APL") {
-    if (WiFi.getMode() != WIFI_STA) {
-      WiFi.mode(WIFI_STA);
-      delay(100);
-    }
+    ensure_wifi_sta();
     if (WiFi.status() != WL_CONNECTED) {
       WiFi.disconnect(false);
       delay(100);
@@ -219,7 +568,7 @@ static void mj_handle_command(const String& cmd_raw) {
       }
     }
     WiFi.scanDelete();
-  } else if (argU.startsWith("APC ") || argU.startsWith("APS ")) {
+  } else if (argU.startsWith("APC ")) {
     String rest = arg.substring(4);
     rest.trim();
     int sp = rest.indexOf(' ');
@@ -229,26 +578,78 @@ static void mj_handle_command(const String& cmd_raw) {
     pwd.trim();
     if (ssid.length() == 1 && ssid[0] >= '0' && ssid[0] <= '9') {
       int apn = ssid[0] - '0';
-      if (g_aplist[apn].length() > 0) {
-        ssid = g_aplist[apn];
-      }
+      if (g_aplist[apn].length() > 0) ssid = g_aplist[apn];
     }
+    mj_connect_sta(ssid, pwd);
+  } else if (argU == "GETHOME") {
+    mj_http_get(g_mj_home, false);
+  } else if (argU.startsWith("GETHOME ")) {
+    g_mj_home = arg.substring(8);
+    g_mj_home.trim();
     if (g_mj_prefs.begin("micjack", false)) {
-      g_mj_prefs.putString("ssid", ssid);
-      g_mj_prefs.putString("pwd", pwd);
+      g_mj_prefs.putString("home", g_mj_home);
       g_mj_prefs.end();
     }
-    WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid.c_str(), pwd.c_str());
-    uint32_t t0 = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {
-      delay(100);
+    mj_reply_comment("HOME: " + g_mj_home);
+  } else if (argU == "GETSHOME") {
+    mj_http_get(g_mj_home, true);
+  } else if (argU.startsWith("GETSHOME ")) {
+    g_mj_home = arg.substring(9);
+    g_mj_home.trim();
+    if (g_mj_prefs.begin("micjack", false)) {
+      g_mj_prefs.putString("home", g_mj_home);
+      g_mj_prefs.end();
     }
-    if (WiFi.status() == WL_CONNECTED) {
-      mj_reply_comment("CONNECTED " + WiFi.localIP().toString());
+    mj_reply_comment("HOME: " + g_mj_home);
+  } else if (argU == "GETLAST") {
+    mj_http_get(g_mj_last_url, false);
+  } else if (argU == "GETSLAST") {
+    mj_http_get(g_mj_last_url, true);
+  } else if (argU == "PROXY") {
+    g_mj_proxy_host = "";
+    g_mj_proxy_port = 0;
+    mj_reply_comment("PROXY CLEARED");
+  } else if (argU.startsWith("PROXY ")) {
+    String p = arg.substring(6);
+    p.trim();
+    int col = p.indexOf(':');
+    if (col >= 0) {
+      g_mj_proxy_host = p.substring(0, col);
+      g_mj_proxy_port = (uint16_t)p.substring(col + 1).toInt();
     } else {
-      mj_reply_comment("ERR: CONNECT TIMEOUT");
+      g_mj_proxy_host = p;
+      g_mj_proxy_port = 80;
     }
+    mj_reply_comment("PROXY: " + g_mj_proxy_host + ":" + String(g_mj_proxy_port));
+  } else if (argU == "PORT") {
+    mj_reply_comment(String(g_mj_port_override));
+  } else if (argU.startsWith("PORT ")) {
+    g_mj_port_override = (uint16_t)arg.substring(5).toInt();
+    mj_reply_comment("PORT: " + String(g_mj_port_override));
+  } else if (argU == "PCT") {
+    g_mj_pct = "application/x-www-form-urlencoded";
+    mj_reply_comment("PCT RESET");
+  } else if (argU.startsWith("PCT ")) {
+    String ct = arg.substring(4);
+    ct.trim();
+    g_mj_pct = ct.length() > 0 ? ct : "application/x-www-form-urlencoded";
+    mj_reply_comment("PCT: " + g_mj_pct);
+  } else if (argU == "SPW") {
+    g_mj_spw_char = 0;
+    g_mj_spw_line = 0;
+    mj_reply_comment("SPW 0 0");
+  } else if (argU.startsWith("SPW ")) {
+    String rest = arg.substring(4);
+    rest.trim();
+    int sp = rest.indexOf(' ');
+    if (sp >= 0) {
+      g_mj_spw_char = rest.substring(0, sp).toInt();
+      g_mj_spw_line = rest.substring(sp + 1).toInt();
+    } else {
+      g_mj_spw_char = rest.toInt();
+      g_mj_spw_line = g_mj_spw_char;
+    }
+    mj_reply_comment("SPW " + String(g_mj_spw_char) + " " + String(g_mj_spw_line));
   } else if (argU.startsWith("GETS ")) {
     mj_http_get(arg.substring(5), true);
   } else if (argU.startsWith("GET ")) {
@@ -275,6 +676,31 @@ static void mj_handle_command(const String& cmd_raw) {
     g_mj_post_body = "";
     g_mj_post_ssl = false;
     g_mj_posting = true;
+  } else if (argU == "SVR" || argU == "SERVER") {
+    mj_start_web_server();
+  } else if (argU == "UDP START" || argU.startsWith("UDP START ")) {
+    uint16_t lp = 20001;
+    if (argU.length() > 10) lp = (uint16_t)arg.substring(10).toInt();
+    if (lp == 0) lp = 20001;
+    g_udp_local_port = lp;
+    g_udp.begin(g_udp_local_port);
+    g_udp_started = true;
+    mj_reply_comment("UDP START " + String(g_udp_local_port));
+  } else if (argU == "UDP STOP") {
+    g_udp.stop();
+    g_udp_started = false;
+    mj_reply_comment("UDP STOP");
+  } else if (argU.startsWith("UDP MSG ")) {
+    String msg = arg.substring(8);
+    if (WiFi.status() == WL_CONNECTED && g_udp_remote_ip.length() > 0) {
+      if (!g_udp_started) { g_udp.begin(g_udp_local_port); g_udp_started = true; }
+      g_udp.beginPacket(g_udp_remote_ip.c_str(), g_udp_remote_port);
+      g_udp.print(msg);
+      g_udp.endPacket();
+      mj_reply_comment("UDP OK");
+    } else {
+      mj_reply_comment("ERR: UDP NO TARGET");
+    }
   } else if (argU.startsWith("UDP ")) {
     if (WiFi.status() != WL_CONNECTED) {
       mj_reply_comment("ERR: WiFi not connected");
@@ -284,33 +710,146 @@ static void mj_handle_command(const String& cmd_raw) {
     rest.trim();
     int sp1 = rest.indexOf(' ');
     int sp2 = (sp1 >= 0) ? rest.indexOf(' ', sp1 + 1) : -1;
-    if (sp1 > 0 && sp2 > sp1) {
-      String host = rest.substring(0, sp1);
-      int port = rest.substring(sp1 + 1, sp2).toInt();
+    if (sp1 > 0 && sp2 > sp1 && rest.indexOf('.') >= 0) {
+      g_udp_remote_ip = rest.substring(0, sp1);
+      g_udp_remote_port = (uint16_t)rest.substring(sp1 + 1, sp2).toInt();
       String msg = rest.substring(sp2 + 1);
-      WiFiUDP udp;
-      if (udp.beginPacket(host.c_str(), (uint16_t)port)) {
-        udp.print(msg);
-        udp.endPacket();
+      if (!g_udp_started) { g_udp.begin(g_udp_local_port); g_udp_started = true; }
+      if (g_udp.beginPacket(g_udp_remote_ip.c_str(), g_udp_remote_port)) {
+        g_udp.print(msg);
+        g_udp.endPacket();
         mj_reply_comment("UDP OK");
       } else {
         mj_reply_comment("ERR: UDP FAIL");
       }
+    } else if (g_udp_remote_ip.length() > 0) {
+      if (!g_udp_started) { g_udp.begin(g_udp_local_port); g_udp_started = true; }
+      g_udp.beginPacket(g_udp_remote_ip.c_str(), g_udp_remote_port);
+      g_udp.print(rest);
+      g_udp.endPacket();
+      mj_reply_comment("UDP OK");
     }
-  } else if (argU == "NTP") {
+  } else if (argU == "SAVE" || argU.startsWith("SAVE ") || (argU.startsWith("SAVE") && isDigit(argU[4]))) {
+    String name = (argU.length() > 4) ? arg.substring(4) : "0";
+    name.trim();
+    if (name.length() == 0) name = "0";
+    g_mj_save_path = "/files/" + name + ".txt";
+    g_mj_save_buf = "";
+    g_mj_saving = true;
+    mj_reply_line("LIST");
+  } else if (argU == "LOAD" || argU.startsWith("LOAD ") || (argU.startsWith("LOAD") && isDigit(argU[4]))) {
+    String name = (argU.length() > 4) ? arg.substring(4) : "0";
+    name.trim();
+    if (name.length() == 0) name = "0";
+    if (ensure_spiffs()) {
+      File f = SPIFFS.open(("/files/" + name + ".txt").c_str(), "r");
+      if (f) {
+        mj_reply_line("NEW");
+        String content = f.readString();
+        f.close();
+        mj_reply_raw(content.c_str());
+        if (!content.endsWith("\n")) ij_push_key('\n');
+      } else {
+        mj_reply_comment("ERR: NOT FOUND");
+      }
+    }
+  } else if (argU == "DELETE" || argU.startsWith("DELETE ") || (argU.startsWith("DELETE") && isDigit(argU[6]))) {
+    String name = (argU.length() > 6) ? arg.substring(6) : "0";
+    name.trim();
+    if (name.length() == 0) name = "0";
+    if (ensure_spiffs()) {
+      bool ok = SPIFFS.remove(("/files/" + name + ".txt").c_str());
+      mj_reply_comment(ok ? ("DELETED " + name) : "ERR: NOT FOUND");
+    }
+  } else if (argU == "FILES" || argU.startsWith("FILES")) {
+    int a = 0, b = 32;
+    String rest = (argU.length() > 5) ? arg.substring(5) : "";
+    rest.trim();
+    if (rest.length() > 0) {
+      int comma = rest.indexOf(',');
+      if (comma >= 0) {
+        a = rest.substring(0, comma).toInt();
+        b = rest.substring(comma + 1).toInt();
+      } else {
+        a = 0;
+        b = rest.toInt();
+      }
+    }
+    if (ensure_spiffs()) {
+      for (int i = a; i <= b; i++) {
+        String p = "/files/" + String(i) + ".txt";
+        if (SPIFFS.exists(p.c_str())) {
+          File f = SPIFFS.open(p.c_str(), "r");
+          String first = "";
+          if (f) {
+            first = f.readStringUntil('\n');
+            first.trim();
+            f.close();
+          }
+          mj_reply_comment(String(i) + " " + first);
+        }
+      }
+    }
+  } else if (argU == "DIR" || argU.startsWith("DIR")) {
+    String dir = (argU.length() > 3) ? arg.substring(3) : "/";
+    dir.trim();
+    if (dir.length() == 0) dir = "/";
+    if (ensure_spiffs()) {
+      File root = SPIFFS.open(dir.c_str(), "r");
+      if (root && root.isDirectory()) {
+        File f = root.openNextFile();
+        while (f) {
+          mj_reply_comment(String(f.name()) + " (" + String(f.size()) + "B)");
+          f.close();
+          f = root.openNextFile();
+        }
+        root.close();
+      }
+    }
+  } else if (argU == "SETRTC" || argU.startsWith("SETRTC ")) {
     if (WiFi.status() != WL_CONNECTED) {
       mj_reply_comment("ERR: WiFi not connected");
       return;
     }
-    configTime(9 * 3600, 0, "ntp.jst.mfeed.ad.jp", "pool.ntp.org");
-    struct tm timeinfo;
-    if (getLocalTime(&timeinfo, 5000)) {
-      char buf[32];
-      strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &timeinfo);
-      mj_reply_comment(String(buf));
+    String srv = (argU.length() > 7) ? arg.substring(7) : "ntp.jst.mfeed.ad.jp";
+    srv.trim();
+    configTime(9 * 3600, 0, srv.c_str(), "pool.ntp.org");
+    struct tm ti;
+    if (getLocalTime(&ti, 5000)) {
+      mj_reply_comment("RTC SYNC OK");
     } else {
       mj_reply_comment("ERR: NTP TIMEOUT");
     }
+  } else if (argU == "GETRTC" || argU.startsWith("GETRTC ") || argU == "NTP") {
+    struct tm ti;
+    if (!getLocalTime(&ti, 200)) {
+      if (WiFi.status() == WL_CONNECTED) {
+        configTime(9 * 3600, 0, "ntp.jst.mfeed.ad.jp", "pool.ntp.org");
+        if (!getLocalTime(&ti, 5000)) {
+          mj_reply_comment("ERR: NTP TIMEOUT");
+          return;
+        }
+      } else {
+        mj_reply_comment("ERR: TIME NOT SET");
+        return;
+      }
+    }
+    int mode = 0;
+    if (argU.startsWith("GETRTC ")) mode = arg.substring(7).toInt();
+    char buf[32];
+    switch (mode) {
+      case 1: snprintf(buf, sizeof(buf), "%04d", ti.tm_year + 1900); break;
+      case 2: snprintf(buf, sizeof(buf), "%02d", ti.tm_mon + 1); break;
+      case 3: snprintf(buf, sizeof(buf), "%02d", ti.tm_mday); break;
+      case 4: snprintf(buf, sizeof(buf), "%02d", ti.tm_hour); break;
+      case 5: snprintf(buf, sizeof(buf), "%02d", ti.tm_min); break;
+      case 6: snprintf(buf, sizeof(buf), "%02d", ti.tm_sec); break;
+      case 7: snprintf(buf, sizeof(buf), "%d", ti.tm_wday); break;
+      case 8: strftime(buf, sizeof(buf), "%Y/%m/%d", &ti); break;
+      case 9: strftime(buf, sizeof(buf), "%H:%M:%S", &ti); break;
+      default: strftime(buf, sizeof(buf), "%Y/%m/%d %H:%M:%S", &ti); break;
+    }
+    mj_reply_comment(String(buf));
   } else {
     mj_reply_comment("ERR: UNKNOWN MJ CMD");
   }
@@ -318,6 +857,8 @@ static void mj_handle_command(const String& cmd_raw) {
 
 void ij_micjack_init(void) {
   if (g_mj_prefs.begin("micjack", true)) {
+    String home = g_mj_prefs.getString("home", "");
+    if (home.length() > 0) g_mj_home = home;
     String ssid = g_mj_prefs.getString("ssid", "");
     String pwd = g_mj_prefs.getString("pwd", "");
     g_mj_prefs.end();
@@ -328,12 +869,29 @@ void ij_micjack_init(void) {
   }
 }
 
+void ij_micjack_loop(void) {
+  if (g_web_svr) {
+    g_web_svr->handleClient();
+  }
+  if (g_udp_started) {
+    int pkt = g_udp.parsePacket();
+    if (pkt > 0) {
+      String msg = g_udp.readString();
+      mj_reply_raw(msg.c_str());
+      if (!msg.endsWith("\n")) ij_push_key('\n');
+    }
+  }
+}
+
 void ij_micjack_feed_byte(uint8_t b) {
   if (b == '\r' || b == '\n') {
     if (g_mj_pos > 0) {
       g_mj_line[g_mj_pos] = '\0';
       g_mj_pos = 0;
-      if (g_mj_posting || strncasecmp(g_mj_line, "MJ ", 3) == 0) {
+      if (g_mj_saving || g_mj_posting ||
+          strncasecmp(g_mj_line, "MJ ", 3) == 0 ||
+          strncasecmp(g_mj_line, "TJ ", 3) == 0 ||
+          strncasecmp(g_mj_line, "FP ", 3) == 0) {
         mj_handle_command(String(g_mj_line));
       }
     }
@@ -342,7 +900,6 @@ void ij_micjack_feed_byte(uint8_t b) {
   if (b >= 0x20 && g_mj_pos < (int)sizeof(g_mj_line) - 1) {
     g_mj_line[g_mj_pos++] = (char)b;
   } else if (b < 0x20) {
-    // Control bytes like 0x13/0x15/0x16 reset partial line capture
     g_mj_pos = 0;
   }
 }

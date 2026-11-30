@@ -53,6 +53,7 @@ void setup() {
 }
 
 void loop() {
+  ij_micjack_loop();
 #if IJ_HAS_LCD
   M5.update();
   const uint8_t* v = ij_get_vram();
@@ -108,6 +109,6 @@ void loop() {
   }
   delay(33);
 #else
-  delay(1000);
+  delay(10);
 #endif
 }
