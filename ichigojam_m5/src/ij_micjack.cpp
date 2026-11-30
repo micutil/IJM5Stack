@@ -186,9 +186,17 @@ static void mj_handle_command(const String& cmd_raw) {
     WiFi.disconnect(false);
     mj_reply_comment("DISCONNECTED");
   } else if (argU == "APL") {
+    if (WiFi.getMode() != WIFI_STA) {
+      WiFi.mode(WIFI_STA);
+      delay(100);
+    }
     int n = WiFi.scanNetworks();
-    for (int i = 0; i < n && i < 16; i++) {
-      mj_reply_comment(WiFi.SSID(i) + " (" + String(WiFi.RSSI(i)) + "dBm)");
+    if (n <= 0) {
+      mj_reply_comment("NO AP (" + String(n) + ")");
+    } else {
+      for (int i = 0; i < n && i < 16; i++) {
+        mj_reply_comment(WiFi.SSID(i) + " (" + String(WiFi.RSSI(i)) + "dBm)");
+      }
     }
     WiFi.scanDelete();
   } else if (argU.startsWith("APC ") || argU.startsWith("APS ")) {
