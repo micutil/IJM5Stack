@@ -72,3 +72,31 @@ https://espressif.github.io/esptool-js/
 4. **スピーカー出力**: `BEEP` や `PLAY "CDE"` で内蔵スピーカーから音が鳴るか（音量は控えめに設定しています）
 5. **保存・読込**: `SAVE 0` → `NEW` → `LOAD 0` → `RUN` で保存・復元できるか
 6. **内蔵 Wi-Fi（MicJack）**: `?"MJ APL"` で周辺の Wi-Fi 一覧が表示されるか
+
+---
+
+## 5. オリジナルのファームウェアに戻す方法
+
+テスト終了後に工場出荷時のオリジナルファームウェアへ戻す場合は、M5Stack 公式ツール **M5Burner** を使用します（`M5Cardputer` / `M5Cardputer-Adv` どちらの純正ファームも M5Burner 内からダウンロードして書き戻せます）。
+
+### 公式ツール・公式ガイドのリンク
+- **M5Burner ダウンロードページ**: https://docs.m5stack.com/en/download
+- **Cardputer 工場出荷ファーム復旧公式ガイド**: https://docs.m5stack.com/en/related_documents/restore_factory_firmware/cardputer
+
+### 戻し方の手順（M5Burner）
+1. 上記ページから **M5Burner**（Windows / macOS / Linux 版）をダウンロードして起動します。
+2. 左側のカテゴリから **Cardputer**（または **Cardputer-Adv** 向けのカテゴリ / UserDemo・UIFlow2）を選択し、戻したい公式ファームウェア（**Factory / UserDemo** または **UIFlow2**）を **Download** します。
+3. 本体の電源スイッチを **OFF** にし、**`G0` ボタンを押したまま** USB-C ケーブルを PC に接続してダウンロードモードに入れます（接続後にボタンを離します）。
+4. M5Burner で **Burn** をクリックし、表示されたシリアルポートを選んで書き込みを実行します。
+5. 完了したら USB-C を抜いて電源を入れ直すと、元の公式ファームウェアで起動します。
+
+### （任意）テスト前に現在の環境を丸ごとバックアップしたい場合
+`esptool` が使える環境であれば、書き込む前に以下を実行して 8MB フラッシュ全体をバックアップしておくこともできます：
+```bash
+esptool.py --chip esp32s3 --port <ポート名> --baud 921600 read_flash 0x0 0x800000 cardputer_backup_8MB.bin
+```
+戻すときは以下でそのまま完全復元できます：
+```bash
+esptool.py --chip esp32s3 --port <ポート名> --baud 921600 write_flash 0x0 cardputer_backup_8MB.bin
+```
+
