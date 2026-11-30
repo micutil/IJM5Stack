@@ -7,11 +7,70 @@
 // 0 = Virtual (shown on LCD status bar)
 // 1 = WS2812/SK6812 RGB LED via RMT
 // 2 = Simple GPIO LED (Active LOW)
+// 3 = Simple GPIO LED (Active HIGH)
 #define IJ_LED_TYPE_VIRTUAL   0
 #define IJ_LED_TYPE_RGB       1
 #define IJ_LED_TYPE_GPIO_LOW  2
+#define IJ_LED_TYPE_GPIO_HIGH 3
 
-#if defined(CONFIG_IDF_TARGET_ESP32C3)
+#if defined(IJ_BOARD_GENERIC_ESP32)
+  // Generic ESP32 (ESP-WROOM-32 / DevKitC, UART0, LED G2, Btn G0)
+  #define IJ_BOARD_NAME      "Generic ESP32"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_GPIO_HIGH
+  #define IJ_LED_PIN         2
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         0
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         21
+  #define IJ_I2C_SCL         22
+  #define IJ_UART_TX         17
+  #define IJ_UART_RX         16
+  #define IJ_BUZZER_PIN      25
+  static const uint8_t kOutPins[6] = {13, 14, 25, 26, 27, 33};
+  static const uint8_t kInPins[4]  = {18, 19, 23, 32};
+  static const uint8_t kAnaPins[6] = {34, 35, 36, 39, 32, 33};
+
+#elif defined(IJ_BOARD_GENERIC_ESP32C3)
+  // Generic ESP32-C3 (DevKitM-1 / SuperMini / XIAO, USB-CDC, LED G8, Btn G9)
+  #define IJ_BOARD_NAME      "Generic ESP32-C3"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_GPIO_LOW
+  #define IJ_LED_PIN         8
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         9
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         4
+  #define IJ_I2C_SCL         5
+  #define IJ_UART_TX         21
+  #define IJ_UART_RX         20
+  #define IJ_BUZZER_PIN      2
+  static const uint8_t kOutPins[6] = {0, 1, 2, 3, 6, 7};
+  static const uint8_t kInPins[4]  = {4, 5, 10, 8};
+  static const uint8_t kAnaPins[6] = {0, 1, 2, 3, 4, 5};
+
+#elif defined(IJ_BOARD_GENERIC_ESP32S3)
+  // Generic ESP32-S3 (DevKitC-1, USB-CDC, RGB LED G48, Btn G0)
+  #define IJ_BOARD_NAME      "Generic ESP32-S3"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
+  #define IJ_LED_PIN         48
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         0
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         8
+  #define IJ_I2C_SCL         9
+  #define IJ_UART_TX         17
+  #define IJ_UART_RX         18
+  #define IJ_BUZZER_PIN      6
+  static const uint8_t kOutPins[6] = {4, 5, 6, 7, 15, 16};
+  static const uint8_t kInPins[4]  = {10, 11, 12, 13};
+  static const uint8_t kAnaPins[6] = {1, 2, 3, 4, 5, 6};
+
+#elif defined(CONFIG_IDF_TARGET_ESP32C3)
   // M5Stamp C3U Mate (ESP32-C3 RISC-V)
   #define IJ_BOARD_NAME      "M5Stamp C3U"
   #define IJ_HAS_LCD         0
@@ -168,6 +227,7 @@
   #define IJ_UART_TX         17
   #define IJ_UART_RX         16
   #define IJ_BUZZER_PIN      25
+  #define IJ_USE_M5_SPEAKER  1
   static const uint8_t kOutPins[6] = {2, 5, 13, 26, 16, 17}; // Avoid floating G25 speaker pin
   static const uint8_t kInPins[4]  = {38, 37, 35, 36};
   static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 2};

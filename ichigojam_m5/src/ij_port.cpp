@@ -77,7 +77,7 @@ static uint8_t in_pin_mode(uint8_t pin) {
 
 static void ensure_buzzer_init(void) {
   if (!g_sound_init) {
-#if defined(ARDUINO_m5stack_core) || defined(IJ_USE_M5_SPEAKER)
+#if defined(IJ_USE_M5_SPEAKER)
     M5.Speaker.setVolume(32); // Gentle volume for speaker amp
 #else
     pinMode(IJ_BUZZER_PIN, OUTPUT);
@@ -197,6 +197,9 @@ extern "C" {
 #elif IJ_LED_TYPE == IJ_LED_TYPE_GPIO_LOW
     pinMode(IJ_LED_PIN, OUTPUT);
     digitalWrite(IJ_LED_PIN, st ? LOW : HIGH);
+#elif IJ_LED_TYPE == IJ_LED_TYPE_GPIO_HIGH
+    pinMode(IJ_LED_PIN, OUTPUT);
+    digitalWrite(IJ_LED_PIN, st ? HIGH : LOW);
 #endif
   }
 
@@ -364,7 +367,7 @@ extern "C" {
   void ij_sound_tone(int period_us) {
     ensure_buzzer_init();
     g_sound_freq = (period_us > 0) ? (1000000 / period_us) : 0;
-#if defined(ARDUINO_m5stack_core) || defined(IJ_USE_M5_SPEAKER)
+#if defined(IJ_USE_M5_SPEAKER)
     if (g_sound_on && g_sound_freq > 0) {
       M5.Speaker.tone((float)g_sound_freq);
     } else if (g_sound_freq == 0) {
@@ -386,7 +389,7 @@ extern "C" {
   void ij_sound_switch(int on) {
     ensure_buzzer_init();
     g_sound_on = (on != 0);
-#if defined(ARDUINO_m5stack_core) || defined(IJ_USE_M5_SPEAKER)
+#if defined(IJ_USE_M5_SPEAKER)
     if (g_sound_on && g_sound_freq > 0) {
       M5.Speaker.tone((float)g_sound_freq);
     } else {
