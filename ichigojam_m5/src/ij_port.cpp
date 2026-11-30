@@ -3,6 +3,9 @@
 #include <Wire.h>
 #include "board_config.h"
 #include "ij_micjack.h"
+#if IJ_HAS_LCD
+#include <M5Unified.h>
+#endif
 
 static Preferences g_prefs;
 
@@ -74,7 +77,11 @@ static uint8_t in_pin_mode(uint8_t pin) {
 
 static void ensure_buzzer_init(void) {
   if (!g_sound_init) {
+#if defined(ARDUINO_m5stack_core)
+    M5.Speaker.setVolume(32); // Gentle volume for M5Stack Core speaker amp
+#else
     ledcSetup(kBuzzerChannel, 1000, 8);
+#endif
     g_sound_init = true;
   }
 }
@@ -355,6 +362,13 @@ extern "C" {
   void ij_sound_tone(int period_us) {
     ensure_buzzer_init();
     g_sound_freq = (period_us > 0) ? (1000000 / period_us) : 0;
+#if defined(ARDUINO_m5stack_core)
+    if (g_sound_on && g_sound_freq > 0) {
+      M5.Speaker.tone((float)g_sound_freq);
+    } else if (g_sound_freq == 0) {
+      M5.Speaker.stop();
+    }
+#else
     if (g_sound_on && g_sound_freq > 0) {
       ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
       ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
@@ -362,11 +376,19 @@ extern "C" {
       ledcWriteTone(kBuzzerChannel, 0);
       ledcDetachPin(IJ_BUZZER_PIN);
     }
+#endif
   }
 
   void ij_sound_switch(int on) {
     ensure_buzzer_init();
     g_sound_on = (on != 0);
+#if defined(ARDUINO_m5stack_core)
+    if (g_sound_on && g_sound_freq > 0) {
+      M5.Speaker.tone((float)g_sound_freq);
+    } else {
+      M5.Speaker.stop();
+    }
+#else
     if (g_sound_on && g_sound_freq > 0) {
       ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
       ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
@@ -374,6 +396,7 @@ extern "C" {
       ledcWriteTone(kBuzzerChannel, 0);
       ledcDetachPin(IJ_BUZZER_PIN);
     }
+#endif
   }
 
   int ij_nvs_save(int n, const uint8_t* list, int size) {

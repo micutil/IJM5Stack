@@ -124,7 +124,7 @@
   #define IJ_UART_TX         17
   #define IJ_UART_RX         16
   #define IJ_BUZZER_PIN      25
-  static const uint8_t kOutPins[6] = {2, 5, 25, 26, 16, 17};
+  static const uint8_t kOutPins[6] = {2, 5, 13, 26, 16, 17}; // Avoid floating G25 speaker pin
   static const uint8_t kInPins[4]  = {38, 37, 35, 36};
   static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 2};
 
