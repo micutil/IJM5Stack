@@ -190,6 +190,10 @@ static void mj_handle_command(const String& cmd_raw) {
       WiFi.mode(WIFI_STA);
       delay(100);
     }
+    if (WiFi.status() != WL_CONNECTED) {
+      WiFi.disconnect(false);
+      delay(100);
+    }
     int n = WiFi.scanNetworks();
     if (n <= 0) {
       mj_reply_comment("NO AP (" + String(n) + ")");
