@@ -168,33 +168,47 @@ void loop() {
       int h = M5.Display.height();
       int cw = sw * 8;
       int ch_px = sh * 8;
-      if (disp_mode == 2) {
-        if (w >= cw && h >= ch_px) {
-          int zx = w / cw;
-          int zy = h / ch_px;
-          int zoom = (zx < zy) ? zx : zy;
+      if (disp_mode >= 2) {
+        int min_zoom = (disp_mode == 3) ? 2 : 1;
+        int zx = w / cw;
+        int zy = h / ch_px;
+        int zoom = (zx < zy) ? zx : zy;
+        if (zoom < min_zoom) zoom = min_zoom;
+        int zw = cw * zoom;
+        int zh = ch_px * zoom;
+        if (w >= zw && h >= zh) {
           if (zoom <= 1) {
             g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
           } else {
             g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, (float)zoom, (float)zoom);
           }
         } else {
-          int vw = (w < cw) ? w : cw;
-          int vh = (h < ch_px) ? h : ch_px;
+          int vw_src = w / zoom;
+          if (vw_src > cw) vw_src = cw;
+          int vh_src = h / zoom;
+          if (vh_src > ch_px) vh_src = ch_px;
+          int vw = vw_src * zoom;
+          int vh = vh_src * zoom;
           int cur_px = cx * 8;
           int cur_py = cy * 8;
           if (cur_px < g_view_x) g_view_x = cur_px;
-          if (cur_px + 8 > g_view_x + vw) g_view_x = cur_px + 8 - vw;
+          if (cur_px + 8 > g_view_x + vw_src) g_view_x = cur_px + 8 - vw_src;
           if (cur_py < g_view_y) g_view_y = cur_py;
-          if (cur_py + 8 > g_view_y + vh) g_view_y = cur_py + 8 - vh;
+          if (cur_py + 8 > g_view_y + vh_src) g_view_y = cur_py + 8 - vh_src;
           if (g_view_x < 0) g_view_x = 0;
           if (g_view_y < 0) g_view_y = 0;
-          if (g_view_x > cw - vw) g_view_x = cw - vw;
-          if (g_view_y > ch_px - vh) g_view_y = ch_px - vh;
+          if (g_view_x > cw - vw_src) g_view_x = cw - vw_src;
+          if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
           int dx = (w - vw) / 2;
           int dy = (h - vh) / 2;
           M5.Display.setClipRect(dx, dy, vw, vh);
-          g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
+          if (zoom <= 1) {
+            g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
+          } else {
+            float cx_dst = dx - g_view_x * (float)zoom + cw * (float)zoom * 0.5f;
+            float cy_dst = dy - g_view_y * (float)zoom + ch_px * (float)zoom * 0.5f;
+            g_canvas.pushRotateZoom(cx_dst, cy_dst, 0.0f, (float)zoom, (float)zoom);
+          }
           M5.Display.clearClipRect();
         }
       } else {

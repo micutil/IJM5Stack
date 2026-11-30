@@ -2,7 +2,7 @@ static int g_m5_disp_mode = 2;
 
 void ij_set_disp_mode(int mode) {
   if (mode < 0) mode = 0;
-  if (mode > 2) mode = 2;
+  if (mode > 3) mode = 3;
   g_m5_disp_mode = mode;
 }
 

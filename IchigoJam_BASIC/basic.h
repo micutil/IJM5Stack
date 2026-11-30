@@ -883,13 +883,15 @@ static Token token_get()
 		}
 	} else { // token
 		int max = N_TOKEN;
-		if (_g.tokenmode) {
-			max = N_TOKEN_EXPRESSION; // 1.2b64
-		}
+		int expr_max = _g.tokenmode ? N_TOKEN_EXPRESSION : N_TOKEN; // 1.2b64
 		const uint8* ptoken = TOKENS;
 		uint8 c2 = 0;
 		for (int i = 0; i < max; i++) {
 			uint8 len = *ptoken;
+			if (i >= expr_max && (i + N_TOKEN_OFFSET) != TOKEN_M5_DISP) {
+				ptoken += len;
+				continue;
+			}
 			int hit = 1;
 			for (int j = 1; j < len; j++) {
 				// 高速化のためにinline展開(token_getCharの一部)
@@ -1396,6 +1398,18 @@ static int16 token_expression5() {
 		case TOKEN_DOWN:
 		case TOKEN_SPACE:
 			return t.code - (TOKEN_LEFT - 28);
+		case TOKEN_M5_DISP: {
+			char* pc_save = pc;
+			Token t2 = token_get();
+			if (t2.code == TOKEN_PAREN_B) {
+				if (token_get().code != TOKEN_PAREN_E) {
+					command_error(ERR_SYNTAX_ERROR);
+				}
+			} else {
+				pc = pc_save;
+			}
+			return ij_get_disp_mode();
+		}
 		case TOKEN_ABS: {
 			int16 v = token_paren1();
 			return v < 0 ? -v : v;
