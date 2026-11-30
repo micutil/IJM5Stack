@@ -104,7 +104,7 @@
   #define IJ_UART_TX         0
   #define IJ_UART_RX         26
   #define IJ_BUZZER_PIN      2
-  static const uint8_t kOutPins[6] = {0, 26, 2, 25, 32, 33};
+  static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36}; // Avoid floating G2 buzzer pin
   static const uint8_t kInPins[4]  = {39, 36, 32, 33};
   static const uint8_t kAnaPins[6] = {36, 32, 36, 33, 25, 26};
 

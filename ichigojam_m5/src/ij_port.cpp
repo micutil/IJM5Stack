@@ -80,6 +80,8 @@ static void ensure_buzzer_init(void) {
 #if defined(ARDUINO_m5stack_core)
     M5.Speaker.setVolume(32); // Gentle volume for M5Stack Core speaker amp
 #else
+    pinMode(IJ_BUZZER_PIN, OUTPUT);
+    digitalWrite(IJ_BUZZER_PIN, LOW);
     ledcSetup(kBuzzerChannel, 1000, 8);
 #endif
     g_sound_init = true;
@@ -375,6 +377,8 @@ extern "C" {
     } else if (g_sound_freq == 0) {
       ledcWriteTone(kBuzzerChannel, 0);
       ledcDetachPin(IJ_BUZZER_PIN);
+      pinMode(IJ_BUZZER_PIN, OUTPUT);
+      digitalWrite(IJ_BUZZER_PIN, LOW);
     }
 #endif
   }
@@ -395,6 +399,8 @@ extern "C" {
     } else {
       ledcWriteTone(kBuzzerChannel, 0);
       ledcDetachPin(IJ_BUZZER_PIN);
+      pinMode(IJ_BUZZER_PIN, OUTPUT);
+      digitalWrite(IJ_BUZZER_PIN, LOW);
     }
 #endif
   }
