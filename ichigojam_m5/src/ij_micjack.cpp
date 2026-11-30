@@ -56,6 +56,8 @@ static void mj_http_get(const String& raw_url, bool ssl) {
   String url = normalize_url(raw_url, ssl);
   HTTPClient http;
   http.setTimeout(10000);
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+  http.setUserAgent("MixJuice/1.0");
   bool ok = false;
   if (ssl) {
     WiFiClientSecure client;
@@ -100,6 +102,8 @@ static void mj_http_post(const String& raw_url, const String& body, bool ssl) {
   String url = normalize_url(raw_url, ssl);
   HTTPClient http;
   http.setTimeout(10000);
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+  http.setUserAgent("MixJuice/1.0");
   bool ok = false;
   if (ssl) {
     WiFiClientSecure client;
@@ -249,6 +253,18 @@ static void mj_handle_command(const String& cmd_raw) {
     mj_http_get(arg.substring(5), true);
   } else if (argU.startsWith("GET ")) {
     mj_http_get(arg.substring(4), false);
+  } else if (argU.startsWith("GKP ")) {
+    String id = arg.substring(4);
+    id.trim();
+    mj_http_get("kidspod.club/mj/" + id, true);
+  } else if (argU.startsWith("PKP ")) {
+    String id = arg.substring(4);
+    id.trim();
+    g_mj_post_url = "kidspod.club/mj/" + id;
+    g_mj_post_body = "";
+    g_mj_post_ssl = true;
+    g_mj_posting = true;
+    mj_reply_line("LIST");
   } else if (argU.startsWith("POSTS START ")) {
     g_mj_post_url = arg.substring(12);
     g_mj_post_body = "";
