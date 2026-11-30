@@ -14,6 +14,7 @@ extern "C" {
 static Preferences g_mj_prefs;
 static char g_mj_line[512];
 static int g_mj_pos = 0;
+static String g_aplist[10];
 
 static bool g_mj_posting = false;
 static bool g_mj_post_ssl = false;
@@ -198,8 +199,15 @@ static void mj_handle_command(const String& cmd_raw) {
     if (n <= 0) {
       mj_reply_comment("NO AP (" + String(n) + ")");
     } else {
+      for (int i = 0; i < 10; i++) g_aplist[i] = "";
       for (int i = 0; i < n && i < 16; i++) {
-        mj_reply_comment(WiFi.SSID(i) + " (" + String(WiFi.RSSI(i)) + "dBm)");
+        String s = WiFi.SSID(i);
+        if (i < 10) {
+          g_aplist[i] = s;
+          mj_reply_comment(String(i) + ":" + s + " (" + String(WiFi.RSSI(i)) + "dBm)");
+        } else {
+          mj_reply_comment(s + " (" + String(WiFi.RSSI(i)) + "dBm)");
+        }
       }
     }
     WiFi.scanDelete();
@@ -211,6 +219,12 @@ static void mj_handle_command(const String& cmd_raw) {
     String pwd = (sp >= 0) ? rest.substring(sp + 1) : "";
     ssid.trim();
     pwd.trim();
+    if (ssid.length() == 1 && ssid[0] >= '0' && ssid[0] <= '9') {
+      int apn = ssid[0] - '0';
+      if (g_aplist[apn].length() > 0) {
+        ssid = g_aplist[apn];
+      }
+    }
     if (g_mj_prefs.begin("micjack", false)) {
       g_mj_prefs.putString("ssid", ssid);
       g_mj_prefs.putString("pwd", pwd);
