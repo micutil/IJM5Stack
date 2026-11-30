@@ -211,6 +211,48 @@
       <li><strong>内蔵 Wi-Fi（MicJack）</strong>：<code>?"MJ APL"</code> で周辺の Wi-Fi 一覧が表示されるか</li>
     </ol>
 
+    <h3>サンプルゲーム（Kidspod; からダウンロードして遊ぶ例）</h3>
+    <p>Wi-Fi に接続すると、Kidspod; に登録済みのサンプルゲーム（<code>2249</code>〜<code>2251</code>）を実機から直接ダウンロードして遊べます（同内容の <code>.bas</code> ファイルは <code>samples/</code> フォルダにも入っています）。</p>
+    <ol>
+      <li>周囲の Wi-Fi 一覧を表示して番号（<code>#</code>）を確認します：
+        <pre><code>?"MJ APL"</code></pre>
+      </li>
+      <li>一覧の番号 <code>#</code> と Wi-Fi パスワード <code>pswd</code> を指定して接続します（次回から自動接続されます）：
+        <pre><code>?"MJ APC # pswd"</code></pre>
+        （※例：3番の Wi-Fi なら <code>?"MJ APC 3 mypassword"</code>、SSID 直接指定も可）
+      </li>
+      <li>Kidspod; からサンプルゲームをダウンロードして実行します：
+        <pre><code>?"MJ GKP 2249"</code></pre>
+        読込が終わったら <code>RUN</code> でスタートします！
+      </li>
+    </ol>
+    <table>
+      <thead>
+        <tr>
+          <th>Kidspod ID</th>
+          <th>ゲーム名</th>
+          <th>内容</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>2249</code></td>
+          <td>タイピング早打ちゲーム</td>
+          <td>表示された文字を制限時間内に素早くタイプ</td>
+        </tr>
+        <tr>
+          <td><code>2250</code></td>
+          <td>落下文字タイピング防衛</td>
+          <td>落ちてくる文字を地面に着く前にタイプして撃墜</td>
+        </tr>
+        <tr>
+          <td><code>2251</code></td>
+          <td>暗算スピードチャレンジ</td>
+          <td>1桁の足し算の答えを数字キーで即答</td>
+        </tr>
+      </tbody>
+    </table>
+
     <hr />
 
     <h2>5. オリジナルのファームウェアに戻す方法</h2>
