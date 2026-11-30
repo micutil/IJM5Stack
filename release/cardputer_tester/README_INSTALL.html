@@ -148,6 +148,12 @@
     <pre><code>esptool.py --chip esp32s3 --port &lt;ポート名&gt; --baud 921600 write_flash 0x0 M5Cardputer-Adv/ichigojam_m5cardputer_adv_merged.bin</code></pre>
     <p>書き込み後、USB-C ケーブルを一度抜いて挿し直すと起動します。</p>
 
+    <h3>方法 C：Antigravity を使ってインストールする（環境準備も自動）</h3>
+    <p>もし <strong>Antigravity</strong> をお使いの場合は、この <code>cardputer_tester</code> フォルダを開いた状態で、以下のプロンプトをそのままコピーして入力してください：</p>
+    <pre><code>このフォルダにある README_INSTALL.md を読んで、私の M5Cardputer（または M5Cardputer-Adv）にテスト用ファームウェアを書き込んでください。
+最初に本体を書き込みモードにする手順もわかりやすく案内して、私が USB-C を繋いだらシリアルポートを自動検出し、esptool で書き込みまで進めてください。</code></pre>
+    <p>（※別のフォルダを開いている場合は、「<code>このフォルダにある</code>」の部分を <code>cardputer_tester</code> フォルダのパスに置き換えてください）</p>
+
     <hr />
 
     <h2>3. キー操作・画面切替コマンド</h2>
