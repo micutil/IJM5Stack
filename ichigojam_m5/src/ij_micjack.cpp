@@ -171,8 +171,12 @@ static void mj_handle_command(const String& cmd_raw) {
 
   if (argU == "MJVER") {
     mj_reply_comment("MicJack-M5 1.4");
-  } else if (argU == "PCT") {
-    mj_reply_comment(WiFi.status() == WL_CONNECTED ? "1" : "0");
+  } else if (argU == "PCT" || argU == "APS" || argU == "APC") {
+    if (WiFi.status() == WL_CONNECTED) {
+      mj_reply_comment("1 (" + WiFi.localIP().toString() + ")");
+    } else {
+      mj_reply_comment("0");
+    }
   } else if (argU == "LIP") {
     mj_reply_comment(WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString() : "0.0.0.0");
   } else if (argU == "MAC" || argU == "MACADDR") {
