@@ -2,8 +2,13 @@
 #include "src/board_config.h"
 #include "src/ij_micjack.h"
 
-#if IJ_HAS_LCD
+#if IJ_IS_CARDPUTER
+#include <M5Cardputer.h>
+#elif IJ_HAS_LCD
 #include <M5Unified.h>
+#endif
+
+#if IJ_HAS_LCD
 static M5Canvas g_canvas(&M5.Display);
 static uint8_t g_prev_vram[32 * 24];
 static uint8_t g_prev_pcg[32 * 8];
@@ -22,6 +27,7 @@ static uint32_t g_prev_led = 0xFFFFFFFF;
 extern "C" {
   void ichigojam_main(void);
   void ij_led_set(int st);
+  void ij_push_key(unsigned char ch);
   const uint8_t* ij_get_vram(void);
   int ij_get_cursor_x(void);
   int ij_get_cursor_y(void);
@@ -48,7 +54,22 @@ static void ij_task(void* arg) {
 }
 
 void setup() {
-#if IJ_HAS_LCD
+#if IJ_IS_CARDPUTER
+  auto cfg = M5.config();
+#ifdef IJ_BOARD_CARDPUTER_ADV
+  cfg.fallback_board = m5::board_t::board_M5CardputerADV;
+#else
+  cfg.fallback_board = m5::board_t::board_M5Cardputer;
+#endif
+  M5Cardputer.begin(cfg, true);
+  M5.Speaker.setVolume(32);
+  M5.Display.setRotation(IJ_LCD_ROTATION);
+  M5.Display.fillScreen(TFT_BLACK);
+  g_canvas.setColorDepth(8);
+  g_canvas.createSprite(256, 192);
+  g_canvas.setFont(&fonts::Font0);
+  g_canvas.setTextSize(1);
+#elif IJ_HAS_LCD
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setRotation(IJ_LCD_ROTATION);
@@ -68,8 +89,32 @@ void setup() {
 
 void loop() {
   ij_micjack_loop();
-#if IJ_HAS_LCD
+#if IJ_IS_CARDPUTER
+  M5Cardputer.update();
+  if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
+    Keyboard_Class::KeysState status = M5Cardputer.Keyboard.keysState();
+    for (auto c : status.word) {
+      if (status.fn) {
+        if (c == ';') { ij_push_key(30); continue; }       // Up
+        if (c == '.') { ij_push_key(31); continue; }       // Down
+        if (c == ',') { ij_push_key(28); continue; }       // Left
+        if (c == '/') { ij_push_key(29); continue; }       // Right
+        if (c == '`') { ij_push_key(27); continue; }       // ESC
+      }
+      if (status.ctrl && (c == 'c' || c == 'C')) {
+        ij_push_key(27); // ESC / STOP
+        continue;
+      }
+      ij_push_key((unsigned char)c);
+    }
+    if (status.del) ij_push_key(0x08);
+    if (status.enter) ij_push_key('\n');
+    if (status.tab) ij_push_key('\t');
+  }
+#elif IJ_HAS_LCD
   M5.update();
+#endif
+#if IJ_HAS_LCD
   const uint8_t* v = ij_get_vram();
   if (v) {
     int sw = ij_get_screen_w();

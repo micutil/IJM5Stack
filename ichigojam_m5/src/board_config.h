@@ -30,6 +30,50 @@
   static const uint8_t kInPins[4]  = {7, 10, 4, 5};
   static const uint8_t kAnaPins[6] = {0, 1, 0, 3, 4, 5};
 
+#elif defined(IJ_BOARD_CARDPUTER_ADV)
+  // M5Cardputer-Adv (Stamp-S3A, 240x135 LCD, I2C TCA8418 Keyboard, ES8311 Audio, 14P EXT)
+  #define IJ_BOARD_NAME      "M5Cardputer-Adv"
+  #define IJ_IS_CARDPUTER    1
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         0
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         2
+  #define IJ_I2C_SCL         1
+  #define IJ_UART_TX         43
+  #define IJ_UART_RX         44
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {1, 2, 3, 4, 5, 6};
+  static const uint8_t kInPins[4]  = {13, 15, 1, 2};
+  static const uint8_t kAnaPins[6] = {1, 2, 3, 4, 5, 6};
+
+#elif defined(IJ_BOARD_CARDPUTER) || defined(ARDUINO_m5stack_cardputer)
+  // M5Cardputer (Stamp-S3, 240x135 LCD, GPIO Matrix Keyboard, I2S Speaker, Grove Port.A)
+  #define IJ_BOARD_NAME      "M5Cardputer"
+  #define IJ_IS_CARDPUTER    1
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         0
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         2
+  #define IJ_I2C_SCL         1
+  #define IJ_UART_TX         43
+  #define IJ_UART_RX         44
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {1, 2, 1, 2, 1, 2}; // Avoid keyboard matrix pins
+  static const uint8_t kInPins[4]  = {1, 2, 0, 0};
+  static const uint8_t kAnaPins[6] = {1, 2, 1, 2, 1, 2};
+
 #elif defined(ARDUINO_m5stack_stamp_s3)
   // M5Stamp S3 (ESP32-S3FN8, USB-CDC, RGB LED G21, Btn G0)
   #define IJ_BOARD_NAME      "M5Stamp S3"
