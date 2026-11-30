@@ -106,12 +106,48 @@ arduino-cli compile \
   .
 ```
 
-## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP）コマンド
-IchigoJam BASIC から `?"MJ ..."` を出力するだけで内蔵 Wi-Fi が動作します（NVS に SSID/パスワードを自動保存し、次回起動時に自動接続）。
-- `?"MJ APL"`: 周囲の Wi-Fi AP 一覧を表示
-- `?"MJ APC <SSID> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存
-- `?"MJ APD"` / `?"MJ PCT"` / `?"MJ LIP"` / `?"MJ MAC"`: 切断 / 接続状態 / IP / MAC 取得
-- `?"MJ GET <url>"` / `?"MJ GETS <url>"`: HTTP / HTTPS GET（レスポンスを `INPUT` / `INKEY()` 等で受信可）
-- `?"MJ POST START <url>"` 〜 `?"MJ POST END"`（HTTPS は `POSTS`）: HTTP / HTTPS POST
-- `?"MJ UDP <host> <port> <msg>"`: UDP 送信
-- `?"MJ NTP"`: NTP（JST）時刻同期＆現在時刻取得
+## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
+[MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換）機能をファームウェアに内蔵しており、IchigoJam BASIC から `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。
+
+### Wi-Fi 接続・AP 管理・本体情報
+- `?"MJ APL"`: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）
+- `?"MJ APC <SSID|番号> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続）
+- `?"MJ APC"` / `?"MJ APS"`: 保存済み設定で再接続 / 接続状態確認
+- `?"MJ APD"`: Wi-Fi 切断
+- `?"MJ SSID"` / `?"MJ SSID <ssid>"`: SSID 確認 / 設定
+- `?"MJ PWD"` / `?"MJ PWD <pass>"`: パスワード確認 / 設定
+- `?"MJ RGA <slot> <SSID> <PASSWORD>"`: 指定スロットに AP 情報を登録
+- `?"MJ RGC <slot>"` / `?"MJ RGL"` / `?"MJ RGD <slot>"`: 登録 AP へ接続 / 一覧表示 / 削除
+- `?"MJ SOFTAP"` / `?"MJ SOFTAP <ssid> [pass]"`: SoftAP（親機）モード起動
+- `?"MJ LIP"` / `?"MJ MAC"` (`MACADDR`): ローカル IP / MAC アドレス取得
+- `?"MJ VER"` / `?"MJ MJVER"`: MixJuice 互換バージョン / MicJack バージョン表示
+
+### HTTP / HTTPS 通信・Kidspod; 連携
+- `?"MJ GET <url>"` / `?"MJ GETS <url>"`: HTTP / HTTPS GET
+- `?"MJ POST START <url>"` 〜 `?"MJ POST END"`: HTTP POST（中止: `CANCEL` / `STOP` / `ESC`）
+- `?"MJ POSTS START <url>"` 〜 `?"MJ POSTS END"`: HTTPS POST（中止: `CANCEL` / `STOP` / `ESC`）
+- `?"MJ GETHOME"` / `?"MJ GETHOME <path>"` / `?"MJ GETSHOME [path]"`: ホーム URL 取得・設定・GET
+- `?"MJ GETLAST"` / `?"MJ GETSLAST"`: 直前の URL を再取得
+- `?"MJ PROXY"` / `?"MJ PROXY <host>"` / `?"MJ PORT"` / `?"MJ PORT <port>"`: プロキシ設定
+- `?"MJ PCT"` / `?"MJ PCT <0|1>"`: コメント行出力モード確認 / 設定
+- `?"MJ SPW"` / `?"MJ SPW <token>"`: Kidspod; トークン確認 / 設定
+- `?"MJ GKP <id>"` / `?"MJ PKP <title>"`: Kidspod; からプログラム取得 / 投稿（HTTPS）
+
+### UDP / Web サーバー
+- `?"MJ UDP START [port]"` / `?"MJ UDP STOP"`: UDP 受信開始 / 停止
+- `?"MJ UDP <host> <port> <msg>"` / `?"MJ UDP MSG <msg>"`: UDP 送信 / ブロードキャスト送信
+- `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー起動（ポート 80）
+
+### SPIFFS 保存・ファイル操作
+- `?"MJ SAVE <slot|name>"` / `?"MJ LOAD <slot|name>"` / `?"MJ DELETE <slot|name>"`: SPIFFS へ保存 / 読込 / 削除
+- `?"MJ FILES"` / `?"MJ DIR"`: 保存済みファイル一覧表示
+
+### RTC / NTP 時刻同期
+- `?"MJ NTP"` / `?"MJ GETRTC [mode]"`: NTP（JST）時刻同期＆現在時刻取得
+- `?"MJ SETRTC ..."`: 時刻設定
+
+### Tello ドローン操作（`TJ` / `FP`）
+- `?"TJ INIT"` (`START`) / `?"TJ CLOSE"`: Tello UDP 接続開始 / 終了
+- `?"TJ RESON"` / `?"TJ RESOFF"` / `?"TJ STATE"`: 応答表示 ON/OFF / 機体状態取得
+- `?"TJ S <cmd>"` / `?"TJ <cmd>"` / `?"FP <cmd>"`: コマンド送信（省略記法 `TO`, `LD`, `EM`, `U/D/F/B/L/R`, `TR/TL`, `FL` に対応）
+- `?"TJ Q<cmd>"` / `?"TJ QRUN"` / `?"TJ QCLR"`: コマンドキュー登録 / 一括実行 / クリア
