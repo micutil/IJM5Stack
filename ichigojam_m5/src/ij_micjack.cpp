@@ -132,6 +132,20 @@ static void mj_connect_sta(const String& ssid, const String& pwd) {
   }
 }
 
+static void mj_reply_http_body(String body) {
+  body.replace("\r\n", "\n");
+  if (body.startsWith("OK\n")) {
+    body = body.substring(3);
+  }
+  if (body.endsWith("\nOK\n")) {
+    body = body.substring(0, body.length() - 3);
+  } else if (body.endsWith("\nOK")) {
+    body = body.substring(0, body.length() - 2);
+  }
+  mj_reply_raw(body.c_str());
+  if (!body.endsWith("\n")) ij_push_key('\n');
+}
+
 static void mj_http_get(const String& raw_url, bool ssl) {
   if (WiFi.status() != WL_CONNECTED) {
     mj_reply_comment("ERR: WiFi not connected");
@@ -152,9 +166,7 @@ static void mj_http_get(const String& raw_url, bool ssl) {
     if (ok) {
       int code = http.GET();
       if (code > 0) {
-        String body = http.getString();
-        mj_reply_raw(body.c_str());
-        if (!body.endsWith("\n")) ij_push_key('\n');
+        mj_reply_http_body(http.getString());
       } else {
         mj_reply_comment("ERR: HTTP " + String(code));
       }
@@ -166,9 +178,7 @@ static void mj_http_get(const String& raw_url, bool ssl) {
     if (ok) {
       int code = http.GET();
       if (code > 0) {
-        String body = http.getString();
-        mj_reply_raw(body.c_str());
-        if (!body.endsWith("\n")) ij_push_key('\n');
+        mj_reply_http_body(http.getString());
       } else {
         mj_reply_comment("ERR: HTTP " + String(code));
       }
