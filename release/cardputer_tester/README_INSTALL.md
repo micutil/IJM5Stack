@@ -83,8 +83,8 @@ https://espressif.github.io/esptool-js/
 5. **保存・読込**: `SAVE 0` → `NEW` → `LOAD 0` → `RUN` で保存・復元できるか
 6. **内蔵 Wi-Fi（MicJack）**: `?"MJ APL"` で周辺の Wi-Fi 一覧が表示されるか
 
-### サンプルゲーム（Kidspod; からダウンロードして遊ぶ例）
-Wi-Fi に接続すると、Kidspod; に登録済みのサンプルゲーム（`2249`〜`2251`）を実機から直接ダウンロードして遊べます（同内容の `.bas` ファイルは `samples/` フォルダにも入っています）。
+### M5StickC Plus / Cardputer の M5.DISP 2（30×16）用サンプルプログラムをダウンロードして動かす方法
+`M5StickC Plus` / `Cardputer` / `Cardputer-Adv`（`240×135` 液晶）の **`M5.DISP 2`（30列×16行表示）** に合わせて作ったサンプルゲーム（`2249`〜`2251`）を、Wi-Fi 経由で実機から直接ダウンロードして遊べます（同内容の `.bas` ファイルは `samples/` フォルダにも入っています）。
 
 1. 周囲の Wi-Fi 一覧を表示して番号（`#`）を確認します：
    ```basic
