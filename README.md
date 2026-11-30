@@ -1,31 +1,27 @@
-# IchigoJam_M5Stack
+# ichigojam-m5stack
 
-M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3U Mate / ESP32-C3**）向け **IchigoJam BASIC 1.4** ファームウェアと、関連ターゲット（`ijutilities_app` 等）をまとめたリポジトリです。
+M5Stack 社の ESP32 / RISC-V マイコンシリーズ向け **IchigoJam BASIC 1.4** ファームウェアです。
+
+IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizentai.jp/) 互換のネットワーク機能である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存などが利用できます。
 
 ## ディレクトリ構成
 - `IchigoJam_BASIC/`: IchigoJam BASIC 1.4 C99 コア（[IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm) 由来）
 - `console/`: コンソール向け共通ヘッダ
-- `ichigojam_m5/`: M5Stamp C3U Mate (ESP32-C3) 向け Arduino / PlatformIO ファームウェア
+- `ichigojam_m5/`: M5Stack シリーズ共通 Arduino / PlatformIO ファームウェア（`src/board_config.h` で各機種に対応）
 - `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
-- `release/m5stack_core/`: M5Stack Core / Basic 用ビルド済みバイナリ一式（LCD 表示・内蔵スピーカー対応）
-- `release/m5stickc_plus/`: M5StickC Plus 用ビルド済みバイナリ一式（LCD 表示・内蔵ブザー・赤 LED 対応）
-- `release/m5atom/`: M5Atom Lite / Matrix 用ビルド済みバイナリ一式
-- `release/m5atoms3/`: M5AtomS3 用ビルド済みバイナリ一式（LCD 表示対応）
-- `release/m5stamp_pico/`: M5Stamp Pico 用ビルド済みバイナリ一式
-- `release/m5stamp_c3u/`: M5Stamp C3U 用ビルド済みバイナリ一式
-- `release/m5stamp_s3/`: M5Stamp S3 用ビルド済みバイナリ一式
+- `release/`: 各ボード向けビルド済みバイナリ一式
 
-## 対応ボード＆ピン対応表（シリーズ発売順）
+## 対応ボード＆ピン対応表
 
 ### 1. M5Stack Core / Basic (`m5stack:esp32:core`)
-- **LCD**: 内蔵 2.0" 320×240 に 32×24 テキストを 1:1（256×192）中央表示（右上に仮想 `LED` インジケータ表示）
-- **`BTN()`**: BtnA (GPIO 39) / **`BEEP`/`PLAY`**: 内蔵スピーカー (GPIO 25)
-- **`I2C` (Port A)**: SDA=G21, SCL=G22 / **`OUT1〜6`**: G2, G5, G25, G26, G16, G17 / **`IN1〜4`**: G38(BtnB), G37(BtnC), G35, G36
+- **LCD**: 内蔵 2.0" 320×240 に本家 8×8 フォントで 1:1（256×192）中央表示（右上に仮想 `LED` インジケータ表示）
+- **`BTN()`**: BtnA (GPIO 39) / **`BEEP`/`PLAY`**: 内蔵スピーカー (GPIO 25, `M5.Speaker` 音量抑制済み)
+- **`I2C` (Port A)**: SDA=G21, SCL=G22 / **`OUT1〜6`**: G2, G5, G13, G26, G16, G17 / **`IN1〜4`**: G38(BtnB), G37(BtnC), G35, G36
 
 ### 2. M5StickC Plus (`m5stack:esp32:stickc_plus`)
-- **LCD**: 内蔵 1.14" 240×135（横向き）に 32×24 テキスト表示
+- **LCD**: 内蔵 1.14" 240×135（横向き）に `M5.DISP` 切替表示（初期値 `2`: 本家 8×8 等倍・カーソル追従）
 - **`LED n`**: 内蔵赤色 LED (GPIO 10) / **`BTN()`**: BtnA (GPIO 37) / **`BEEP`/`PLAY`**: 内蔵ブザー (GPIO 2)
-- **`I2C` (Grove)**: SDA=G32, SCL=G33 / **`OUT1〜6`**: G0, G26, G2, G25, G32, G33 / **`IN1〜4`**: G39(BtnB), G36, G32, G33
+- **`I2C` (Grove)**: SDA=G32, SCL=G33 / **`OUT1〜6`**: G0, G26, G25, G32, G33, G36 / **`IN1〜4`**: G39(BtnB), G36, G32, G33
 
 ### 3. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`)
 | IchigoJam 機能 | M5Atom ピン | 仕様・備考 |
@@ -63,9 +59,25 @@ M5Stack 社の RISC-V / ESP32 マイコン（初期ターゲット: **M5Stamp C3
 | 外部 `UART` / `BPS` | **TX=G21, RX=G20** | `Serial1`（`UART 1,1` 等で有効化） |
 | `BEEP` / `PLAY` | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 7. M5Stamp S3 (`m5stack:esp32:stamp_s3:CDCOnBoot=cdc`)
+### 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3:PartitionScheme=huge_app`)
 - **`LED n` / `WS.LED`**: SK6812 RGB LED (GPIO 21) / **`BTN()`**: GPIO 0 / **`BEEP`/`PLAY`**: GPIO 5
 - **`I2C`**: SDA=G13, SCL=G15 / **`OUT1〜6`**: G1, G3, G5, G7, G9, G11 / **`IN1〜4`**: G13, G15, G7, G9 / 外部 **`UART`**: TX=G43, RX=G44
+
+### 8. M5Cardputer（初代 / `-DIJ_BOARD_CARDPUTER`）
+- **LCD**: 内蔵 1.14" 240×135（横向き） / **キーボード**: 内蔵 GPIO マトリックス（`Fn + ; / . / , / /` で上下左右矢印、`Fn + ` ` または `Ctrl + C` で `ESC`）
+- **`BTN()`**: G0 / **`BEEP`/`PLAY`**: 内蔵スピーカー (`M5.Speaker`) / **Grove**: G1, G2
+
+### 9. M5Cardputer-Adv（`-DIJ_BOARD_CARDPUTER_ADV`）
+- **LCD**: 内蔵 1.14" 240×135（横向き） / **キーボード**: 内蔵 I2C (TCA8418)（キー配列は初代と共通）
+- **`BTN()`**: G0 / **`BEEP`/`PLAY`**: 内蔵オーディオ (ES8311 + NS4150B, `M5.Speaker`)
+- **`OUT1〜6`**: G1〜G6 / **`IN1〜4`**: G13, G15, G1, G2（14P 拡張端子 + Grove）
+
+## LCD 表示切替コマンド（`M5.DISP`）
+LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替えられます（`?M5.DISP` で現在値取得可）。
+- `M5.DISP 0`: 従来フォント (`Font0`) ＋ 全体フィット表示
+- `M5.DISP 1`: IchigoJam 本家 8×8 フォント ＋ 全体フィット表示
+- `M5.DISP 2`（初期値）: 本家 8×8 フォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示
+- `M5.DISP 3`: 本家 8×8 フォント ＋ 2倍（16×16px）カーソル追従表示（`240×135` では 15列×8行）
 
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。
