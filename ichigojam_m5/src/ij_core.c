@@ -1,3 +1,15 @@
+static int g_m5_disp_mode = 2;
+
+void ij_set_disp_mode(int mode) {
+  if (mode < 0) mode = 0;
+  if (mode > 2) mode = 2;
+  g_m5_disp_mode = mode;
+}
+
+int ij_get_disp_mode(void) {
+  return g_m5_disp_mode;
+}
+
 #include "../../IchigoJam_BASIC/main.c"
 
 const uint8_t* ij_get_vram(void) {
@@ -26,4 +38,13 @@ int ij_get_screen_h(void) {
 
 int ij_get_screen_invert(void) {
   return _g.screen_invert;
+}
+const uint8_t* ij_get_font_rom(void) {
+  return CHAR_PATTERN;
+}
+const uint8_t* ij_get_pcg_ram(void) {
+  return screen_pcg;
+}
+int ij_get_pcg_start(void) {
+  return 256 - SIZE_PCG;
 }

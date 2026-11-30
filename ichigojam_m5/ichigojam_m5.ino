@@ -6,11 +6,15 @@
 #include <M5Unified.h>
 static M5Canvas g_canvas(&M5.Display);
 static uint8_t g_prev_vram[32 * 24];
+static uint8_t g_prev_pcg[32 * 8];
 static int g_prev_cx = -1;
 static int g_prev_cy = -1;
 static int g_prev_sw = -1;
 static int g_prev_sh = -1;
 static int g_prev_inv = -1;
+static int g_prev_disp_mode = -1;
+static int g_view_x = 0;
+static int g_view_y = 0;
 static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
 #endif
@@ -25,6 +29,10 @@ extern "C" {
   int ij_get_screen_w(void);
   int ij_get_screen_h(void);
   int ij_get_screen_invert(void);
+  int ij_get_disp_mode(void);
+  const uint8_t* ij_get_font_rom(void);
+  const uint8_t* ij_get_pcg_ram(void);
+  int ij_get_pcg_start(void);
   uint32_t ij_get_virtual_led_rgb(void);
 }
 
@@ -69,15 +77,23 @@ void loop() {
     if (sw <= 0 || sw > 32) sw = 32;
     if (sh <= 0 || sh > 24) sh = 24;
     int inv = ij_get_screen_invert();
+    int disp_mode = ij_get_disp_mode();
     int cx = ij_get_cursor_x();
     int cy = ij_get_cursor_y();
     bool blink = ij_get_cursor_flg() && ((millis() / 400) % 2 == 0);
     uint32_t led_rgb = ij_get_virtual_led_rgb();
-    if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 ||
+    const uint8_t* font_rom = ij_get_font_rom();
+    const uint8_t* pcg_ram = ij_get_pcg_ram();
+    int pcg_start = ij_get_pcg_start();
+    int pcg_bytes = (256 - pcg_start) * 8;
+    if (pcg_bytes > (int)sizeof(g_prev_pcg)) pcg_bytes = (int)sizeof(g_prev_pcg);
+    bool pcg_changed = (disp_mode > 0) && pcg_ram && (memcmp(g_prev_pcg, pcg_ram, (size_t)pcg_bytes) != 0);
+    if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 || pcg_changed ||
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
         sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
-        led_rgb != g_prev_led) {
+        disp_mode != g_prev_disp_mode || led_rgb != g_prev_led) {
       memcpy(g_prev_vram, v, (size_t)(sw * sh));
+      if (pcg_ram && pcg_bytes > 0) memcpy(g_prev_pcg, pcg_ram, (size_t)pcg_bytes);
       g_prev_cx = cx;
       g_prev_cy = cy;
       g_prev_blink = blink;
@@ -85,48 +101,111 @@ void loop() {
       if (sw != g_prev_sw || sh != g_prev_sh) {
         g_prev_sw = sw;
         g_prev_sh = sh;
+        g_view_x = 0;
+        g_view_y = 0;
         g_canvas.deleteSprite();
         g_canvas.createSprite(sw * 8, sh * 8);
         g_canvas.setFont(&fonts::Font0);
         g_canvas.setTextSize(1);
         M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
-      } else if (inv != g_prev_inv) {
+      } else if (inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
         M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
       }
       g_prev_inv = inv;
+      g_prev_disp_mode = disp_mode;
 
       uint16_t fg = inv ? TFT_BLACK : TFT_WHITE;
       uint16_t bg = inv ? TFT_WHITE : TFT_BLACK;
       g_canvas.fillSprite(bg);
-      for (int y = 0; y < sh; y++) {
-        for (int x = 0; x < sw; x++) {
-          uint8_t ch = v[y * sw + x];
-          bool is_cur = blink && (x == cx && y == cy);
-          if (is_cur) {
-            g_canvas.fillRect(x * 8, y * 8, 8, 8, fg);
-            g_canvas.setTextColor(bg, fg);
-          } else {
-            g_canvas.setTextColor(fg, bg);
-          }
-          if (ch >= 0x20 && ch <= 0x7E) {
-            g_canvas.drawChar((char)ch, x * 8 + 1, y * 8);
-          } else if (ch != 0 && ch != ' ') {
-            g_canvas.drawChar('.', x * 8 + 1, y * 8);
+      if (disp_mode == 0) {
+        for (int y = 0; y < sh; y++) {
+          for (int x = 0; x < sw; x++) {
+            uint8_t ch = v[y * sw + x];
+            bool is_cur = blink && (x == cx && y == cy);
+            if (is_cur) {
+              g_canvas.fillRect(x * 8, y * 8, 8, 8, fg);
+              g_canvas.setTextColor(bg, fg);
+            } else {
+              g_canvas.setTextColor(fg, bg);
+            }
+            if (ch >= 0x20 && ch <= 0x7E) {
+              g_canvas.drawChar((char)ch, x * 8 + 1, y * 8);
+            } else if (ch != 0 && ch != ' ') {
+              g_canvas.drawChar('.', x * 8 + 1, y * 8);
+            }
           }
         }
+      } else {
+        g_canvas.startWrite();
+        for (int y = 0; y < sh; y++) {
+          for (int x = 0; x < sw; x++) {
+            uint8_t ch = v[y * sw + x];
+            bool is_cur = blink && (x == cx && y == cy);
+            if (is_cur) {
+              g_canvas.fillRect(x * 8, y * 8, 8, 8, fg);
+            }
+            const uint8_t* glyph = (ch >= pcg_start && pcg_ram)
+              ? &pcg_ram[(ch - pcg_start) * 8]
+              : &font_rom[(int)ch * 8];
+            uint16_t c = is_cur ? bg : fg;
+            int px0 = x * 8;
+            int py0 = y * 8;
+            for (int row = 0; row < 8; row++) {
+              uint8_t bits = glyph[row];
+              if (!bits) continue;
+              for (int col = 0; col < 8; col++) {
+                if (bits & (0x80 >> col)) {
+                  g_canvas.writePixel(px0 + col, py0 + row, c);
+                }
+              }
+            }
+          }
+        }
+        g_canvas.endWrite();
       }
 
       int w = M5.Display.width();
       int h = M5.Display.height();
       int cw = sw * 8;
       int ch_px = sh * 8;
-      if (w >= cw && h >= ch_px && sw == 32) {
-        g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
+      if (disp_mode == 2) {
+        if (w >= cw && h >= ch_px) {
+          int zx = w / cw;
+          int zy = h / ch_px;
+          int zoom = (zx < zy) ? zx : zy;
+          if (zoom <= 1) {
+            g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
+          } else {
+            g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, (float)zoom, (float)zoom);
+          }
+        } else {
+          int vw = (w < cw) ? w : cw;
+          int vh = (h < ch_px) ? h : ch_px;
+          int cur_px = cx * 8;
+          int cur_py = cy * 8;
+          if (cur_px < g_view_x) g_view_x = cur_px;
+          if (cur_px + 8 > g_view_x + vw) g_view_x = cur_px + 8 - vw;
+          if (cur_py < g_view_y) g_view_y = cur_py;
+          if (cur_py + 8 > g_view_y + vh) g_view_y = cur_py + 8 - vh;
+          if (g_view_x < 0) g_view_x = 0;
+          if (g_view_y < 0) g_view_y = 0;
+          if (g_view_x > cw - vw) g_view_x = cw - vw;
+          if (g_view_y > ch_px - vh) g_view_y = ch_px - vh;
+          int dx = (w - vw) / 2;
+          int dy = (h - vh) / 2;
+          M5.Display.setClipRect(dx, dy, vw, vh);
+          g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
+          M5.Display.clearClipRect();
+        }
       } else {
-        float sx = (float)w / (float)cw;
-        float sy = (float)h / (float)ch_px;
-        float scale = (sx < sy) ? sx : sy;
-        g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
+        if (w >= cw && h >= ch_px && sw == 32) {
+          g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
+        } else {
+          float sx = (float)w / (float)cw;
+          float sy = (float)h / (float)ch_px;
+          float scale = (sx < sy) ? sx : sy;
+          g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
+        }
       }
 
 #if IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL

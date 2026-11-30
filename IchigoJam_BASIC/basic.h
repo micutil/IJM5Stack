@@ -371,6 +371,7 @@ S_INLINE void command_play();
 S_INLINE void command_beep(); // S_INLINEで4増
 S_INLINE void command_tempo();
 S_INLINE void command_video();
+S_INLINE void command_m5_disp();
 S_INLINE void command_scroll();
 S_INLINE void command_clp();
 S_INLINE void command_poke();
@@ -616,6 +617,7 @@ int basic_execute(char* commandline) {
 #endif
 			//case TOKEN_WS_OUT:	command_ws_out(1);							break;
 			case TOKEN_WS_LED:	command_ws_out(1);							break; // 7 == LED
+			case TOKEN_M5_DISP:	command_m5_disp();							break;
 			default:
 				#ifdef USE_EXTENSION
 				if (extension_command(token.code)) {
@@ -3027,6 +3029,12 @@ S_INLINE void command_video() {
 	} else {
 		video_off(clkdiv);
 	}
+}
+S_INLINE void command_m5_disp() {
+	int16 mode = token_expression();
+	IJB_ERR_CHK();
+	token_end();
+	ij_set_disp_mode(mode);
 }
 S_INLINE void command_scroll() {
 	int16 dir = token_expression();
