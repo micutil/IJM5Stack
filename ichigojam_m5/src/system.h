@@ -23,6 +23,8 @@ int ij_nvs_load(int n, uint8_t* list, int max_size);
 static inline int getSleepFlag(void) { return 0; }
 static inline void system_init(void) {
   _g.uartmode_txd = 6;
+  _g.psgratio = 1;
+  _g.psgtempo = 120;
 }
 static inline void enterDeepSleep(int waitsec) { (void)waitsec; }
 INLINE void deepPowerDown(void) {}
