@@ -8,6 +8,9 @@ static M5Canvas g_canvas(&M5.Display);
 static uint8_t g_prev_vram[32 * 24];
 static int g_prev_cx = -1;
 static int g_prev_cy = -1;
+static int g_prev_sw = -1;
+static int g_prev_sh = -1;
+static int g_prev_inv = -1;
 static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
 #endif
@@ -19,6 +22,9 @@ extern "C" {
   int ij_get_cursor_x(void);
   int ij_get_cursor_y(void);
   int ij_get_cursor_flg(void);
+  int ij_get_screen_w(void);
+  int ij_get_screen_h(void);
+  int ij_get_screen_invert(void);
   uint32_t ij_get_virtual_led_rgb(void);
 }
 
@@ -58,29 +64,49 @@ void loop() {
   M5.update();
   const uint8_t* v = ij_get_vram();
   if (v) {
+    int sw = ij_get_screen_w();
+    int sh = ij_get_screen_h();
+    if (sw <= 0 || sw > 32) sw = 32;
+    if (sh <= 0 || sh > 24) sh = 24;
+    int inv = ij_get_screen_invert();
     int cx = ij_get_cursor_x();
     int cy = ij_get_cursor_y();
     bool blink = ij_get_cursor_flg() && ((millis() / 400) % 2 == 0);
     uint32_t led_rgb = ij_get_virtual_led_rgb();
-    if (memcmp(g_prev_vram, v, sizeof(g_prev_vram)) != 0 ||
+    if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 ||
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
+        sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
         led_rgb != g_prev_led) {
-      memcpy(g_prev_vram, v, sizeof(g_prev_vram));
+      memcpy(g_prev_vram, v, (size_t)(sw * sh));
       g_prev_cx = cx;
       g_prev_cy = cy;
       g_prev_blink = blink;
       g_prev_led = led_rgb;
+      if (sw != g_prev_sw || sh != g_prev_sh) {
+        g_prev_sw = sw;
+        g_prev_sh = sh;
+        g_canvas.deleteSprite();
+        g_canvas.createSprite(sw * 8, sh * 8);
+        g_canvas.setFont(&fonts::Font0);
+        g_canvas.setTextSize(1);
+        M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+      } else if (inv != g_prev_inv) {
+        M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+      }
+      g_prev_inv = inv;
 
-      g_canvas.fillSprite(TFT_BLACK);
-      for (int y = 0; y < 24; y++) {
-        for (int x = 0; x < 32; x++) {
-          uint8_t ch = v[y * 32 + x];
+      uint16_t fg = inv ? TFT_BLACK : TFT_WHITE;
+      uint16_t bg = inv ? TFT_WHITE : TFT_BLACK;
+      g_canvas.fillSprite(bg);
+      for (int y = 0; y < sh; y++) {
+        for (int x = 0; x < sw; x++) {
+          uint8_t ch = v[y * sw + x];
           bool is_cur = blink && (x == cx && y == cy);
           if (is_cur) {
-            g_canvas.fillRect(x * 8, y * 8, 8, 8, TFT_WHITE);
-            g_canvas.setTextColor(TFT_BLACK, TFT_WHITE);
+            g_canvas.fillRect(x * 8, y * 8, 8, 8, fg);
+            g_canvas.setTextColor(bg, fg);
           } else {
-            g_canvas.setTextColor(TFT_WHITE, TFT_BLACK);
+            g_canvas.setTextColor(fg, bg);
           }
           if (ch >= 0x20 && ch <= 0x7E) {
             g_canvas.drawChar((char)ch, x * 8 + 1, y * 8);
@@ -92,11 +118,13 @@ void loop() {
 
       int w = M5.Display.width();
       int h = M5.Display.height();
-      if (w >= 256 && h >= 192) {
-        g_canvas.pushSprite((w - 256) / 2, (h - 192) / 2);
+      int cw = sw * 8;
+      int ch_px = sh * 8;
+      if (w >= cw && h >= ch_px && sw == 32) {
+        g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
       } else {
-        float sx = (float)w / 256.0f;
-        float sy = (float)h / 192.0f;
+        float sx = (float)w / (float)cw;
+        float sy = (float)h / (float)ch_px;
         float scale = (sx < sy) ? sx : sy;
         g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
       }

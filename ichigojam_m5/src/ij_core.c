@@ -15,3 +15,15 @@ int ij_get_cursor_y(void) {
 int ij_get_cursor_flg(void) {
   return _g.cursorflg;
 }
+
+int ij_get_screen_w(void) {
+  return SCREEN_W;
+}
+
+int ij_get_screen_h(void) {
+  return SCREEN_H;
+}
+
+int ij_get_screen_invert(void) {
+  return _g.screen_invert;
+}
