@@ -4,6 +4,11 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズ向け **IchigoJam BASIC 1
 
 IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizentai.jp/) 互換のネットワーク機能である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存などが利用できます。
 
+## ドキュメント一覧（Markdown / HTML）
+- **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
+- **MicJack コマンドリファレンス（`ichigojam-m5stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
+- **この README の HTML 版**: [README.html](README.html)
+
 ## ディレクトリ構成
 - `IchigoJam_BASIC/`: IchigoJam BASIC 1.4 C99 コア（[IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm) 由来）
 - `console/`: コンソール向け共通ヘッダ
