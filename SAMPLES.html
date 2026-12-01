@@ -305,10 +305,23 @@
 80 LED 4:?"TIME: ";T;"/60 sec"
 90 WAIT 90:GOTO 10</code></pre>
 
-    <h3>2-7. サウンドテスト（MML 演奏）</h3>
-    <p>内蔵スピーカーまたは外付けサウンダで「かえるのうた」を演奏します。</p>
+    <h3>2-7. サウンドテスト（MML 演奏：有名曲サンプル）</h3>
+    <p>内蔵スピーカーまたは外付けサウンダで演奏できます（音量は <code>?"MJ VOL 50"</code> などで変更できます）。</p>
+    <p><strong>① かえるのうた</strong></p>
     <pre><code>10 TEMPO 120
 20 PLAY "CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR"</code></pre>
+    <p><strong>② きらきら星</strong></p>
+    <pre><code>10 TEMPO 120
+20 PLAY "CCGGAAG2FFEEDDC2GGFFEED2GGFFEED2CCGGAAG2FFEEDDC2"</code></pre>
+    <p><strong>③ メリーさんのひつじ</strong></p>
+    <pre><code>10 TEMPO 130
+20 PLAY "EDCDEEE2DDD2EGG2EDCDEEEEDDEDC2"</code></pre>
+    <p><strong>④ よろこびのうた（ベートーヴェン交響曲第9番）</strong></p>
+    <pre><code>10 TEMPO 120
+20 PLAY "EEFGGFEDCCDEED4.E8E2EEFGGFEDCCDED4.C8C2"</code></pre>
+    <p><strong>⑤ ちょうちょ</strong></p>
+    <pre><code>10 TEMPO 120
+20 PLAY "GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2"</code></pre>
 
     <h3>2-8. M5AtomS3 用（16×16・1ボタン）：ジャンプ避けゲーム</h3>
     <p>M5AtomS3 の <code>128×128</code> 画面（<code>M5.DISP 2</code> = <code>16×16</code> 文字）と正面ボタン（<code>BTN()</code>）、右上仮想 LED に合わせたミニゲームです。ボタンを押して障害物 <code>#</code> を飛び越えましょう！</p>
@@ -374,6 +387,17 @@
 
     <h3>3-4. UDP で別端末へメッセージ送信</h3>
     <pre><code>10 ?"MJ UDP 192.168.1.100 20001 HELLO FROM M5"</code></pre>
+
+    <h3>3-5. 周囲の BLE デバイスをスキャンして表示（Bluetooth 機能テスト）</h3>
+    <p><code>?"BJ SCAN"</code> をプログラムから実行し、見つかった周囲の BLE デバイス一覧を <code>INKEY()</code> で読み取って画面に表示します（ビーコン発見や機器探索のベースになります）。</p>
+    <pre><code>10 CLS:?"SCANNING BLE..."
+20 ?"BJ SCAN"
+30 T=0
+40 @LOOP
+50 K=INKEY()
+60 IF K ?CHR$(K);:T=0:GOTO @LOOP
+70 T=T+1:IF T&lt;250 WAIT 2:GOTO @LOOP
+80 ?"":?"--- SCAN END ---"</code></pre>
   </div>
 </body>
 </html>

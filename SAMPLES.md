@@ -242,11 +242,37 @@ LED が消えて待ったあと、**緑（`LED 2`）に光った瞬間にボタ�
 90 WAIT 90:GOTO 10
 ```
 
-### 2-7. サウンドテスト（MML 演奏）
-内蔵スピーカーまたは外付けサウンダで「かえるのうた」を演奏します。
+### 2-7. サウンドテスト（MML 演奏：有名曲サンプル）
+内蔵スピーカーまたは外付けサウンダで演奏できます（音量は `?"MJ VOL 50"` などで変更できます）。
+
+**① かえるのうた**
 ```basic
 10 TEMPO 120
 20 PLAY "CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR"
+```
+
+**② きらきら星**
+```basic
+10 TEMPO 120
+20 PLAY "CCGGAAG2FFEEDDC2GGFFEED2GGFFEED2CCGGAAG2FFEEDDC2"
+```
+
+**③ メリーさんのひつじ**
+```basic
+10 TEMPO 130
+20 PLAY "EDCDEEE2DDD2EGG2EDCDEEEEDDEDC2"
+```
+
+**④ よろこびのうた（ベートーヴェン交響曲第9番）**
+```basic
+10 TEMPO 120
+20 PLAY "EEFGGFEDCCDEED4.E8E2EEFGGFEDCCDED4.C8C2"
+```
+
+**⑤ ちょうちょ**
+```basic
+10 TEMPO 120
+20 PLAY "GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2"
 ```
 
 ### 2-8. M5AtomS3 用（16×16・1ボタン）：ジャンプ避けゲーム
@@ -329,4 +355,17 @@ MicJack の返答はキーボード入力バッファに届くため、プログ
 同一 Wi-Fi 内の PC や別の M5Stack へ UDP パケットを送ります。
 ```basic
 10 ?"MJ UDP 192.168.1.100 20001 HELLO FROM M5"
+```
+
+### 3-5. 周囲の BLE デバイスをスキャンして表示（Bluetooth 機能テスト）
+`?"BJ SCAN"` をプログラムから実行し、見つかった周囲の BLE デバイス一覧を `INKEY()` で読み取って画面に表示します（ビーコン発見や機器探索のベースになります）。
+```basic
+10 CLS:?"SCANNING BLE..."
+20 ?"BJ SCAN"
+30 T=0
+40 @LOOP
+50 K=INKEY()
+60 IF K ?CHR$(K);:T=0:GOTO @LOOP
+70 T=T+1:IF T<250 WAIT 2:GOTO @LOOP
+80 ?"":?"--- SCAN END ---"
 ```
