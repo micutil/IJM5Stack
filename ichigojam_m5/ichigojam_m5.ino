@@ -126,6 +126,9 @@ void setup() {
   M5.Speaker.setVolume(32);
 #elif IJ_HAS_LCD
   auto cfg = M5.config();
+#ifdef ARDUINO_m5stack_atoms3
+  cfg.fallback_board = m5::board_t::board_M5AtomS3;
+#endif
   M5.begin(cfg);
 #endif
 #if IJ_EXT_ILI9341
@@ -136,6 +139,7 @@ void setup() {
   IJ_DISPLAY.setRotation(1);
 #else
   IJ_DISPLAY.setRotation(IJ_LCD_ROTATION);
+  IJ_DISPLAY.setBrightness(200);
 #endif
   IJ_DISPLAY.fillScreen(TFT_BLACK);
   g_canvas.setColorDepth(8);

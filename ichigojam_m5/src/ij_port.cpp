@@ -9,7 +9,11 @@
 
 static Preferences g_prefs;
 
-static const uint8_t kBuzzerChannel = 7;
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+static const uint8_t kBuzzerChannel = 5;
+#else
+static const uint8_t kBuzzerChannel = 6; // Avoid LEDC ch 7 used by M5GFX Light_PWM backlight
+#endif
 
 static bool g_pwm_active[6] = {false};
 static bool g_out_active[6] = {false};
