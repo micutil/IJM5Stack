@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ichigojam-m5stack README</title>
+<style>:root{--bg:#f7f9fc;--card:#fff;--text:#1f2937;--border:#e5e7eb;--accent:#d92d20;--code-bg:#111827;--code-text:#f9fafb;--inline-bg:#f3f4f6;--link:#0969da;}*{box-sizing:border-box;}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;line-height:1.7;}.container{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 28px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}nav{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:0.95rem;}nav a{margin-right:16px;text-decoration:none;font-weight:600;}h1{margin-top:0;font-size:1.65rem;border-bottom:2px solid var(--accent);padding-bottom:10px;}h2{margin-top:2.2rem;font-size:1.3rem;border-left:4px solid var(--accent);padding-left:10px;}h3{margin-top:1.5rem;font-size:1.08rem;color:#111827;}a{color:var(--link);}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--inline-bg);padding:2px 6px;border-radius:4px;font-size:0.91em;}pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.45;}pre code{background:transparent;color:inherit;padding:0;}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.93rem;}th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f3f4f6;}blockquote{margin:14px 0;padding:12px 16px;background:#fef2f2;border-left:4px solid var(--accent);border-radius:6px;}hr{border:none;border-top:1px solid var(--border);margin:28px 0;}</style>
+</head><body><div class="container"><nav><a href="README.html">README</a><a href="SAMPLES.html">サンプルプログラム集</a><a href="MJRefer.html">MicJack コマンドリファレンス</a></nav><h1 id="ichigojam-m5stack">ichigojam-m5stack</h1>
+<p>M5Stack 社の ESP32 / RISC-V マイコンシリーズ向け <strong>IchigoJam BASIC 1.4</strong> ファームウェアです。</p>
+<p>IchigoJam BASIC 本体の機能に加え、<strong><a href="http://mixjuice.shizentai.jp/">MixJuice</a> 互換のネットワーク機能である <a href="https://github.com/micutil/MicJack">MicJack</a> を内蔵</strong> しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存などが利用できます。</p>
+<h2 id="ドキュメント一覧markdown-html">ドキュメント一覧（Markdown / HTML）</h2>
+<ul>
+<li><strong>サンプルプログラム集</strong>: <a href="SAMPLES.md">SAMPLES.md</a> / <a href="SAMPLES.html">SAMPLES.html</a></li>
+<li><strong>MicJack コマンドリファレンス（<code>ichigojam-m5stack</code> 対応表付き）</strong>: <a href="MJRefer.md">MJRefer.md</a> / <a href="MJRefer.html">MJRefer.html</a></li>
+<li><strong>この README の HTML 版</strong>: <a href="README.html">README.html</a></li>
+</ul>
+<h2 id="ディレクトリ構成">ディレクトリ構成</h2>
+<ul>
+<li><code>IchigoJam_BASIC/</code>: IchigoJam BASIC 1.4 C99 コア（<a href="https://github.com/IchigoJam/ichigojam-firm">IchigoJam/ichigojam-firm</a> 由来）</li>
+<li><code>console/</code>: コンソール向け共通ヘッダ</li>
+<li><code>ichigojam_m5/</code>: M5Stack シリーズ共通 Arduino / PlatformIO ファームウェア（<code>src/board_config.h</code> で各機種に対応）</li>
+<li><code>ijutilities_app/</code>: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）</li>
+<li><code>release/</code>: 各ボード向けビルド済みバイナリ一式</li>
+</ul>
+<h2 id="対応ボードピン対応表">対応ボード＆ピン対応表</h2>
+<h3 id="1-m5stack-core-basic-m5stackesp32core">1. M5Stack Core / Basic (<code>m5stack:esp32:core</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Stack Core ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール / LCD</td><td><strong>USB-UART</strong> / <strong>2.0&quot; LCD (320×240)</strong></td><td>32×24 を本家 8×8 フォントで 1:1（256×192）中央表示</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>仮想 LED</strong></td><td>LCD 右上の丸インジケータに表示</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 39</strong> (BtnA・左)</td><td>押下=<code>1</code>、離す=<code>0</code></td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G2, G5, G13, G26, G16, G17</strong></td><td>G25 (スピーカー) は分離</td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G38(BtnB), G37(BtnC), G35, G36</strong></td><td>BtnB/C は押下=<code>0</code> (<code>!IN(1)</code> / <code>!IN(2)</code> で判定)</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G35, G36, G35, G36, G26, G2</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G21, SCL=G22</strong></td><td>Port A</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G17, RX=G16</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 25</strong> (<code>M5.Speaker</code>)</td><td>音量抑制済み (<code>setVolume(32)</code>)</td></tr>
+</tbody></table>
+<h3 id="2-m5stickc-plus-m5stackesp32stickc_plus">2. M5StickC Plus (<code>m5stack:esp32:stickc_plus</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5StickC Plus ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール / LCD</td><td><strong>USB-UART</strong> / <strong>1.14&quot; LCD (240×135)</strong></td><td>初期値 <code>M5.DISP 2</code>（本家 8×8 等倍・カーソル追従）</td></tr>
+<tr><td><code>LED n</code></td><td><strong>GPIO 10</strong> (内蔵赤色 LED)</td><td>Active LOW（<code>0</code>:消灯、<code>1..7</code>:点灯）</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 37</strong> (BtnA)</td><td>押下=<code>1</code>、離す=<code>0</code></td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G0, G26, G25, G32, G33, G36</strong></td><td>G2 (ブザー) は分離</td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G39(BtnB), G36, G32, G33</strong></td><td>BtnB は押下=<code>0</code></td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G36, G32, G36, G33, G25, G26</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G32, SCL=G33</strong></td><td>Grove 端子</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G0, RX=G26</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 2</strong> (内蔵ブザー)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="3-m5atom-lite-m5atom-matrix-m5stackesp32atom">3. M5Atom Lite / M5Atom Matrix (<code>m5stack:esp32:atom</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Atom ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール入出力</td><td><strong>USB-C</strong> (<code>115200bps</code>)</td><td><code>IJUtilities</code> の <code>Echo back</code> は OFF 推奨</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>GPIO 27</strong> (SK6812)</td><td>Lite=1個、Matrix=5×5（25個）制御可</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 39</strong></td><td>本体ボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G22, G19, G23, G33, G21, G25</strong></td><td><code>OUT 1,1</code> / <code>OUT n</code> / <code>PWM</code></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G26, G32, G33, G25</strong></td><td>G26/G32 は Grove 端子</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G33, G32, G33, G33, G32, G25</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G26, SCL=G32</strong></td><td>Grove 端子 I2C</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G22, RX=G19</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 23</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="4-m5atoms3-m5stackesp32atoms3">4. M5AtomS3 (<code>m5stack:esp32:atoms3</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5AtomS3 ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール / LCD</td><td><strong>USB-C (CDC)</strong> / <strong>0.85&quot; LCD (128×128)</strong></td><td><code>M5.DISP</code> 切替対応</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>仮想 LED</strong></td><td>LCD 右上の丸インジケータに表示</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 41</strong></td><td>画面ボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G5, G6, G7, G8, G38, G39</strong></td><td>Grove (G1/G2) とは分離</td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G1, G2, G8, G38</strong></td><td>G1/G2 は Grove 端子</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G5, G6, G5, G7, G8, G1</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G2, SCL=G1</strong></td><td>Grove 端子 I2C</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G6, RX=G5</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 7</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="5-m5stamp-pico-m5stackesp32stamp_pico">5. M5Stamp Pico (<code>m5stack:esp32:stamp_pico</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Stamp Pico ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール入出力</td><td><strong>外部 USB-UART</strong> (<code>115200bps</code>)</td><td>G1/G3 (UART0)</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>GPIO 27</strong> (SK6812)</td><td>7色 / RGB フルカラー指定</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 39</strong></td><td>オンボードボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G18, G19, G25, G26, G21, G22</strong></td><td><code>OUT</code> / <code>PWM</code></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G32, G33, G26, G36</strong></td><td>G36 は外部プルアップ推奨</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G32, G33, G32, G36, G25, G26</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G32, SCL=G33</strong></td><td><code>Wire</code> 経由</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G22, RX=G21</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 25</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="6-m5stamp-c3u-mate-m5stackesp32stamp_c3">6. M5Stamp C3U Mate (<code>m5stack:esp32:stamp_c3</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Stamp C3U ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール入出力</td><td><strong>USB-C</strong> (GPIO18/19)</td><td><code>115200bps</code> USB-CDC</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>GPIO 2</strong> (RGB LED)</td><td>7色 / <code>[0]=G,[1]=R,[2]=B</code> フルカラー</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 9</strong></td><td>オンボード中央ボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G0, G1, G3, G4, G5, G6</strong></td><td><code>OUT</code> / <code>PWM</code></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G7, G10, G4, G5</strong></td><td>内部プルアップ入力</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G0, G1, G3, G4, G5</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G8, SCL=G10</strong></td><td><code>Wire</code> 経由</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G21, RX=G20</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 3</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="7-m5stamp-s3-s3a-m5stackesp32stamp_s3">7. M5Stamp S3 / S3A (<code>m5stack:esp32:stamp_s3</code>)</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Stamp S3 / S3A ピン</th><th>仕様・備考</th></tr></thead><tbody>
+<tr><td>コンソール入出力</td><td><strong>USB-C (CDC)</strong> (<code>115200bps</code>)</td><td>S3 / S3A 共通バイナリ対応</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>GPIO 21</strong> (SK6812)</td><td>7色 / RGB フルカラー指定</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 0</strong></td><td>オンボードボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G1, G3, G5, G7, G9, G11</strong></td><td><code>OUT</code> / <code>PWM</code></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G13, G15, G7, G9</strong></td><td>内部プルアップ入力</td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G1, G3, G1, G5, G7, G9</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G13, SCL=G15</strong></td><td><code>Wire</code> 経由</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G43, RX=G44</strong></td><td><code>Serial1</code></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 5</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+</tbody></table>
+<h3 id="8-m5cardputer初代-9-m5cardputer-adv">8. M5Cardputer（初代） / 9. M5Cardputer-Adv</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>M5Cardputer（初代）</th><th>M5Cardputer-Adv</th></tr></thead><tbody>
+<tr><td>ビルドフラグ</td><td><code>-DIJ_BOARD_CARDPUTER</code></td><td><code>-DIJ_BOARD_CARDPUTER_ADV</code></td></tr>
+<tr><td>コンソール / LCD</td><td><strong>USB-C</strong> / <strong>1.14&quot; LCD (240×135)</strong></td><td><strong>USB-C</strong> / <strong>1.14&quot; LCD (240×135)</strong></td></tr>
+<tr><td>キーボード</td><td><strong>GPIO マトリックス</strong> (<code>Fn+;/./,/</code> で矢印、<code>Fn+</code><code> </code> `<code> / </code>Ctrl+C` で ESC)</td><td><strong>I2C (TCA8418)</strong>（操作は初代と共通）</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>仮想 LED</strong> (LCD 右上)</td><td><strong>仮想 LED</strong> (LCD 右上)</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 0</strong></td><td><strong>GPIO 0</strong></td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G1, G2</strong> (Grove のみ、KBピン保護)</td><td><strong>G1, G2, G3, G4, G5, G6</strong> (14P拡張+Grove)</td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G1, G2</strong></td><td><strong>G13, G15, G1, G2</strong></td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G1, G2</strong></td><td><strong>G1, G2, G3, G4, G5, G6</strong></td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G2, SCL=G1</strong> (Grove)</td><td><strong>SDA=G2, SCL=G1</strong> (Grove)</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G43, RX=G44</strong></td><td><strong>TX=G43, RX=G44</strong></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>内蔵 I2S スピーカー</strong> (<code>M5.Speaker</code>)</td><td><strong>ES8311 + NS4150B</strong> (<code>M5.Speaker</code>)</td></tr>
+</tbody></table>
+<h3 id="10-汎用-esp32-ボードシリーズ非-m5stack-汎用モジュール向け">10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）</h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>汎用 ESP32 (<code>-DIJ_BOARD_GENERIC_ESP32</code>)</th><th>汎用 ESP32-C3 (<code>-DIJ_BOARD_GENERIC_ESP32C3</code>)</th><th>汎用 ESP32-S3 (<code>-DIJ_BOARD_GENERIC_ESP32S3</code>)</th></tr></thead><tbody>
+<tr><td>想定ボード</td><td>ESP-WROOM-32 / DevKitC 等</td><td>ESP32-C3 DevKitM / SuperMini / XIAO</td><td>ESP32-S3 DevKitC-1 等</td></tr>
+<tr><td>コンソール入出力</td><td><strong>UART0</strong> (<code>115200bps</code>)</td><td><strong>USB-CDC</strong> (<code>115200bps</code>)</td><td><strong>USB-CDC</strong> (<code>115200bps</code>)</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><strong>GPIO 2</strong> (Active HIGH 青色LED)</td><td><strong>GPIO 8</strong> (Active LOW)</td><td><strong>GPIO 48</strong> (SK6812 RGB LED)</td></tr>
+<tr><td><code>BTN()</code></td><td><strong>GPIO 0</strong> (BOOT ボタン)</td><td><strong>GPIO 9</strong> (BOOT ボタン)</td><td><strong>GPIO 0</strong> (BOOT ボタン)</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><strong>G13, G14, G25, G26, G27, G33</strong></td><td><strong>G0, G1, G2, G3, G6, G7</strong></td><td><strong>G4, G5, G6, G7, G15, G16</strong></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><strong>G18, G19, G23, G32</strong></td><td><strong>G4, G5, G10, G8</strong></td><td><strong>G10, G11, G12, G13</strong></td></tr>
+<tr><td><code>ANA(n)</code></td><td><strong>G34, G35, G36, G39, G32, G33</strong> (ADC1)</td><td><strong>G0, G1, G2, G3, G4, G5</strong></td><td><strong>G1, G2, G3, G4, G5, G6</strong></td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><strong>SDA=G21, SCL=G22</strong></td><td><strong>SDA=G4, SCL=G5</strong></td><td><strong>SDA=G8, SCL=G9</strong></td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><strong>TX=G17, RX=G16</strong></td><td><strong>TX=G21, RX=G20</strong></td><td><strong>TX=G17, RX=G18</strong></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><strong>GPIO 25</strong> (<code>OUT3</code> 兼用)</td><td><strong>GPIO 2</strong> (<code>OUT3</code> 兼用)</td><td><strong>GPIO 6</strong> (<code>OUT3</code> 兼用)</td></tr>
+</tbody></table>
+<h2 id="lcd-表示切替コマンドm5disp">LCD 表示切替コマンド（<code>M5.DISP</code>）</h2>
+<p>LCD 搭載機種では <code>M5.DISP n</code> でフォントと表示倍率を切り替えられます（<code>?M5.DISP</code> で現在値取得可）。</p>
+<ul>
+<li><code>M5.DISP 0</code>: 従来フォント (<code>Font0</code>) ＋ 全体フィット表示</li>
+<li><code>M5.DISP 1</code>: IchigoJam 本家 8×8 フォント ＋ 全体フィット表示</li>
+<li><code>M5.DISP 2</code>（初期値）: 本家 8×8 フォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示</li>
+<li><code>M5.DISP 3</code>: 本家 8×8 フォント ＋ 2倍（16×16px）カーソル追従表示（<code>240×135</code> では 15列×8行）</li>
+</ul>
+<h2 id="サウンドスピーカーの接続方法beep-play-tempo">サウンド・スピーカーの接続方法（<code>BEEP</code> / <code>PLAY</code> / <code>TEMPO</code>）</h2>
+<h3 id="1-本体内蔵スピーカーブザーがある機種配線不要">1. 本体内蔵スピーカー／ブザーがある機種（配線不要）</h3>
+<p>以下の機種は追加配線なしで <code>BEEP</code>、<code>PLAY &quot;CDEFGAB&gt;C&quot;</code>、<code>TEMPO</code> がそのまま鳴ります：</p>
+<ul>
+<li><strong>M5Stack Core / Basic</strong>: 内蔵スピーカー (GPIO 25, <code>M5.Speaker</code> で音量抑制済み)</li>
+<li><strong>M5StickC Plus</strong>: 内蔵パッシブブザー (GPIO 2)</li>
+<li><strong>M5Cardputer / M5Cardputer-Adv</strong>: 内蔵スピーカー (<code>M5.Speaker</code>)</li>
+</ul>
+<h3 id="2-外付けスピーカー圧電サウンダを繋ぐ機種">2. 外付けスピーカー／圧電サウンダを繋ぐ機種</h3>
+<p>以下の機種は、各ボードの信号ピンと <strong><code>GND</code></strong> の間に接続します：</p>
+<ul>
+<li><strong>M5Atom Lite / Matrix</strong>: <strong>G23</strong> ― <code>GND</code></li>
+<li><strong>M5AtomS3</strong>: <strong>G7</strong> ― <code>GND</code></li>
+<li><strong>M5Stamp C3U Mate</strong>: <strong>G3</strong> ― <code>GND</code></li>
+<li><strong>M5Stamp S3 / S3A</strong>: <strong>G5</strong> ― <code>GND</code></li>
+<li><strong>M5Stamp Pico</strong>: <strong>G25</strong> ― <code>GND</code></li>
+<li><strong>汎用 ESP32 / C3 / S3</strong>: <strong>G25</strong> / <strong>G2</strong> / <strong>G6</strong> ― <code>GND</code></li>
+</ul>
+<p><strong>繋ぎ方のポイント</strong>：</p>
+<ul>
+<li><strong>パッシブ圧電サウンダ（圧電スピーカー）</strong>: そのまま信号ピンと <code>GND</code> に直結して鳴らせます（※電源を入れるだけでピーッと鳴る「アクティブブザー」は音程を変えられないため非推奨です）。</li>
+<li><strong>8Ω などの小型ダイナミックスピーカー</strong>: ESP32 の GPIO を保護するため、信号ピンとの間に <strong>100〜220Ω程度の保護抵抗</strong>、または <strong>小型アンプモジュール</strong> を挟んで接続してください。</li>
+</ul>
+<hr />
+<h2 id="プログラムの保存とメモリ容量save-load-spiffs-外部メモリ">プログラムの保存とメモリ容量（<code>SAVE</code> / <code>LOAD</code> / SPIFFS / 外部メモリ）</h2>
+<h3 id="1-本体内蔵メモリnvsへの保存save-0910個">1. 本体内蔵メモリ（NVS）への保存：<code>SAVE 0〜9</code>（10個）</h3>
+<ul>
+<li><strong>やり方</strong>: <code>SAVE 0</code> 〜 <code>SAVE 9</code> で保存、<code>LOAD 0</code> 〜 <code>LOAD 9</code>（または <code>LRUN 0</code> 〜 <code>9</code>）で読込・実行します。</li>
+<li><strong>保存数</strong>: 本家 IchigoJam（0〜3 の 4個）より多い <strong>0〜9 の計 10 個</strong> まで保存できます（電源を切っても消えません）。</li>
+<li><strong>一覧表示</strong>: <code>FILES</code> で 0〜3、<code>FILES 0,9</code> で 0〜9 のタイトルを確認できます。</li>
+</ul>
+<h3 id="2-本体内蔵フラッシュspiffsへの大容量保存mj-save数百個以上">2. 本体内蔵フラッシュ（SPIFFS）への大容量保存：<code>?&quot;MJ SAVE&quot;</code>（数百個以上）</h3>
+<p>M5Stack / ESP32 の内蔵フラッシュにある <strong>SPIFFS 領域（<code>huge_app</code> 設定で約 896 KB）</strong> を使って、さらに大量のプログラムを保存できます：</p>
+<ul>
+<li><strong>保存</strong>: <code>?&quot;MJ SAVE 10&quot;</code> や <code>?&quot;MJ SAVE game1&quot;</code> のように番号や任意の名前で保存</li>
+<li><strong>読込</strong>: <code>?&quot;MJ LOAD 10&quot;</code> / <code>?&quot;MJ LOAD game1&quot;</code></li>
+<li><strong>一覧 / 削除</strong>: <code>?&quot;MJ FILES&quot;</code> / <code>?&quot;MJ DELETE game1&quot;</code></li>
+</ul>
+<h3 id="3-外付けメモリsave-100-の-i2c-eepromについて">3. 外付けメモリ（<code>SAVE 100〜</code> の I2C EEPROM）について</h3>
+<ul>
+<li><strong>接続方法</strong>: 各機種とも <code>I2C</code> 端子（<code>SDA</code> / <code>SCL</code>、<code>3.3V</code>、<code>GND</code>）を持っており、I2C EEPROM（24LC256 等、<code>3.3V</code> 電源）を <code>SDA</code>・<code>SCL</code>・<code>3.3V</code>・<code>GND</code> に接続できます（M5Stack / Grove 端子なら <code>I2C</code> 信号線そのまま、汎用ボードは 4.7kΩ 程度で <code>3.3V</code> へプルアップ推奨）。</li>
+<li><strong>現在の対応状況</strong>: 現行ファームウェアの <a href="ichigojam_m5/src/flashstorage.h">flashstorage.h</a> は内蔵 NVS の <strong><code>0〜9</code> のみ対応</strong> しており、<code>SAVE 100〜</code> による自動 EEPROM 保存は未実装です（<code>I2CR</code> / <code>I2CW</code> を使った直接アクセスは可能で、将来的に <code>n &gt;= 100</code> で I2C EEPROM 保存へ分岐追加することも可能です）。</li>
+</ul>
+<hr />
+<h2 id="外付け-ili9341spi-320240-カラー液晶の接続方法">外付け ILI9341（SPI 320×240 カラー液晶）の接続方法</h2>
+<p>液晶のない機種（Atom / Stamp / 汎用 ESP32 系）や、画面を大きくしたい機種（AtomS3 / Cardputer-Adv / StickC Plus / Core）向けに、<strong>通常版</strong> と <strong>外付け ILI9341 対応版（<code>-DIJ_EXT_ILI9341=1</code>）</strong> の 2 タイプのファームウェアをビルドできます。</p>
+<p>外付け ILI9341 版では、コンポジットビデオ出力のない ESP32 機でも 4線 SPI 接続の 320×240 カラー液晶へ直接 <code>IchigoJam</code> 画面（本家 8×8 フォント、<code>M5.DISP 0〜3</code>）を出力できます。</p>
+<h3 id="共通の電源バックライト配線">共通の電源・バックライト配線</h3>
+<ul>
+<li><code>VCC</code> → <strong><code>3.3V</code></strong>（信号線も 3.3V ロジック）</li>
+<li><code>GND</code> → <strong><code>GND</code></strong></li>
+<li><code>LED</code>（バックライト）→ <strong><code>3.3V</code></strong>（常時点灯にすると GPIO を 1 本節約できます）</li>
+</ul>
+<h3 id="機種別-接続可否対応ピン表-dij_ext_ili93411">機種別 接続可否・対応ピン表（<code>-DIJ_EXT_ILI9341=1</code>）</h3>
+<table><thead><tr><th>機種</th><th>外付け版</th><th>SCK</th><th>MOSI (SDI)</th><th>DC (RS)</th><th>CS</th><th>RST</th><th>備考</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G26</td><td>G5</td><td>G13</td><td>背面 M-Bus 使用（通常版は内蔵 LCD 320×240）</td></tr>
+<tr><td><strong>M5StickC Plus</strong></td><td>✅ 可</td><td>G26</td><td>G25</td><td>G32</td><td>G33</td><td><code>3.3V</code> (<code>-1</code>)</td><td>HAT + Grove 4本使用（<code>RST</code> は <code>3.3V</code> 直結）</td></tr>
+<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>底面ピン使用</td></tr>
+<tr><td><strong>M5AtomS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G38</td><td>底面・側面ピン使用</td></tr>
+<tr><td><strong>M5Stamp Pico</strong></td><td>✅ 可</td><td>G18</td><td>G26</td><td>G21</td><td>G22</td><td>G25</td><td>外部 UART と同時使用可</td></tr>
+<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>M5Cardputer（初代）</strong></td><td>❌ 不可</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>外部ピンが Grove 2 本のみのため内蔵 LCD 専用</td></tr>
+<tr><td><strong>M5Cardputer-Adv</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G13</td><td>G15</td><td>上部 14P 拡張端子使用（本体キーボードと併用可）</td></tr>
+<tr><td><strong>汎用 ESP32</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G27</td><td>G5</td><td>G33</td><td>標準 VSPI ピン構成</td></tr>
+<tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>USB-CDC 使用時</td></tr>
+</tbody></table>
+<h2 id="キーボードの接続文字入力方法">キーボードの接続・文字入力方法</h2>
+<h3>標準で使える入力方法（全機種・追加設定不要）</h3>
+<ol>
+<li><strong>本体キーボード（M5Cardputer / M5Cardputer-Adv）</strong>：内蔵キーボードでそのまま入力できます（<code>Fn+;/./,/</code> で矢印、<code>Fn+`</code> または <code>Ctrl+C</code> で ESC）。</li>
+<li><strong>USB シリアル経由（全機種共通・115200 bps）</strong>：PC やスマホと USB 接続し、IJUtilities やシリアルターミナルソフトから文字を送って操作できます。</li>
+</ol>
+<hr>
+<h3>外付けキーボードを接続する 4 つの方法</h3>
+<p>用途や機種に合わせて、以下の 4 通りの接続方式があります。</p>
+<table><thead><tr><th>方式</th><th>対応状況</th><th>対象機種</th><th>必要な配線・部品</th><th>特徴</th></tr></thead><tbody>
+<tr><td><strong>① Bluetooth (BLE) キーボード</strong></td><td><strong>✅ 対応済み</strong></td><td><strong>全機種</strong></td><td><strong>配線・追加部品なし</strong></td><td>市販のワイヤレス BLE キーボードをそのまま接続可能</td></tr>
+<tr><td><strong>② M5Stack CardKB（I2C）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>Grove ケーブル 1 本 (<code>0x5F</code>)</td><td>Port.A 等にポン付け可能。親指サイズの小型キーボード</td></tr>
+<tr><td><strong>③ USB キーボード直結（OTG）</strong></td><td>🔜 拡張予定</td><td><strong>ESP32-S3 機のみ</strong></td><td>USB-C OTG 変換（＋必要に応じ外部 5V 給電）</td><td>市販の USB キーボードを直結（無印 ESP32 / C3 は非対応）</td></tr>
+<tr><td><strong>④ PS/2 キーボード（GPIO 2本）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>CLK / DATA の 2 本＋<strong>5V→3.3V レベル変換</strong></td><td>初代 IchigoJam 風（5V 信号の直結は ESP32 破損の原因になるため変換必須）</td></tr>
+</tbody></table>
+<h4>① Bluetooth (BLE) キーボードの接続方法（対応済み）</h4>
+<ol>
+<li>BLE キーボードの電源を入れ、<strong>ペアリングモード</strong>にします。</li>
+<li>USB シリアルまたは本体キーボードから以下を実行して周囲のデバイスを探します：
+<pre><code>?"BJ SCAN"</code></pre>
+（<code>?"MJ BTS"</code> でも同じ動作になります）</li>
+<li>一覧に <code>'0: [HID] ... (XX:XX:XX:XX:XX:XX)</code> のように表示されたら、番号（例: <code>0</code>）または MAC アドレスを指定して接続します：
+<pre><code>?"BJ CONN 0"</code></pre>
+（<code>?"MJ BTC 0"</code> でも同じ動作になります）</li>
+<li>一度接続するとアドレスが内蔵 Flash（NVS）に保存され、次回起動時からは電源を入れるだけで<strong>自動再接続</strong>（約 8 秒間隔でチェック）します。</li>
+</ol>
+<table><thead><tr><th><code>BJ</code> コマンド</th><th><code>MJ</code> エイリアス</th><th>説明</th></tr></thead><tbody>
+<tr><td><code>?"BJ SCAN"</code></td><td><code>?"MJ BTS"</code></td><td>周囲の BLE デバイスを 4 秒間スキャンして番号付きで表示</td></tr>
+<tr><td><code>?"BJ CONN &lt;番号|MAC&gt;"</code></td><td><code>?"MJ BTC &lt;番号|MAC&gt;"</code></td><td>指定した BLE キーボードへ接続＆NVS 保存（引数なしで保存先へ再接続）</td></tr>
+<tr><td><code>?"BJ STAT"</code> / <code>?"BJ"</code></td><td><code>?"MJ BTL"</code></td><td>現在の接続状態と保存済みアドレスを表示</td></tr>
+<tr><td><code>?"BJ DISC"</code></td><td><code>?"MJ BTD"</code></td><td>BLE キーボードを一時切断（保存情報は維持）</td></tr>
+<tr><td><code>?"BJ FORGET"</code></td><td><code>?"MJ BTF"</code></td><td>保存済みのペアリング情報を消去＆切断</td></tr>
+</tbody></table>
+<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています（US HID 配列ベース）。</p></blockquote>
+<h4>② M5Stack CardKB（I2C キーボード）の接続方法（※ 拡張予定）</h4>
+<ul>
+<li>M5Stack 純正の CardKB Unit（I2C アドレス <code>0x5F</code>）を各機種の <strong>I2C（Grove Port.A 等）</strong> に接続します（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。</li>
+<li>各機種のデフォルト I2C ピン（<code>board_config.h</code> 準拠）：
+  <ul>
+    <li><strong>Core / 汎用 ESP32</strong>: SDA <code>G21</code> / SCL <code>G22</code></li>
+    <li><strong>StickC Plus / Stamp Pico</strong>: SDA <code>G32</code> / SCL <code>G33</code></li>
+    <li><strong>Atom Lite / Matrix</strong>: SDA <code>G26</code> / SCL <code>G32</code></li>
+    <li><strong>AtomS3 / Cardputer / Cardputer-Adv</strong>: SDA <code>G2</code> / SCL <code>G1</code></li>
+    <li><strong>Stamp C3U</strong>: SDA <code>G8</code> / SCL <code>G10</code> / <strong>Stamp S3</strong>: SDA <code>G13</code> / SCL <code>G15</code></li>
+  </ul>
+</li>
+</ul>
+<h4>③ USB キーボード直結（USB Host / OTG：ESP32-S3 機のみ）（※ 拡張予定）</h4>
+<ul>
+<li><strong>対象機種</strong>: <strong>M5AtomS3 / M5Cardputer / M5Cardputer-Adv / M5Stamp S3 / 汎用 ESP32-S3</strong>（USB OTG ハードウェア内蔵機）。無印 ESP32 や ESP32-C3 には USB Host 機能がないため直接接続できません。</li>
+<li><strong>つなぎ方</strong>: USB-C ポートに <strong>USB-C OTG 変換アダプタ</strong>（または外部 5V 給電付き USB ハブ）を挿し、市販の USB HID キーボードを接続します。</li>
+<li><strong>注意点</strong>: 本体 USB-C ポートを USB Host として使うため、接続中は PC との USB シリアル通信と排他になります（ファーム書き込み時は BOOT ボタンを押しながら接続して切り替え）。また、キーボードへの 5V 給電のためにバッテリー駆動または外部 5V 給電（Grove / 拡張ピン経由）が必要になる場合があります。</li>
+</ul>
+<h4>④ PS/2 キーボードの接続方法（GPIO 2本）（※ 拡張予定）</h4>
+<ul>
+<li>空いている GPIO 2 本を <code>CLK</code>（割り込み入力）と <code>DATA</code> に割り当てて接続します。</li>
+<li><strong>重要な注意点（電圧変換必須）</strong>: 市販の PS/2 キーボードは <strong>5V 電源・5V ロジック</strong> で動作します。ESP32 の GPIO は <strong>3.3V 耐圧</strong> であり 5V トレラントではないため、<strong>直結すると ESP32 を破損する恐れ</strong>があります。必ず双方向ロジックレベル変換モジュール（5V ↔ 3.3V）または適切な分圧・保護回路を挟み、キーボード電源は 5V（VBUS / 5V ピン）から供給してください。</li>
+</ul>
+<h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
+<ol>
+<li>M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。</li>
+<li>以下を実行します（ポート名は環境に合わせて変更してください）。</li>
+</ol>
+<pre><code>esptool.py --chip esp32c3 --port /dev/cu.usbmodem1101 --baud 921600 \
+  --before default_reset --after hard_reset write_flash -z \
+  --flash_mode dio --flash_freq 40m --flash_size 4MB \
+  0x0000 release/m5stamp_c3u/ichigojam_m5.ino.bootloader.bin \
+  0x8000 release/m5stamp_c3u/ichigojam_m5.ino.partitions.bin \
+  0xe000 release/m5stamp_c3u/boot_app0.bin \
+  0x10000 release/m5stamp_c3u/ichigojam_m5.ino.bin</code></pre>
+<ol>
+<li>書き込み後、ボタンを何も押さずに USB-C を一度抜いて差し直すと通常起動します。</li>
+</ol>
+<h2 id="ソースからのビルドarduino-cli">ソースからのビルド（<code>arduino-cli</code>）</h2>
+<pre><code>cd ichigojam_m5
+arduino-cli compile \
+  --fqbn m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,FlashFreq=40,PartitionScheme=huge_app \
+  --output-dir build/m5stamp_c3u \
+  --build-property &quot;compiler.c.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC &amp;&amp; pwd) -I$(cd ../console/src &amp;&amp; pwd)&quot; \
+  --build-property &quot;compiler.cpp.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC &amp;&amp; pwd) -I$(cd ../console/src &amp;&amp; pwd)&quot; \
+  .</code></pre>
+<h2 id="内蔵-micjackwi-fi-http-https-udp-ntp-spiffs-telloコマンド">内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド</h2>
+<p><a href="https://github.com/micutil/MicJack">MicJack</a>（<a href="http://mixjuice.shizentai.jp/">MixJuice</a> 互換）機能をファームウェアに内蔵しており、IchigoJam BASIC から <code>?&quot;MJ ...&quot;</code>（Tello は <code>?&quot;TJ ...&quot;</code> / <code>?&quot;FP ...&quot;</code>）を出力するだけで動作します。</p>
+<h3 id="wi-fi-接続ap-管理本体情報">Wi-Fi 接続・AP 管理・本体情報</h3>
+<ul>
+<li><code>?&quot;MJ APL&quot;</code>: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）</li>
+<li><code>?&quot;MJ APC &lt;SSID|番号&gt; &lt;PASSWORD&gt;&quot;</code>: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続）</li>
+<li><code>?&quot;MJ APC&quot;</code> / <code>?&quot;MJ APS&quot;</code>: 保存済み設定で再接続 / 接続状態確認</li>
+<li><code>?&quot;MJ APD&quot;</code>: Wi-Fi 切断</li>
+<li><code>?&quot;MJ SSID&quot;</code> / <code>?&quot;MJ SSID &lt;ssid&gt;&quot;</code>: SSID 確認 / 設定</li>
+<li><code>?&quot;MJ PWD&quot;</code> / <code>?&quot;MJ PWD &lt;pass&gt;&quot;</code>: パスワード確認 / 設定</li>
+<li><code>?&quot;MJ RGA &lt;slot&gt; &lt;SSID&gt; &lt;PASSWORD&gt;&quot;</code>: 指定スロットに AP 情報を登録</li>
+<li><code>?&quot;MJ RGC &lt;slot&gt;&quot;</code> / <code>?&quot;MJ RGL&quot;</code> / <code>?&quot;MJ RGD &lt;slot&gt;&quot;</code>: 登録 AP へ接続 / 一覧表示 / 削除</li>
+<li><code>?&quot;MJ SOFTAP&quot;</code> / <code>?&quot;MJ SOFTAP &lt;ssid&gt; [pass]&quot;</code>: SoftAP（親機）モード起動</li>
+<li><code>?&quot;MJ LIP&quot;</code> / <code>?&quot;MJ MAC&quot;</code> (<code>MACADDR</code>): ローカル IP / MAC アドレス取得</li>
+<li><code>?&quot;MJ VER&quot;</code> / <code>?&quot;MJ MJVER&quot;</code>: MixJuice 互換バージョン / MicJack バージョン表示</li>
+</ul>
+<h3 id="http-https-通信kidspod-連携">HTTP / HTTPS 通信・Kidspod; 連携</h3>
+<ul>
+<li><code>?&quot;MJ GET &lt;url&gt;&quot;</code> / <code>?&quot;MJ GETS &lt;url&gt;&quot;</code>: HTTP / HTTPS GET</li>
+<li><code>?&quot;MJ POST START &lt;url&gt;&quot;</code> 〜 <code>?&quot;MJ POST END&quot;</code>: HTTP POST（中止: <code>CANCEL</code> / <code>STOP</code> / <code>ESC</code>）</li>
+<li><code>?&quot;MJ POSTS START &lt;url&gt;&quot;</code> 〜 <code>?&quot;MJ POSTS END&quot;</code>: HTTPS POST（中止: <code>CANCEL</code> / <code>STOP</code> / <code>ESC</code>）</li>
+<li><code>?&quot;MJ GETHOME&quot;</code> / <code>?&quot;MJ GETHOME &lt;path&gt;&quot;</code> / <code>?&quot;MJ GETSHOME [path]&quot;</code>: ホーム URL 取得・設定・GET</li>
+<li><code>?&quot;MJ GETLAST&quot;</code> / <code>?&quot;MJ GETSLAST&quot;</code>: 直前の URL を再取得</li>
+<li><code>?&quot;MJ PROXY&quot;</code> / <code>?&quot;MJ PROXY &lt;host&gt;&quot;</code> / <code>?&quot;MJ PORT&quot;</code> / <code>?&quot;MJ PORT &lt;port&gt;&quot;</code>: プロキシ設定</li>
+<li><code>?&quot;MJ PCT&quot;</code> / <code>?&quot;MJ PCT &lt;0|1&gt;&quot;</code>: コメント行出力モード確認 / 設定</li>
+<li><code>?&quot;MJ SPW&quot;</code> / <code>?&quot;MJ SPW &lt;token&gt;&quot;</code>: Kidspod; トークン確認 / 設定</li>
+<li><code>?&quot;MJ GKP &lt;id&gt;&quot;</code> / <code>?&quot;MJ PKP &lt;title&gt;&quot;</code>: Kidspod; からプログラム取得 / 投稿（HTTPS）</li>
+</ul>
+<h3 id="udp-web-サーバー">UDP / Web サーバー</h3>
+<ul>
+<li><code>?&quot;MJ UDP START [port]&quot;</code> / <code>?&quot;MJ UDP STOP&quot;</code>: UDP 受信開始 / 停止</li>
+<li><code>?&quot;MJ UDP &lt;host&gt; &lt;port&gt; &lt;msg&gt;&quot;</code> / <code>?&quot;MJ UDP MSG &lt;msg&gt;&quot;</code>: UDP 送信 / ブロードキャスト送信</li>
+<li><code>?&quot;MJ SVR&quot;</code> (<code>?&quot;MJ SERVER&quot;</code>): 簡易 Web サーバー起動（ポート 80）</li>
+</ul>
+<h3 id="spiffs-保存ファイル操作">SPIFFS 保存・ファイル操作</h3>
+<ul>
+<li><code>?&quot;MJ SAVE &lt;slot|name&gt;&quot;</code> / <code>?&quot;MJ LOAD &lt;slot|name&gt;&quot;</code> / <code>?&quot;MJ DELETE &lt;slot|name&gt;&quot;</code>: SPIFFS へ保存 / 読込 / 削除</li>
+<li><code>?&quot;MJ FILES&quot;</code> / <code>?&quot;MJ DIR&quot;</code>: 保存済みファイル一覧表示</li>
+</ul>
+<h3 id="rtc-ntp-時刻同期">RTC / NTP 時刻同期</h3>
+<ul>
+<li><code>?&quot;MJ NTP&quot;</code> / <code>?&quot;MJ GETRTC [mode]&quot;</code>: NTP（JST）時刻同期＆現在時刻取得</li>
+<li><code>?&quot;MJ SETRTC ...&quot;</code>: 時刻設定</li>
+</ul>
+<h3 id="tello-ドローン操作tj-fp">Tello ドローン操作（<code>TJ</code> / <code>FP</code>）</h3>
+<ul>
+<li><code>?&quot;TJ INIT&quot;</code> (<code>START</code>) / <code>?&quot;TJ CLOSE&quot;</code>: Tello UDP 接続開始 / 終了</li>
+<li><code>?&quot;TJ RESON&quot;</code> / <code>?&quot;TJ RESOFF&quot;</code> / <code>?&quot;TJ STATE&quot;</code>: 応答表示 ON/OFF / 機体状態取得</li>
+<li><code>?&quot;TJ S &lt;cmd&gt;&quot;</code> / <code>?&quot;TJ &lt;cmd&gt;&quot;</code> / <code>?&quot;FP &lt;cmd&gt;&quot;</code>: コマンド送信（省略記法 <code>TO</code>, <code>LD</code>, <code>EM</code>, <code>U/D/F/B/L/R</code>, <code>TR/TL</code>, <code>FL</code> に対応）</li>
+<li><code>?&quot;TJ Q&lt;cmd&gt;&quot;</code> / <code>?&quot;TJ QRUN&quot;</code> / <code>?&quot;TJ QCLR&quot;</code>: コマンドキュー登録 / 一括実行 / クリア</li>
+</ul></div></body></html>
