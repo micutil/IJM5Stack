@@ -260,7 +260,7 @@
   // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
   #define IJ_BOARD_NAME      "M5Stack Core"
   #define IJ_HAS_LCD         1
-  #define IJ_LCD_ROTATION    1
+  #define IJ_LCD_ROTATION    0
   #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
   #define IJ_LED_PIN         -1
   #define IJ_LED_COUNT       1
@@ -272,7 +272,6 @@
   #define IJ_UART_TX         17
   #define IJ_UART_RX         16
   #define IJ_BUZZER_PIN      25
-  #define IJ_USE_M5_SPEAKER  1
   static const uint8_t kOutPins[6] = {2, 5, 13, 26, 16, 17}; // Avoid floating G25 speaker pin
   static const uint8_t kInPins[4]  = {38, 37, 35, 36};
   static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 2};
