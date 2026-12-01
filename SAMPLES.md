@@ -275,6 +275,24 @@ LED が消えて待ったあと、**緑（`LED 2`）に光った瞬間にボタ�
 20 PLAY "GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2"
 ```
 
+**⑥ トルコ行進曲（モーツァルト）**
+```basic
+10 TEMPO 140
+20 PLAY "O4L16BAG+A>C8R8DC<B>CE8R8FED+EBAG+ABAG+A>C8<A8"
+```
+
+**⑦ エリーゼのために（ベートーヴェン）**
+```basic
+10 TEMPO 120
+20 PLAY "O5L16ED+ED+E<B>DC<A8R8CEAB8R8EG+B>C8"
+```
+
+**⑧ 聖者の行進（洋楽スタンダード）**
+```basic
+10 TEMPO 160
+20 PLAY "O4L4CEFG2R4CEFG2R4CEFG2E2C2E2D2."
+```
+
 ### 2-8. M5AtomS3 用（16×16・1ボタン）：ジャンプ避けゲーム
 M5AtomS3 の `128×128` 画面（`M5.DISP 2` = `16×16` 文字）と正面ボタン（`BTN()`）、右上仮想 LED に合わせたミニゲームです。ボタンを押して障害物 `#` を飛び越えましょう！
 ```basic
