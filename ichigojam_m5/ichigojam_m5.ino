@@ -8,8 +8,67 @@
 #include <M5Unified.h>
 #endif
 
-#if IJ_HAS_LCD
-static M5Canvas g_canvas(&M5.Display);
+#if IJ_EXT_ILI9341
+#ifndef IJ_ILI_SCK
+#error "External ILI9341 is not supported on this board (insufficient free GPIO pins)."
+#endif
+#include <M5GFX.h>
+#include <lgfx/v1/panel/Panel_ILI9342.hpp>
+class LGFX_ExtILI9341 : public lgfx::LGFX_Device {
+  lgfx::Panel_ILI9342 _panel_instance;
+  lgfx::Bus_SPI       _bus_instance;
+public:
+  LGFX_ExtILI9341(void) {
+    {
+      auto cfg = _bus_instance.config();
+#if defined(CONFIG_IDF_TARGET_ESP32)
+      cfg.spi_host = SPI3_HOST;
+#else
+      cfg.spi_host = SPI2_HOST;
+#endif
+      cfg.spi_mode = 0;
+      cfg.freq_write = 40000000;
+      cfg.freq_read  = 16000000;
+      cfg.spi_3wire  = true;
+      cfg.use_lock   = true;
+      cfg.dma_channel = SPI_DMA_CH_AUTO;
+      cfg.pin_sclk = IJ_ILI_SCK;
+      cfg.pin_mosi = IJ_ILI_MOSI;
+      cfg.pin_miso = -1;
+      cfg.pin_dc   = IJ_ILI_DC;
+      _bus_instance.config(cfg);
+      _panel_instance.setBus(&_bus_instance);
+    }
+    {
+      auto cfg = _panel_instance.config();
+      cfg.pin_cs   = IJ_ILI_CS;
+      cfg.pin_rst  = IJ_ILI_RST;
+      cfg.pin_busy = -1;
+      cfg.panel_width  = 240;
+      cfg.panel_height = 320;
+      cfg.memory_width  = 240;
+      cfg.memory_height = 320;
+      cfg.offset_x = 0;
+      cfg.offset_y = 0;
+      cfg.offset_rotation = 0;
+      cfg.readable = false;
+      cfg.invert   = false;
+      cfg.rgb_order = false;
+      cfg.dlen_16bit = false;
+      cfg.bus_shared = false;
+      _panel_instance.config(cfg);
+    }
+    setPanel(&_panel_instance);
+  }
+};
+static LGFX_ExtILI9341 g_ext_lcd;
+#define IJ_DISPLAY g_ext_lcd
+#elif IJ_HAS_LCD
+#define IJ_DISPLAY M5.Display
+#endif
+
+#if IJ_USE_DISPLAY
+static M5Canvas g_canvas(&IJ_DISPLAY);
 static uint8_t g_prev_vram[32 * 24];
 static uint8_t g_prev_pcg[32 * 8];
 static int g_prev_cx = -1;
@@ -63,17 +122,20 @@ void setup() {
 #endif
   M5Cardputer.begin(cfg, true);
   M5.Speaker.setVolume(32);
-  M5.Display.setRotation(IJ_LCD_ROTATION);
-  M5.Display.fillScreen(TFT_BLACK);
-  g_canvas.setColorDepth(8);
-  g_canvas.createSprite(256, 192);
-  g_canvas.setFont(&fonts::Font0);
-  g_canvas.setTextSize(1);
 #elif IJ_HAS_LCD
   auto cfg = M5.config();
   M5.begin(cfg);
-  M5.Display.setRotation(IJ_LCD_ROTATION);
-  M5.Display.fillScreen(TFT_BLACK);
+#endif
+#if IJ_EXT_ILI9341
+  g_ext_lcd.init();
+#endif
+#if IJ_USE_DISPLAY
+#if IJ_EXT_ILI9341
+  IJ_DISPLAY.setRotation(1);
+#else
+  IJ_DISPLAY.setRotation(IJ_LCD_ROTATION);
+#endif
+  IJ_DISPLAY.fillScreen(TFT_BLACK);
   g_canvas.setColorDepth(8);
   g_canvas.createSprite(256, 192);
   g_canvas.setFont(&fonts::Font0);
@@ -114,7 +176,7 @@ void loop() {
 #elif IJ_HAS_LCD
   M5.update();
 #endif
-#if IJ_HAS_LCD
+#if IJ_USE_DISPLAY
   const uint8_t* v = ij_get_vram();
   if (v) {
     int sw = ij_get_screen_w();
@@ -152,9 +214,9 @@ void loop() {
         g_canvas.createSprite(sw * 8, sh * 8);
         g_canvas.setFont(&fonts::Font0);
         g_canvas.setTextSize(1);
-        M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
       } else if (inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
-        M5.Display.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
       }
       g_prev_inv = inv;
       g_prev_disp_mode = disp_mode;
@@ -209,8 +271,8 @@ void loop() {
         g_canvas.endWrite();
       }
 
-      int w = M5.Display.width();
-      int h = M5.Display.height();
+      int w = IJ_DISPLAY.width();
+      int h = IJ_DISPLAY.height();
       int cw = sw * 8;
       int ch_px = sh * 8;
       if (disp_mode >= 2) {
@@ -246,7 +308,7 @@ void loop() {
           if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
           int dx = (w - vw) / 2;
           int dy = (h - vh) / 2;
-          M5.Display.setClipRect(dx, dy, vw, vh);
+          IJ_DISPLAY.setClipRect(dx, dy, vw, vh);
           if (zoom <= 1) {
             g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
           } else {
@@ -254,7 +316,7 @@ void loop() {
             float cy_dst = dy - g_view_y * (float)zoom + ch_px * (float)zoom * 0.5f;
             g_canvas.pushRotateZoom(cx_dst, cy_dst, 0.0f, (float)zoom, (float)zoom);
           }
-          M5.Display.clearClipRect();
+          IJ_DISPLAY.clearClipRect();
         }
       } else {
         if (w >= cw && h >= ch_px && sw == 32) {
@@ -268,8 +330,8 @@ void loop() {
       }
 
 #if IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL
-      uint16_t c565 = M5.Display.color565((led_rgb >> 16) & 0xFF, (led_rgb >> 8) & 0xFF, led_rgb & 0xFF);
-      M5.Display.fillCircle(w - 6, 6, 4, led_rgb ? c565 : TFT_DARKGREY);
+      uint16_t c565 = IJ_DISPLAY.color565((led_rgb >> 16) & 0xFF, (led_rgb >> 8) & 0xFF, led_rgb & 0xFF);
+      IJ_DISPLAY.fillCircle(w - 6, 6, 4, led_rgb ? c565 : TFT_DARKGREY);
 #endif
     }
   }

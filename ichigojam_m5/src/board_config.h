@@ -31,6 +31,11 @@
   static const uint8_t kOutPins[6] = {13, 14, 25, 26, 27, 33};
   static const uint8_t kInPins[4]  = {18, 19, 23, 32};
   static const uint8_t kAnaPins[6] = {34, 35, 36, 39, 32, 33};
+  #define IJ_ILI_SCK  18
+  #define IJ_ILI_MOSI 23
+  #define IJ_ILI_DC   27
+  #define IJ_ILI_CS   5
+  #define IJ_ILI_RST  33
 
 #elif defined(IJ_BOARD_GENERIC_ESP32C3)
   // Generic ESP32-C3 (DevKitM-1 / SuperMini / XIAO, USB-CDC, LED G8, Btn G9)
@@ -50,6 +55,11 @@
   static const uint8_t kOutPins[6] = {0, 1, 2, 3, 6, 7};
   static const uint8_t kInPins[4]  = {4, 5, 10, 8};
   static const uint8_t kAnaPins[6] = {0, 1, 2, 3, 4, 5};
+  #define IJ_ILI_SCK  4
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   5
+  #define IJ_ILI_CS   7
+  #define IJ_ILI_RST  3
 
 #elif defined(IJ_BOARD_GENERIC_ESP32S3)
   // Generic ESP32-S3 (DevKitC-1, USB-CDC, RGB LED G48, Btn G0)
@@ -69,6 +79,11 @@
   static const uint8_t kOutPins[6] = {4, 5, 6, 7, 15, 16};
   static const uint8_t kInPins[4]  = {10, 11, 12, 13};
   static const uint8_t kAnaPins[6] = {1, 2, 3, 4, 5, 6};
+  #define IJ_ILI_SCK  12
+  #define IJ_ILI_MOSI 11
+  #define IJ_ILI_DC   13
+  #define IJ_ILI_CS   10
+  #define IJ_ILI_RST  14
 
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
   // M5Stamp C3U Mate (ESP32-C3 RISC-V)
@@ -88,6 +103,11 @@
   static const uint8_t kOutPins[6] = {0, 1, 3, 4, 5, 6};
   static const uint8_t kInPins[4]  = {7, 10, 4, 5};
   static const uint8_t kAnaPins[6] = {0, 1, 0, 3, 4, 5};
+  #define IJ_ILI_SCK  4
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   5
+  #define IJ_ILI_CS   7
+  #define IJ_ILI_RST  3
 
 #elif defined(IJ_BOARD_CARDPUTER_ADV)
   // M5Cardputer-Adv (Stamp-S3A, 240x135 LCD, I2C TCA8418 Keyboard, ES8311 Audio, 14P EXT)
@@ -110,6 +130,11 @@
   static const uint8_t kOutPins[6] = {1, 2, 3, 4, 5, 6};
   static const uint8_t kInPins[4]  = {13, 15, 1, 2};
   static const uint8_t kAnaPins[6] = {1, 2, 3, 4, 5, 6};
+  #define IJ_ILI_SCK  4
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   5
+  #define IJ_ILI_CS   13
+  #define IJ_ILI_RST  15
 
 #elif defined(IJ_BOARD_CARDPUTER) || defined(ARDUINO_m5stack_cardputer)
   // M5Cardputer (Stamp-S3, 240x135 LCD, GPIO Matrix Keyboard, I2S Speaker, Grove Port.A)
@@ -151,6 +176,11 @@
   static const uint8_t kOutPins[6] = {1, 3, 5, 7, 9, 11};
   static const uint8_t kInPins[4]  = {13, 15, 7, 9};
   static const uint8_t kAnaPins[6] = {1, 3, 1, 5, 7, 9};
+  #define IJ_ILI_SCK  7
+  #define IJ_ILI_MOSI 9
+  #define IJ_ILI_DC   5
+  #define IJ_ILI_CS   11
+  #define IJ_ILI_RST  3
 
 #elif defined(ARDUINO_m5stack_stamp_pico)
   // M5Stamp Pico (ESP32-PICO-D4, RGB LED G27, Btn G39)
@@ -170,6 +200,11 @@
   static const uint8_t kOutPins[6] = {18, 19, 25, 26, 21, 22};
   static const uint8_t kInPins[4]  = {32, 33, 26, 36};
   static const uint8_t kAnaPins[6] = {32, 33, 32, 36, 25, 26};
+  #define IJ_ILI_SCK  18
+  #define IJ_ILI_MOSI 26
+  #define IJ_ILI_DC   21
+  #define IJ_ILI_CS   22
+  #define IJ_ILI_RST  25
 
 #elif defined(ARDUINO_m5stack_atoms3)
   // M5AtomS3 (ESP32-S3, 0.85" 128x128 LCD)
@@ -190,6 +225,11 @@
   static const uint8_t kOutPins[6] = {5, 6, 7, 8, 38, 39};
   static const uint8_t kInPins[4]  = {1, 2, 8, 38};
   static const uint8_t kAnaPins[6] = {5, 6, 5, 7, 8, 1};
+  #define IJ_ILI_SCK  5
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   7
+  #define IJ_ILI_CS   8
+  #define IJ_ILI_RST  38
 
 #elif defined(ARDUINO_m5stack_stickc_plus)
   // M5StickC Plus (ESP32-PICO-D4, 1.14" 135x240 LCD, Buzzer, Red LED)
@@ -210,6 +250,11 @@
   static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36}; // Avoid floating G2 buzzer pin
   static const uint8_t kInPins[4]  = {39, 36, 32, 33};
   static const uint8_t kAnaPins[6] = {36, 32, 36, 33, 25, 26};
+  #define IJ_ILI_SCK  26
+  #define IJ_ILI_MOSI 25
+  #define IJ_ILI_DC   32
+  #define IJ_ILI_CS   33
+  #define IJ_ILI_RST  -1
 
 #elif defined(ARDUINO_m5stack_core)
   // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
@@ -231,6 +276,11 @@
   static const uint8_t kOutPins[6] = {2, 5, 13, 26, 16, 17}; // Avoid floating G25 speaker pin
   static const uint8_t kInPins[4]  = {38, 37, 35, 36};
   static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 2};
+  #define IJ_ILI_SCK  18
+  #define IJ_ILI_MOSI 23
+  #define IJ_ILI_DC   26
+  #define IJ_ILI_CS   5
+  #define IJ_ILI_RST  13
 
 #else
   // M5Atom Lite / M5Atom Matrix (ESP32-PICO-D4)
@@ -250,6 +300,17 @@
   static const uint8_t kOutPins[6] = {22, 19, 23, 33, 21, 25};
   static const uint8_t kInPins[4]  = {26, 32, 33, 25};
   static const uint8_t kAnaPins[6] = {33, 32, 33, 33, 32, 25};
+  #define IJ_ILI_SCK  22
+  #define IJ_ILI_MOSI 19
+  #define IJ_ILI_DC   23
+  #define IJ_ILI_CS   33
+  #define IJ_ILI_RST  21
 #endif
+
+#ifndef IJ_EXT_ILI9341
+#define IJ_EXT_ILI9341 0
+#endif
+
+#define IJ_USE_DISPLAY (IJ_HAS_LCD || IJ_EXT_ILI9341)
 
 #endif

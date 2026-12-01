@@ -1,38 +1,7 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ichigojam-m5stack README</title>
-  <style>
-    :root { --bg:#f7f9fc; --card:#fff; --text:#1f2937; --border:#e5e7eb; --accent:#d92d20; --code-bg:#111827; --code-text:#f9fafb; --inline-bg:#f3f4f6; --link:#0969da; }
-    * { box-sizing: border-box; }
-    body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif; line-height:1.7; }
-    .container { max-width:940px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:32px 28px; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
-    nav { background:#f9fafb; border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:18px; font-size:0.95rem; }
-    nav a { margin-right:16px; text-decoration:none; font-weight:600; }
-    h1 { margin-top:0; font-size:1.65rem; border-bottom:2px solid var(--accent); padding-bottom:10px; }
-    h2 { margin-top:2.2rem; font-size:1.3rem; border-left:4px solid var(--accent); padding-left:10px; }
-    h3 { margin-top:1.5rem; font-size:1.08rem; color:#111827; }
-    a { color:var(--link); }
-    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; background:var(--inline-bg); padding:2px 6px; border-radius:4px; font-size:0.91em; }
-    pre { background:var(--code-bg); color:var(--code-text); padding:14px 16px; border-radius:8px; overflow-x:auto; line-height:1.45; }
-    pre code { background:transparent; color:inherit; padding:0; }
-    table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:0.93rem; }
-    th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
-    th { background:#f3f4f6; }
-    blockquote { margin:14px 0; padding:12px 16px; background:#fef2f2; border-left:4px solid var(--accent); border-radius:6px; }
-    hr { border:none; border-top:1px solid var(--border); margin:28px 0; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <nav>
-      <a href="README.html">README</a>
-      <a href="SAMPLES.html">サンプルプログラム集</a>
-      <a href="MJRefer.html">MicJack コマンドリファレンス</a>
-    </nav>
-    <h1 id="ichigojam-m5stack">ichigojam-m5stack</h1>
+<html lang="ja"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ichigojam-m5stack README</title>
+<style>:root{--bg:#f7f9fc;--card:#fff;--text:#1f2937;--border:#e5e7eb;--accent:#d92d20;--code-bg:#111827;--code-text:#f9fafb;--inline-bg:#f3f4f6;--link:#0969da;}*{box-sizing:border-box;}body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;line-height:1.7;}.container{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 28px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}nav{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:0.95rem;}nav a{margin-right:16px;text-decoration:none;font-weight:600;}h1{margin-top:0;font-size:1.65rem;border-bottom:2px solid var(--accent);padding-bottom:10px;}h2{margin-top:2.2rem;font-size:1.3rem;border-left:4px solid var(--accent);padding-left:10px;}h3{margin-top:1.5rem;font-size:1.08rem;color:#111827;}a{color:var(--link);}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--inline-bg);padding:2px 6px;border-radius:4px;font-size:0.91em;}pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.45;}pre code{background:transparent;color:inherit;padding:0;}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.93rem;}th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f3f4f6;}blockquote{margin:14px 0;padding:12px 16px;background:#fef2f2;border-left:4px solid var(--accent);border-radius:6px;}hr{border:none;border-top:1px solid var(--border);margin:28px 0;}</style>
+</head><body><div class="container"><nav><a href="README.html">README</a><a href="SAMPLES.html">サンプルプログラム集</a><a href="MJRefer.html">MicJack コマンドリファレンス</a></nav><h1 id="ichigojam-m5stack">ichigojam-m5stack</h1>
 <p>M5Stack 社の ESP32 / RISC-V マイコンシリーズ向け <strong>IchigoJam BASIC 1.4</strong> ファームウェアです。</p>
 <p>IchigoJam BASIC 本体の機能に加え、<strong><a href="http://mixjuice.shizentai.jp/">MixJuice</a> 互換のネットワーク機能である <a href="https://github.com/micutil/MicJack">MicJack</a> を内蔵</strong> しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存などが利用できます。</p>
 <h2 id="ドキュメント一覧markdown-html">ドキュメント一覧（Markdown / HTML）</h2>
@@ -214,22 +183,25 @@
 </ul>
 <hr />
 <h2 id="外付け-ili9341spi-320240-カラー液晶の接続方法">外付け ILI9341（SPI 320×240 カラー液晶）の接続方法</h2>
-<p>液晶のない機種（Atom / Stamp / 汎用 ESP32 系）に <strong>4線 SPI 接続の ILI9341 液晶モジュール</strong> を繋ぐ場合の接続可否と推奨ピン配列です。</p>
-<blockquote><strong>注記（現在のファームウェア対応状況）</strong>:<br>現行の <code>ichigojam-m5stack</code> は <strong>内蔵 LCD 搭載機種のみ画面描画に対応</strong> しています（外付け ILI9341 用ドライバ <code>Panel_ILI9341</code> はまだ有効化していません）。以下はハードウェア配線の目安であり、実際に外付け ILI9341 へ表示するにはファームウェア側への描画設定追加が必要です。</blockquote>
+<p>液晶のない機種（Atom / Stamp / 汎用 ESP32 系）や、画面を大きくしたい機種（AtomS3 / Cardputer-Adv / StickC Plus / Core）向けに、<strong>通常版</strong> と <strong>外付け ILI9341 対応版（<code>-DIJ_EXT_ILI9341=1</code>）</strong> の 2 タイプのファームウェアをビルドできます。</p>
+<p>外付け ILI9341 版では、コンポジットビデオ出力のない ESP32 機でも 4線 SPI 接続の 320×240 カラー液晶へ直接 <code>IchigoJam</code> 画面（本家 8×8 フォント、<code>M5.DISP 0〜3</code>）を出力できます。</p>
 <h3 id="共通の電源バックライト配線">共通の電源・バックライト配線</h3>
 <ul>
 <li><code>VCC</code> → <strong><code>3.3V</code></strong>（信号線も 3.3V ロジック）</li>
 <li><code>GND</code> → <strong><code>GND</code></strong></li>
 <li><code>LED</code>（バックライト）→ <strong><code>3.3V</code></strong>（常時点灯にすると GPIO を 1 本節約できます）</li>
 </ul>
-<h3 id="機種別-接続可否推奨ピン表">機種別 接続可否・推奨ピン表</h3>
-<table><thead><tr><th>機種</th><th>外付け可否</th><th>SCK</th><th>MOSI (SDI)</th><th>DC (RS)</th><th>CS</th><th>RST</th><th>備考</th></tr></thead><tbody>
-<tr><td><strong>M5Stack Core</strong></td><td>不要（内蔵）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>ILI9342C（ILI9341 互換）を内蔵済み</td></tr>
-<tr><td><strong>M5StickC Plus / AtomS3 / Cardputer / Adv</strong></td><td>不要（内蔵）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>液晶内蔵済み（StickC+/Cardputer 初代は外部ピン数不足）</td></tr>
-<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>底面ピンを使用（<code>OUT</code> / <code>BEEP</code> 等と排他）</td></tr>
+<h3 id="機種別-接続可否対応ピン表-dij_ext_ili93411">機種別 接続可否・対応ピン表（<code>-DIJ_EXT_ILI9341=1</code>）</h3>
+<table><thead><tr><th>機種</th><th>外付け版</th><th>SCK</th><th>MOSI (SDI)</th><th>DC (RS)</th><th>CS</th><th>RST</th><th>備考</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G26</td><td>G5</td><td>G13</td><td>背面 M-Bus 使用（通常版は内蔵 LCD 320×240）</td></tr>
+<tr><td><strong>M5StickC Plus</strong></td><td>✅ 可</td><td>G26</td><td>G25</td><td>G32</td><td>G33</td><td><code>3.3V</code> (<code>-1</code>)</td><td>HAT + Grove 4本使用（<code>RST</code> は <code>3.3V</code> 直結）</td></tr>
+<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>底面ピン使用</td></tr>
+<tr><td><strong>M5AtomS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G38</td><td>底面・側面ピン使用</td></tr>
 <tr><td><strong>M5Stamp Pico</strong></td><td>✅ 可</td><td>G18</td><td>G26</td><td>G21</td><td>G22</td><td>G25</td><td>外部 UART と同時使用可</td></tr>
-<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用で空きピン確保</td></tr>
-<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>背面 LCD FPC パッドも利用可能</td></tr>
+<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>M5Cardputer（初代）</strong></td><td>❌ 不可</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>外部ピンが Grove 2 本のみのため内蔵 LCD 専用</td></tr>
+<tr><td><strong>M5Cardputer-Adv</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G13</td><td>G15</td><td>上部 14P 拡張端子使用（本体キーボードと併用可）</td></tr>
 <tr><td><strong>汎用 ESP32</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G27</td><td>G5</td><td>G33</td><td>標準 VSPI ピン構成</td></tr>
 <tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
 <tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>USB-CDC 使用時</td></tr>
@@ -307,7 +279,4 @@ arduino-cli compile \
 <li><code>?&quot;TJ RESON&quot;</code> / <code>?&quot;TJ RESOFF&quot;</code> / <code>?&quot;TJ STATE&quot;</code>: 応答表示 ON/OFF / 機体状態取得</li>
 <li><code>?&quot;TJ S &lt;cmd&gt;&quot;</code> / <code>?&quot;TJ &lt;cmd&gt;&quot;</code> / <code>?&quot;FP &lt;cmd&gt;&quot;</code>: コマンド送信（省略記法 <code>TO</code>, <code>LD</code>, <code>EM</code>, <code>U/D/F/B/L/R</code>, <code>TR/TL</code>, <code>FL</code> に対応）</li>
 <li><code>?&quot;TJ Q&lt;cmd&gt;&quot;</code> / <code>?&quot;TJ QRUN&quot;</code> / <code>?&quot;TJ QCLR&quot;</code>: コマンドキュー登録 / 一括実行 / クリア</li>
-</ul>
-  </div>
-</body>
-</html>
+</ul></div></body></html>
