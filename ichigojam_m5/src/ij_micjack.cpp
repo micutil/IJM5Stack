@@ -1,5 +1,6 @@
 #include "ij_micjack.h"
 #include "ij_ble_kbd.h"
+#include "ij_web_assets.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -369,13 +370,17 @@ button.run{background:#059669;}
 <div id="app">
   <div class="hdr">
     <h2>IchigoJam-M5 Web</h2>
-    <button type="button" onclick="document.getElementById('cmd').blur()">KB Close</button>
+    <div style="display:flex;gap:5px;">
+      <button id="modeBtn" type="button" class="run" onclick="toggleLive()">Live:ON</button>
+      <button type="button" class="pri" onclick="location.href='/ijkbl.html'">IchigoJam KB</button>
+      <button type="button" onclick="document.getElementById('cmd').blur()">KB Close</button>
+    </div>
   </div>
   <pre id="scr">Loading...</pre>
   <div class="ctl">
     <form class="row" onsubmit="sendLine();return false;">
-      <input id="cmd" type="text" placeholder='10 ?"HELLO":RUN' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
-      <button class="pri" type="submit">Send</button>
+      <input id="cmd" type="text" placeholder='Type here (Live)...' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+      <button class="pri" type="submit">↵</button>
     </form>
     <div class="row sym">
       <button class="run" onclick="sendStr('RUN\n')">RUN</button>
@@ -398,6 +403,8 @@ button.run{background:#059669;}
 </div>
 <script>
 const app=document.getElementById('app');
+const cmdEl=document.getElementById('cmd');
+let liveMode=true;
 function fitVP(){
   if(window.visualViewport){
     app.style.height=window.visualViewport.height+'px';
@@ -410,11 +417,42 @@ if(window.visualViewport){
   fitVP();
 }
 function norm(s){return s.replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\uffe5\\]/g,'\\');}
-function ins(c){const el=document.getElementById('cmd');el.value+=c;el.focus();}
+function toggleLive(){
+  liveMode=!liveMode;
+  const b=document.getElementById('modeBtn');
+  b.textContent=liveMode?'Live:ON':'Line';
+  b.className=liveMode?'run':'';
+  cmdEl.placeholder=liveMode?'Type here (Live)...':'10 ?"HELLO":RUN';
+  cmdEl.focus();
+}
+function ins(c){
+  if(liveMode){sendStr(c);return;}
+  cmdEl.value+=c;cmdEl.focus();
+}
+cmdEl.addEventListener('keydown',function(e){
+  if(!liveMode||e.isComposing)return;
+  if(e.key==='Backspace'&&cmdEl.value===''){e.preventDefault();sendKey(8);}
+  else if(e.key==='Enter'){e.preventDefault();sendKey(10);}
+  else if(e.key==='Escape'){e.preventDefault();sendKey(27);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();sendKey(28);}
+  else if(e.key==='ArrowRight'){e.preventDefault();sendKey(29);}
+  else if(e.key==='ArrowUp'){e.preventDefault();sendKey(30);}
+  else if(e.key==='ArrowDown'){e.preventDefault();sendKey(31);}
+});
+cmdEl.addEventListener('input',function(e){
+  if(!liveMode||e.isComposing)return;
+  const t=norm(cmdEl.value);
+  if(t.length>0){cmdEl.value='';sendStr(t);}
+});
+cmdEl.addEventListener('compositionend',function(){
+  if(!liveMode)return;
+  const t=norm(cmdEl.value);
+  if(t.length>0){cmdEl.value='';sendStr(t);}
+});
 async function sendLine(){
-  const el=document.getElementById('cmd');
-  const t=norm(el.value);
-  el.value='';
+  if(liveMode){await sendKey(10);return;}
+  const t=norm(cmdEl.value);
+  cmdEl.value='';
   await fetch('/cmd?t='+encodeURIComponent(t));
   setTimeout(loadScr,120);
 }
@@ -465,6 +503,16 @@ static void mj_start_web_server(void) {
         g_web_svr->send_P(200, "text/html", kWebKbdHtml);
       }
     });
+    g_web_svr->on("/index.html", []() {
+      g_web_svr->send_P(200, "text/html", kWebKbdHtml);
+    });
+    g_web_svr->on("/ijkbl.html", []() {
+      g_web_svr->send_P(200, "text/html", (const char*)kIjkblHtml, kIjkblHtmlLen);
+    });
+    g_web_svr->on("/IchigoJam-for-Display-1.2.ttf", []() {
+      g_web_svr->sendHeader("Cache-Control", "public, max-age=86400");
+      g_web_svr->send_P(200, "font/ttf", (const char*)kIJFontTtf, kIJFontTtfLen);
+    });
     g_web_svr->on("/cmd", []() {
       String t = g_web_svr->hasArg("t") ? g_web_svr->arg("t") : "";
       if (g_web_svr->hasArg("raw")) {
@@ -502,6 +550,23 @@ static void mj_start_web_server(void) {
     });
     g_web_svr->onNotFound([]() {
       String u = g_web_svr->uri();
+      if (u.startsWith("/ijcmd/")) {
+        String cmd = u.substring(7);
+        cmd.replace("%20", " ");
+        cmd.replace("%3Cbr%20/%3E", "\n");
+        cmd.replace("%3Cbr%3E", "\n");
+        mj_reply_line(cmd.c_str());
+        g_web_svr->send(200, "text/plain", "OK");
+        return;
+      }
+      if (u.startsWith("/ijkey/") || u.startsWith("/ijctr/")) {
+        int keyval = u.substring(7).toInt();
+        if (keyval < 0) keyval = 63;
+        else if (keyval > 255) keyval -= 256;
+        ij_push_key((unsigned char)(keyval & 0xFF));
+        g_web_svr->send(200, "text/plain", "OK");
+        return;
+      }
       if (u.startsWith("/?")) u = u.substring(2);
       g_web_svr->send(200, "text/plain", "MicJack-M5");
     });

@@ -273,7 +273,12 @@
 <h4>⑤ スマホ / PC Web キーボード（<code>?"MJ SVR"</code>）（対応済み）</h4>
 <ul>
 <li>ダイレクトコマンドで <code>?"MJ SVR"</code>（または <code>?"MJ SERVER"</code>）を実行すると、ポート 80 で <strong>スマホ対応 Web キーボード＆画面プレビューサーバー</strong> が起動します（<code>'SVR STARTED &lt;IPアドレス&gt;</code>）。Wi-Fi に未接続の場合は自動でアクセスポイント <strong><code>IchigoJam-M5</code></strong>（<code>192.168.4.1</code>、パスワードなし）が立ち上がります。</li>
-<li>同じ Wi-Fi（または <code>IchigoJam-M5</code>）に接続した iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面（32×24）を確認しながらスマホのキーボードでコマンド入力、<code>RUN</code> / <code>LIST</code> / <code>CLS</code> / <code>ESC</code> / <code>BS</code> / 矢印キー操作ができます。終了するときは <code>?"MJ SVR STOP"</code> を実行します。</li>
+<li>同じ Wi-Fi（または <code>IchigoJam-M5</code>）に接続した iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面上部のボタンで 2 つのキーボードを切り替えて使えます：
+  <ul>
+    <li><strong>画面プレビュー＋リアルタイム入力（<code>/</code>）</strong>：画面（32×24）を確認しながら、1文字即時送信（<code>Live:ON</code>）または 1行送信（<code>Line</code>）ができます。</li>
+    <li><strong>IchigoJam フルキーボード（<code>IchigoJam KB</code> → <code>/ijkbl.html</code>）</strong>：本家 MicJack の横向き専用バーチャルキーボード（IchigoJam フォント内蔵、カタカナ・特殊キャラ <code>C1</code>/<code>C2</code>・ゲームモード対応、<code>🏠</code> ボタンで戻ります）。</li>
+  </ul>
+  終了するときは <code>?"MJ SVR STOP"</code> を実行します。</li>
 </ul>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
