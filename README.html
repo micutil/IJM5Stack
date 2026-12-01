@@ -206,6 +206,64 @@
 <tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
 <tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>USB-CDC 使用時</td></tr>
 </tbody></table>
+<h2 id="キーボードの接続文字入力方法">キーボードの接続・文字入力方法</h2>
+<h3>標準で使える入力方法（全機種・追加設定不要）</h3>
+<ol>
+<li><strong>本体キーボード（M5Cardputer / M5Cardputer-Adv）</strong>：内蔵キーボードでそのまま入力できます（<code>Fn+;/./,/</code> で矢印、<code>Fn+`</code> または <code>Ctrl+C</code> で ESC）。</li>
+<li><strong>USB シリアル経由（全機種共通・115200 bps）</strong>：PC やスマホと USB 接続し、IJUtilities やシリアルターミナルソフトから文字を送って操作できます。</li>
+</ol>
+<hr>
+<h3>外付けキーボードを接続する 4 つの方法</h3>
+<p>用途や機種に合わせて、以下の 4 通りの接続方式があります。</p>
+<table><thead><tr><th>方式</th><th>対応状況</th><th>対象機種</th><th>必要な配線・部品</th><th>特徴</th></tr></thead><tbody>
+<tr><td><strong>① Bluetooth (BLE) キーボード</strong></td><td><strong>✅ 対応済み</strong></td><td><strong>全機種</strong></td><td><strong>配線・追加部品なし</strong></td><td>市販のワイヤレス BLE キーボードをそのまま接続可能</td></tr>
+<tr><td><strong>② M5Stack CardKB（I2C）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>Grove ケーブル 1 本 (<code>0x5F</code>)</td><td>Port.A 等にポン付け可能。親指サイズの小型キーボード</td></tr>
+<tr><td><strong>③ USB キーボード直結（OTG）</strong></td><td>🔜 拡張予定</td><td><strong>ESP32-S3 機のみ</strong></td><td>USB-C OTG 変換（＋必要に応じ外部 5V 給電）</td><td>市販の USB キーボードを直結（無印 ESP32 / C3 は非対応）</td></tr>
+<tr><td><strong>④ PS/2 キーボード（GPIO 2本）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>CLK / DATA の 2 本＋<strong>5V→3.3V レベル変換</strong></td><td>初代 IchigoJam 風（5V 信号の直結は ESP32 破損の原因になるため変換必須）</td></tr>
+</tbody></table>
+<h4>① Bluetooth (BLE) キーボードの接続方法（対応済み）</h4>
+<ol>
+<li>BLE キーボードの電源を入れ、<strong>ペアリングモード</strong>にします。</li>
+<li>USB シリアルまたは本体キーボードから以下を実行して周囲のデバイスを探します：
+<pre><code>?"BJ SCAN"</code></pre>
+（<code>?"MJ BTS"</code> でも同じ動作になります）</li>
+<li>一覧に <code>'0: [HID] ... (XX:XX:XX:XX:XX:XX)</code> のように表示されたら、番号（例: <code>0</code>）または MAC アドレスを指定して接続します：
+<pre><code>?"BJ CONN 0"</code></pre>
+（<code>?"MJ BTC 0"</code> でも同じ動作になります）</li>
+<li>一度接続するとアドレスが内蔵 Flash（NVS）に保存され、次回起動時からは電源を入れるだけで<strong>自動再接続</strong>（約 8 秒間隔でチェック）します。</li>
+</ol>
+<table><thead><tr><th><code>BJ</code> コマンド</th><th><code>MJ</code> エイリアス</th><th>説明</th></tr></thead><tbody>
+<tr><td><code>?"BJ SCAN"</code></td><td><code>?"MJ BTS"</code></td><td>周囲の BLE デバイスを 4 秒間スキャンして番号付きで表示</td></tr>
+<tr><td><code>?"BJ CONN &lt;番号|MAC&gt;"</code></td><td><code>?"MJ BTC &lt;番号|MAC&gt;"</code></td><td>指定した BLE キーボードへ接続＆NVS 保存（引数なしで保存先へ再接続）</td></tr>
+<tr><td><code>?"BJ STAT"</code> / <code>?"BJ"</code></td><td><code>?"MJ BTL"</code></td><td>現在の接続状態と保存済みアドレスを表示</td></tr>
+<tr><td><code>?"BJ DISC"</code></td><td><code>?"MJ BTD"</code></td><td>BLE キーボードを一時切断（保存情報は維持）</td></tr>
+<tr><td><code>?"BJ FORGET"</code></td><td><code>?"MJ BTF"</code></td><td>保存済みのペアリング情報を消去＆切断</td></tr>
+</tbody></table>
+<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています（US HID 配列ベース）。</p></blockquote>
+<h4>② M5Stack CardKB（I2C キーボード）の接続方法（※ 拡張予定）</h4>
+<ul>
+<li>M5Stack 純正の CardKB Unit（I2C アドレス <code>0x5F</code>）を各機種の <strong>I2C（Grove Port.A 等）</strong> に接続します（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。</li>
+<li>各機種のデフォルト I2C ピン（<code>board_config.h</code> 準拠）：
+  <ul>
+    <li><strong>Core / 汎用 ESP32</strong>: SDA <code>G21</code> / SCL <code>G22</code></li>
+    <li><strong>StickC Plus / Stamp Pico</strong>: SDA <code>G32</code> / SCL <code>G33</code></li>
+    <li><strong>Atom Lite / Matrix</strong>: SDA <code>G26</code> / SCL <code>G32</code></li>
+    <li><strong>AtomS3 / Cardputer / Cardputer-Adv</strong>: SDA <code>G2</code> / SCL <code>G1</code></li>
+    <li><strong>Stamp C3U</strong>: SDA <code>G8</code> / SCL <code>G10</code> / <strong>Stamp S3</strong>: SDA <code>G13</code> / SCL <code>G15</code></li>
+  </ul>
+</li>
+</ul>
+<h4>③ USB キーボード直結（USB Host / OTG：ESP32-S3 機のみ）（※ 拡張予定）</h4>
+<ul>
+<li><strong>対象機種</strong>: <strong>M5AtomS3 / M5Cardputer / M5Cardputer-Adv / M5Stamp S3 / 汎用 ESP32-S3</strong>（USB OTG ハードウェア内蔵機）。無印 ESP32 や ESP32-C3 には USB Host 機能がないため直接接続できません。</li>
+<li><strong>つなぎ方</strong>: USB-C ポートに <strong>USB-C OTG 変換アダプタ</strong>（または外部 5V 給電付き USB ハブ）を挿し、市販の USB HID キーボードを接続します。</li>
+<li><strong>注意点</strong>: 本体 USB-C ポートを USB Host として使うため、接続中は PC との USB シリアル通信と排他になります（ファーム書き込み時は BOOT ボタンを押しながら接続して切り替え）。また、キーボードへの 5V 給電のためにバッテリー駆動または外部 5V 給電（Grove / 拡張ピン経由）が必要になる場合があります。</li>
+</ul>
+<h4>④ PS/2 キーボードの接続方法（GPIO 2本）（※ 拡張予定）</h4>
+<ul>
+<li>空いている GPIO 2 本を <code>CLK</code>（割り込み入力）と <code>DATA</code> に割り当てて接続します。</li>
+<li><strong>重要な注意点（電圧変換必須）</strong>: 市販の PS/2 キーボードは <strong>5V 電源・5V ロジック</strong> で動作します。ESP32 の GPIO は <strong>3.3V 耐圧</strong> であり 5V トレラントではないため、<strong>直結すると ESP32 を破損する恐れ</strong>があります。必ず双方向ロジックレベル変換モジュール（5V ↔ 3.3V）または適切な分圧・保護回路を挟み、キーボード電源は 5V（VBUS / 5V ピン）から供給してください。</li>
+</ul>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
 <li>M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。</li>

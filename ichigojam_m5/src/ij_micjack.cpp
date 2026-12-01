@@ -1,4 +1,5 @@
 #include "ij_micjack.h"
+#include "ij_ble_kbd.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -429,6 +430,12 @@ static void mj_handle_command(const String& cmd_raw) {
   bool is_mj = upper.startsWith("MJ ");
   bool is_tj = upper.startsWith("TJ ");
   bool is_fp = upper.startsWith("FP ");
+  bool is_bj = (upper == "BJ" || upper.startsWith("BJ "));
+  if (is_bj) {
+    String sub = (cmd.length() > 3) ? cmd.substring(3) : "";
+    ij_ble_kbd_handle_cmd(sub);
+    return;
+  }
   if (!is_mj && !is_tj && !is_fp) return;
 
   String arg = cmd.substring(3);
@@ -880,6 +887,17 @@ static void mj_handle_command(const String& cmd_raw) {
       ij_set_disp_rot(r);
       mj_reply_comment("ROT OK");
     }
+  } else if (argU == "BTS") {
+    ij_ble_kbd_handle_cmd("SCAN");
+  } else if (argU == "BTC" || argU.startsWith("BTC ")) {
+    String rest = (arg.length() > 4) ? arg.substring(4) : "";
+    ij_ble_kbd_handle_cmd("CONN " + rest);
+  } else if (argU == "BTD") {
+    ij_ble_kbd_handle_cmd("DISC");
+  } else if (argU == "BTF") {
+    ij_ble_kbd_handle_cmd("FORGET");
+  } else if (argU == "BTL") {
+    ij_ble_kbd_handle_cmd("STAT");
   } else {
     mj_reply_comment("ERR: UNKNOWN MJ CMD");
   }
@@ -897,9 +915,11 @@ void ij_micjack_init(void) {
       WiFi.begin(ssid.c_str(), pwd.c_str());
     }
   }
+  ij_ble_kbd_init();
 }
 
 void ij_micjack_loop(void) {
+  ij_ble_kbd_loop();
   if (g_web_svr) {
     g_web_svr->handleClient();
   }
@@ -921,7 +941,9 @@ void ij_micjack_feed_byte(uint8_t b) {
       if (g_mj_saving || g_mj_posting ||
           strncasecmp(g_mj_line, "MJ ", 3) == 0 ||
           strncasecmp(g_mj_line, "TJ ", 3) == 0 ||
-          strncasecmp(g_mj_line, "FP ", 3) == 0) {
+          strncasecmp(g_mj_line, "FP ", 3) == 0 ||
+          strcasecmp(g_mj_line, "BJ") == 0 ||
+          strncasecmp(g_mj_line, "BJ ", 3) == 0) {
         mj_handle_command(String(g_mj_line));
       }
     }
