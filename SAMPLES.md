@@ -278,13 +278,13 @@ LED が消えて待ったあと、**緑（`LED 2`）に光った瞬間にボタ�
 **⑥ トルコ行進曲（モーツァルト）**
 ```basic
 10 TEMPO 140
-20 PLAY "O4L16BAG+A>C8R8DC<B>CE8R8FED+EBAG+ABAG+A>C8<A8"
+20 PLAY "O4L16BAG+A<C8R8DC>B<CE8R8FED+EBAG+ABAG+A<C8>A8"
 ```
 
 **⑦ エリーゼのために（ベートーヴェン）**
 ```basic
 10 TEMPO 120
-20 PLAY "O5L16ED+ED+E<B>DC<A8R8CEAB8R8EG+B>C8"
+20 PLAY "O5L16ED+ED+E>B<DC>A8R8CEAB8R8EG+B<C8"
 ```
 
 **⑧ 聖者の行進（洋楽スタンダード）**
