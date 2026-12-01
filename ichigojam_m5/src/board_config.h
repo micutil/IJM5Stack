@@ -114,7 +114,7 @@
   #define IJ_BOARD_NAME      "M5Cardputer-Adv"
   #define IJ_IS_CARDPUTER    1
   #define IJ_HAS_LCD         1
-  #define IJ_LCD_ROTATION    1
+  #define IJ_LCD_ROTATION    0
   #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
   #define IJ_LED_PIN         -1
   #define IJ_LED_COUNT       1
@@ -141,7 +141,7 @@
   #define IJ_BOARD_NAME      "M5Cardputer"
   #define IJ_IS_CARDPUTER    1
   #define IJ_HAS_LCD         1
-  #define IJ_LCD_ROTATION    1
+  #define IJ_LCD_ROTATION    0
   #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
   #define IJ_LED_PIN         -1
   #define IJ_LED_COUNT       1

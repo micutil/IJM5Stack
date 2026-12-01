@@ -1,4 +1,5 @@
 static int g_m5_disp_mode = 2;
+static int g_m5_disp_rot = -1; // -1 = board default
 
 void ij_set_disp_mode(int mode) {
   if (mode < 0) mode = 0;
@@ -8,6 +9,18 @@ void ij_set_disp_mode(int mode) {
 
 int ij_get_disp_mode(void) {
   return g_m5_disp_mode;
+}
+
+void ij_set_disp_rot(int rot) {
+  if (rot == 90) rot = 1;
+  else if (rot == 180) rot = 2;
+  else if (rot == 270) rot = 3;
+  else if (rot < 0) rot = 0;
+  g_m5_disp_rot = rot & 3;
+}
+
+int ij_get_disp_rot(void) {
+  return g_m5_disp_rot;
 }
 
 #include "../../IchigoJam_BASIC/main.c"

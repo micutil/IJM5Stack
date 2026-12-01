@@ -11,6 +11,8 @@
 
 extern "C" {
   void ij_push_key(unsigned char ch);
+  void ij_set_disp_rot(int rot);
+  int ij_get_disp_rot(void);
 }
 
 static Preferences g_mj_prefs;
@@ -869,6 +871,15 @@ static void mj_handle_command(const String& cmd_raw) {
       default: strftime(buf, sizeof(buf), "%Y/%m/%d %H:%M:%S", &ti); break;
     }
     mj_reply_comment(String(buf));
+  } else if (argU == "ROT" || argU.startsWith("ROT ")) {
+    if (argU == "ROT") {
+      int r = ij_get_disp_rot();
+      mj_reply_comment("ROT " + String(r < 0 ? 0 : r * 90));
+    } else {
+      int r = arg.substring(4).toInt();
+      ij_set_disp_rot(r);
+      mj_reply_comment("ROT OK");
+    }
   } else {
     mj_reply_comment("ERR: UNKNOWN MJ CMD");
   }

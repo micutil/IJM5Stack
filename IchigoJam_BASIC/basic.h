@@ -3046,9 +3046,13 @@ S_INLINE void command_video() {
 }
 S_INLINE void command_m5_disp() {
 	int16 mode = token_expression();
+	int16 rot = token_option1(-1);
 	IJB_ERR_CHK();
 	token_end();
 	ij_set_disp_mode(mode);
+	if (rot >= 0) {
+		ij_set_disp_rot(rot);
+	}
 }
 S_INLINE void command_scroll() {
 	int16 dir = token_expression();

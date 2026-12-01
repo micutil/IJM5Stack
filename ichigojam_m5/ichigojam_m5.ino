@@ -77,6 +77,7 @@ static int g_prev_sw = -1;
 static int g_prev_sh = -1;
 static int g_prev_inv = -1;
 static int g_prev_disp_mode = -1;
+static int g_prev_disp_rot = -1;
 static int g_view_x = 0;
 static int g_view_y = 0;
 static bool g_prev_blink = false;
@@ -95,6 +96,7 @@ extern "C" {
   int ij_get_screen_h(void);
   int ij_get_screen_invert(void);
   int ij_get_disp_mode(void);
+  int ij_get_disp_rot(void);
   const uint8_t* ij_get_font_rom(void);
   const uint8_t* ij_get_pcg_ram(void);
   int ij_get_pcg_start(void);
@@ -185,6 +187,7 @@ void loop() {
     if (sh <= 0 || sh > 24) sh = 24;
     int inv = ij_get_screen_invert();
     int disp_mode = ij_get_disp_mode();
+    int disp_rot = ij_get_disp_rot();
     int cx = ij_get_cursor_x();
     int cy = ij_get_cursor_y();
     bool blink = ij_get_cursor_flg() && ((millis() / 400) % 2 == 0);
@@ -198,13 +201,21 @@ void loop() {
     if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 || pcg_changed ||
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
         sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
-        disp_mode != g_prev_disp_mode || led_rgb != g_prev_led) {
+        disp_mode != g_prev_disp_mode || disp_rot != g_prev_disp_rot ||
+        led_rgb != g_prev_led) {
       memcpy(g_prev_vram, v, (size_t)(sw * sh));
       if (pcg_ram && pcg_bytes > 0) memcpy(g_prev_pcg, pcg_ram, (size_t)pcg_bytes);
       g_prev_cx = cx;
       g_prev_cy = cy;
       g_prev_blink = blink;
       g_prev_led = led_rgb;
+      if (disp_rot != g_prev_disp_rot && disp_rot >= 0) {
+        IJ_DISPLAY.setRotation(disp_rot);
+        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+        g_view_x = 0;
+        g_view_y = 0;
+      }
+      g_prev_disp_rot = disp_rot;
       if (sw != g_prev_sw || sh != g_prev_sh) {
         g_prev_sw = sw;
         g_prev_sh = sh;
