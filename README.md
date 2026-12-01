@@ -114,7 +114,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 | :--- | :--- | :--- |
 | ビルドフラグ | `-DIJ_BOARD_CARDPUTER` | `-DIJ_BOARD_CARDPUTER_ADV` |
 | コンソール / LCD | **USB-C** / **1.14" LCD (240×135)** | **USB-C** / **1.14" LCD (240×135)** |
-| キーボード | **GPIO マトリックス** (`Fn+;/./,/` で矢印、`Fn+`` ` `` / `Ctrl+C` で ESC) | **I2C (TCA8418)**（操作は初代と共通） |
+| キーボード | **GPIO マトリックス** (`Fn+;/./,/` で矢印、`` Fn+` `` / `Ctrl+C` で ESC) | **I2C (TCA8418)**（操作は初代と共通） |
 | `LED n` / `WS.LED` | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) |
 | `BTN()` | **GPIO 0** | **GPIO 0** |
 | `OUT1` 〜 `OUT6` / `PWM` | **G1, G2** (Grove のみ、KBピン保護) | **G1, G2, G3, G4, G5, G6** (14P拡張+Grove) |
@@ -218,7 +218,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 
 ### 標準で使える入力方法（全機種・追加設定不要）
 1. **本体キーボード（M5Cardputer / M5Cardputer-Adv）**
-   - 内蔵キーボードでそのまま入力できます（`Fn+;/./,/` で矢印、`Fn+\`` または `Ctrl+C` で ESC）。
+   - 内蔵キーボードでそのまま入力できます（`Fn+;/./,/` で矢印、`` Fn+` `` または `Ctrl+C` で ESC）。
 2. **USB シリアル経由（全機種共通・115200 bps）**
    - PC やスマホと USB 接続し、IJUtilities やシリアルターミナルソフトから文字を送って操作できます。
 
