@@ -345,8 +345,15 @@ void loop() {
       }
 
 #if IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL
-      uint16_t c565 = IJ_DISPLAY.color565((led_rgb >> 16) & 0xFF, (led_rgb >> 8) & 0xFF, led_rgb & 0xFF);
-      IJ_DISPLAY.fillCircle(w - 6, 6, 4, led_rgb ? c565 : TFT_DARKGREY);
+      if (w >= 320 && h >= 240) {
+        if (led_rgb) {
+          uint16_t c565 = IJ_DISPLAY.color565((led_rgb >> 16) & 0xFF, (led_rgb >> 8) & 0xFF, led_rgb & 0xFF);
+          IJ_DISPLAY.fillCircle(w - 6, 6, 4, c565);
+        } else {
+          IJ_DISPLAY.fillCircle(w - 6, 6, 4, TFT_BLACK);
+          IJ_DISPLAY.drawCircle(w - 6, 6, 4, TFT_DARKGREY);
+        }
+      }
 #endif
     }
   }

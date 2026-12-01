@@ -178,17 +178,18 @@ extern "C" {
   void ij_led_set(int st) {
     uint8_t b = IJ_LED_BRIGHTNESS;
     uint8_t g = 0, r = 0, bl = 0;
+    uint8_t vg = 0, vr = 0, vbl = 0;
     switch (st) {
       case 0: break;
-      case 1: r = b; break;
-      case 2: g = b; break;
-      case 3: r = b; g = (uint8_t)(b * 3 / 4); break;
-      case 4: bl = b; break;
-      case 5: r = b; bl = b; break;
-      case 6: g = b; bl = b; break;
-      default: r = b; g = b; bl = b; break;
+      case 1: r = b; vr = 255; break;
+      case 2: g = b; vg = 255; break;
+      case 3: r = b; g = (uint8_t)(b * 3 / 4); vr = 255; vg = 192; break;
+      case 4: bl = b; vbl = 255; break;
+      case 5: r = b; bl = b; vr = 255; vbl = 255; break;
+      case 6: g = b; bl = b; vg = 255; vbl = 255; break;
+      default: r = b; g = b; bl = b; vr = 255; vg = 255; vbl = 255; break;
     }
-    g_virtual_led_rgb = ((uint32_t)r << 16) | ((uint32_t)g << 8) | bl;
+    g_virtual_led_rgb = ((uint32_t)vr << 16) | ((uint32_t)vg << 8) | vbl;
 
 #if IJ_LED_TYPE == IJ_LED_TYPE_RGB
     uint8_t buf[IJ_LED_COUNT * 3];
