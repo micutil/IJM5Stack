@@ -26,6 +26,7 @@ static uint32_t g_uart1_baud = 115200;
 static bool g_sound_init = false;
 static int g_sound_freq = 0;
 static bool g_sound_on = false;
+static int g_sound_vol = 13; // 0..100 (default ~13% -> ~33/255)
 static uint32_t g_last_psg_ms = 0;
 
 static uint32_t g_virtual_led_rgb = 0;
@@ -79,10 +80,22 @@ static uint8_t in_pin_mode(uint8_t pin) {
 #endif
 }
 
+static void apply_sound_vol(void) {
+#if defined(IJ_USE_M5_SPEAKER)
+  M5.Speaker.setVolume((uint8_t)((g_sound_vol * 255) / 100));
+#endif
+}
+
 static void ensure_buzzer_init(void) {
   if (!g_sound_init) {
+    if (g_prefs.begin("ichigojam", true)) {
+      g_sound_vol = g_prefs.getInt("vol", 13);
+      if (g_sound_vol < 0) g_sound_vol = 0;
+      if (g_sound_vol > 100) g_sound_vol = 100;
+      g_prefs.end();
+    }
 #if defined(IJ_USE_M5_SPEAKER)
-    M5.Speaker.setVolume(32); // Gentle volume for speaker amp
+    apply_sound_vol();
 #else
     pinMode(IJ_BUZZER_PIN, OUTPUT);
     digitalWrite(IJ_BUZZER_PIN, LOW);
@@ -369,20 +382,40 @@ extern "C" {
     ensure_buzzer_init();
   }
 
-  void ij_sound_tone(int period_us) {
+  void ij_sound_set_vol(int vol) {
+    if (vol < 0) vol = 0;
+    if (vol > 100) vol = 100;
+    g_sound_vol = vol;
+    if (g_prefs.begin("ichigojam", false)) {
+      g_prefs.putInt("vol", g_sound_vol);
+      g_prefs.end();
+    }
     ensure_buzzer_init();
-    g_sound_freq = (period_us > 0) ? (1000000 / period_us) : 0;
+    apply_sound_vol();
+  }
+
+  int ij_sound_get_vol(void) {
+    ensure_buzzer_init();
+    return g_sound_vol;
+  }
+
+  static void buzzer_play_freq(int freq) {
 #if defined(IJ_USE_M5_SPEAKER)
-    if (g_sound_on && g_sound_freq > 0) {
-      M5.Speaker.tone((float)g_sound_freq);
-    } else if (g_sound_freq == 0) {
+    if (g_sound_on && freq > 0 && g_sound_vol > 0) {
+      M5.Speaker.tone((float)freq);
+    } else {
       M5.Speaker.stop();
     }
 #else
-    if (g_sound_on && g_sound_freq > 0) {
+    if (g_sound_on && freq > 0 && g_sound_vol > 0) {
       ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
-      ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
-    } else if (g_sound_freq == 0) {
+      ledcWriteTone(kBuzzerChannel, (double)freq);
+      if (g_sound_vol < 100) {
+        int duty = (g_sound_vol * 128) / 100;
+        if (duty < 1) duty = 1;
+        ledcWrite(kBuzzerChannel, (uint32_t)duty);
+      }
+    } else {
       ledcWriteTone(kBuzzerChannel, 0);
       ledcDetachPin(IJ_BUZZER_PIN);
       pinMode(IJ_BUZZER_PIN, OUTPUT);
@@ -391,26 +424,16 @@ extern "C" {
 #endif
   }
 
+  void ij_sound_tone(int period_us) {
+    ensure_buzzer_init();
+    g_sound_freq = (period_us > 0) ? (1000000 / period_us) : 0;
+    buzzer_play_freq(g_sound_freq);
+  }
+
   void ij_sound_switch(int on) {
     ensure_buzzer_init();
     g_sound_on = (on != 0);
-#if defined(IJ_USE_M5_SPEAKER)
-    if (g_sound_on && g_sound_freq > 0) {
-      M5.Speaker.tone((float)g_sound_freq);
-    } else {
-      M5.Speaker.stop();
-    }
-#else
-    if (g_sound_on && g_sound_freq > 0) {
-      ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
-      ledcWriteTone(kBuzzerChannel, (double)g_sound_freq);
-    } else {
-      ledcWriteTone(kBuzzerChannel, 0);
-      ledcDetachPin(IJ_BUZZER_PIN);
-      pinMode(IJ_BUZZER_PIN, OUTPUT);
-      digitalWrite(IJ_BUZZER_PIN, LOW);
-    }
-#endif
+    buzzer_play_freq(g_sound_freq);
   }
 
   int ij_nvs_save(int n, const uint8_t* list, int size) {

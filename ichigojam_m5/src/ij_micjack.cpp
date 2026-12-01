@@ -17,6 +17,8 @@ extern "C" {
   const uint8_t* ij_get_vram(void);
   int ij_get_screen_w(void);
   int ij_get_screen_h(void);
+  void ij_sound_set_vol(int vol);
+  int ij_sound_get_vol(void);
 }
 
 static Preferences g_mj_prefs;
@@ -348,42 +350,65 @@ static const char kWebKbdHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>IchigoJam-M5 Web Keyboard</title>
 <style>
-body{margin:0;padding:12px;background:#111827;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}
-h2{margin:0 0 8px;font-size:16px;color:#60a5fa;}
-pre#scr{background:#000;color:#4ade80;border:1px solid #374151;border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.15;overflow-x:auto;min-height:140px;margin:0 0 10px;}
-.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
-input#cmd{flex:1;min-width:160px;font-size:16px;padding:10px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-family:ui-monospace,Menlo,monospace;}
-button{font-size:15px;padding:10px 12px;border:none;border-radius:8px;background:#374151;color:#fff;font-weight:600;touch-action:manipulation;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#111827;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}
+#app{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px;}
+.hdr{display:flex;justify-content:space-between;align-items:center;flex:none;}
+h2{margin:0;font-size:14px;color:#60a5fa;}
+pre#scr{flex:1;min-height:60px;background:#000;color:#4ade80;border:1px solid #374151;border-radius:8px;padding:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.08;overflow:auto;margin:0;}
+.ctl{flex:none;display:flex;flex-direction:column;gap:6px;}
+.row{display:flex;gap:5px;flex-wrap:nowrap;}
+input#cmd{flex:1;min-width:120px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-family:ui-monospace,Menlo,monospace;}
+button{font-size:14px;padding:8px 10px;border:none;border-radius:8px;background:#374151;color:#fff;font-weight:600;touch-action:manipulation;}
 button:active{background:#4b5563;}
 button.pri{background:#2563eb;}
 button.esc{background:#dc2626;}
 button.run{background:#059669;}
-.sym button{flex:1;min-width:44px;padding:10px 6px;}
+.sym button{flex:1;padding:8px 4px;}
 </style></head><body>
-<h2>IchigoJam-M5 Web Keyboard</h2>
-<pre id="scr">Loading...</pre>
-<form class="row" onsubmit="sendLine();return false;">
-  <input id="cmd" type="text" placeholder='10 ?"HELLO":RUN' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
-  <button class="pri" type="submit">Send</button>
-</form>
-<div class="row sym">
-  <button class="run" onclick="sendStr('RUN\n')">RUN</button>
-  <button onclick="sendStr('LIST\n')">LIST</button>
-  <button onclick="sendStr('CLS\n')">CLS</button>
-  <button class="esc" onclick="sendKey(27)">ESC</button>
-  <button onclick="sendKey(8)">BS</button>
-</div>
-<div class="row sym">
-  <button onclick="sendKey(28)">←</button>
-  <button onclick="sendKey(30)">↑</button>
-  <button onclick="sendKey(31)">↓</button>
-  <button onclick="sendKey(29)">→</button>
-  <button onclick="ins('&quot;')">"</button>
-  <button onclick="ins(':')">:</button>
-  <button onclick="ins('?')">?</button>
-  <button onclick="sendKey(10)">↵</button>
+<div id="app">
+  <div class="hdr">
+    <h2>IchigoJam-M5 Web</h2>
+    <button type="button" onclick="document.getElementById('cmd').blur()">KB Close</button>
+  </div>
+  <pre id="scr">Loading...</pre>
+  <div class="ctl">
+    <form class="row" onsubmit="sendLine();return false;">
+      <input id="cmd" type="text" placeholder='10 ?"HELLO":RUN' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+      <button class="pri" type="submit">Send</button>
+    </form>
+    <div class="row sym">
+      <button class="run" onclick="sendStr('RUN\n')">RUN</button>
+      <button onclick="sendStr('LIST\n')">LIST</button>
+      <button onclick="sendStr('CLS\n')">CLS</button>
+      <button class="esc" onclick="sendKey(27)">ESC</button>
+      <button onclick="sendKey(8)">BS</button>
+    </div>
+    <div class="row sym">
+      <button onclick="sendKey(28)">←</button>
+      <button onclick="sendKey(30)">↑</button>
+      <button onclick="sendKey(31)">↓</button>
+      <button onclick="sendKey(29)">→</button>
+      <button onclick="ins('&quot;')">"</button>
+      <button onclick="ins(':')">:</button>
+      <button onclick="ins('?')">?</button>
+      <button onclick="sendKey(10)">↵</button>
+    </div>
+  </div>
 </div>
 <script>
+const app=document.getElementById('app');
+function fitVP(){
+  if(window.visualViewport){
+    app.style.height=window.visualViewport.height+'px';
+    window.scrollTo(0,0);
+  }
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',fitVP);
+  window.visualViewport.addEventListener('scroll',fitVP);
+  fitVP();
+}
 function norm(s){return s.replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\uffe5\\]/g,'\\');}
 function ins(c){const el=document.getElementById('cmd');el.value+=c;el.focus();}
 async function sendLine(){
@@ -404,18 +429,27 @@ async function sendKey(k){
 async function loadScr(){
   try{
     const r=await fetch('/screen');
-    if(r.ok) document.getElementById('scr').textContent=await r.text();
+    if(r.ok){
+      const el=document.getElementById('scr');
+      el.textContent=await r.text();
+      el.scrollTop=el.scrollHeight;
+    }
   }catch(e){}
 }
 loadScr();
 setInterval(loadScr,1000);
 </script></body></html>)rawliteral";
 
+static bool g_svr_started_ap = false;
+
 static void mj_start_web_server(void) {
   if (WiFi.status() != WL_CONNECTED) {
     WiFi.mode(WIFI_AP);
     WiFi.softAP("IchigoJam-M5");
+    g_svr_started_ap = true;
     delay(150);
+  } else {
+    g_svr_started_ap = false;
   }
   if (!g_web_svr) {
     g_web_svr = new WebServer(80);
@@ -814,6 +848,23 @@ static void mj_handle_command(const String& cmd_raw) {
     g_mj_posting = true;
   } else if (argU == "SVR" || argU == "SERVER") {
     mj_start_web_server();
+  } else if (argU == "SVR STOP" || argU == "SERVER STOP") {
+    if (g_web_svr) {
+      g_web_svr->stop();
+    }
+    if (g_svr_started_ap) {
+      WiFi.softAPdisconnect(true);
+      g_svr_started_ap = false;
+    }
+    mj_reply_comment("SVR STOP");
+  } else if (argU == "VOL" || argU.startsWith("VOL ")) {
+    if (argU == "VOL") {
+      mj_reply_comment("VOL " + String(ij_sound_get_vol()));
+    } else {
+      int v = arg.substring(4).toInt();
+      ij_sound_set_vol(v);
+      mj_reply_comment("VOL " + String(ij_sound_get_vol()));
+    }
   } else if (argU == "UDP START" || argU.startsWith("UDP START ")) {
     uint16_t lp = 20001;
     if (argU.length() > 10) lp = (uint16_t)arg.substring(10).toInt();

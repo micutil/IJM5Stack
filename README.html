@@ -273,7 +273,7 @@
 <h4>⑤ スマホ / PC Web キーボード（<code>?"MJ SVR"</code>）（対応済み）</h4>
 <ul>
 <li>ダイレクトコマンドで <code>?"MJ SVR"</code>（または <code>?"MJ SERVER"</code>）を実行すると、ポート 80 で <strong>スマホ対応 Web キーボード＆画面プレビューサーバー</strong> が起動します（<code>'SVR STARTED &lt;IPアドレス&gt;</code>）。Wi-Fi に未接続の場合は自動でアクセスポイント <strong><code>IchigoJam-M5</code></strong>（<code>192.168.4.1</code>、パスワードなし）が立ち上がります。</li>
-<li>同じ Wi-Fi（または <code>IchigoJam-M5</code>）に接続した iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面（32×24）を確認しながらスマホのキーボードでコマンド入力、<code>RUN</code> / <code>LIST</code> / <code>CLS</code> / <code>ESC</code> / <code>BS</code> / 矢印キー操作ができます。</li>
+<li>同じ Wi-Fi（または <code>IchigoJam-M5</code>）に接続した iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面（32×24）を確認しながらスマホのキーボードでコマンド入力、<code>RUN</code> / <code>LIST</code> / <code>CLS</code> / <code>ESC</code> / <code>BS</code> / 矢印キー操作ができます。終了するときは <code>?"MJ SVR STOP"</code> を実行します。</li>
 </ul>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
@@ -330,7 +330,9 @@ arduino-cli compile \
 <ul>
 <li><code>?&quot;MJ UDP START [port]&quot;</code> / <code>?&quot;MJ UDP STOP&quot;</code>: UDP 受信開始 / 停止</li>
 <li><code>?&quot;MJ UDP &lt;host&gt; &lt;port&gt; &lt;msg&gt;&quot;</code> / <code>?&quot;MJ UDP MSG &lt;msg&gt;&quot;</code>: UDP 送信 / ブロードキャスト送信</li>
-<li><code>?&quot;MJ SVR&quot;</code> (<code>?&quot;MJ SERVER&quot;</code>): 簡易 Web サーバー起動（ポート 80）</li>
+<li><code>?&quot;MJ SVR&quot;</code> (<code>?&quot;MJ SERVER&quot;</code>): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）</li>
+<li><code>?&quot;MJ SVR STOP&quot;</code> (<code>?&quot;MJ SERVER STOP&quot;</code>): Web サーバー（および自動起動した SoftAP）を停止</li>
+<li><code>?&quot;MJ VOL&quot;</code> / <code>?&quot;MJ VOL &lt;0..100&gt;&quot;</code>: サウンド音量確認 / 設定（<code>0</code>＝消音、<code>100</code>＝最大、初期値 <code>13</code>、NVS 保存）</li>
 </ul>
 <h3 id="spiffs-保存ファイル操作">SPIFFS 保存・ファイル操作</h3>
 <ul>

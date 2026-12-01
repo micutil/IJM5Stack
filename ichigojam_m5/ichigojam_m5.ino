@@ -101,6 +101,7 @@ extern "C" {
   const uint8_t* ij_get_pcg_ram(void);
   int ij_get_pcg_start(void);
   uint32_t ij_get_virtual_led_rgb(void);
+  int ij_sound_get_vol(void);
 }
 
 static void ij_task(void* arg) {
@@ -123,7 +124,7 @@ void setup() {
   cfg.fallback_board = m5::board_t::board_M5Cardputer;
 #endif
   M5Cardputer.begin(cfg, true);
-  M5.Speaker.setVolume(32);
+  ij_sound_get_vol();
 #elif IJ_HAS_LCD
   auto cfg = M5.config();
 #ifdef ARDUINO_m5stack_atoms3

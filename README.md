@@ -286,6 +286,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 - ダイレクトコマンドで `?"MJ SVR"`（または `?"MJ SERVER"`）を実行すると、ポート 80 で **スマホ対応 Web キーボード＆画面プレビューサーバー** が起動します（`'SVR STARTED <IPアドレス>`）。
   - Wi-Fi に接続済みの場合はその IP アドレス、未接続の場合は自動でアクセスポイント **`IchigoJam-M5`**（`192.168.4.1`、パスワードなし）が立ち上がります。
 - 同じ Wi-Fi（または `IchigoJam-M5`）に接続した iPhone / Android / PC ブラウザから `http://<表示されたIPアドレス>/` を開くと、画面（32×24）を確認しながらスマホのキーボードでコマンド入力、`RUN` / `LIST` / `CLS` / `ESC` / `BS` / 矢印キー操作ができます。
+- Web キーボードを終了したいときは `?"MJ SVR STOP"`（または `?"MJ SERVER STOP"`）を実行します。
 
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。
@@ -344,7 +345,9 @@ arduino-cli compile \
 ### UDP / Web サーバー
 - `?"MJ UDP START [port]"` / `?"MJ UDP STOP"`: UDP 受信開始 / 停止
 - `?"MJ UDP <host> <port> <msg>"` / `?"MJ UDP MSG <msg>"`: UDP 送信 / ブロードキャスト送信
-- `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー起動（ポート 80）
+- `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）
+- `?"MJ SVR STOP"` (`?"MJ SERVER STOP"`): Web サーバー（および自動起動した SoftAP）を停止
+- `?"MJ VOL"` / `?"MJ VOL <0..100>"`: サウンド音量確認 / 設定（`0`＝消音、`100`＝最大、初期値 `13`、NVS 保存）
 
 ### SPIFFS 保存・ファイル操作
 - `?"MJ SAVE <slot|name>"` / `?"MJ LOAD <slot|name>"` / `?"MJ DELETE <slot|name>"`: SPIFFS へ保存 / 読込 / 削除
