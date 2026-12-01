@@ -509,7 +509,7 @@ static void mj_start_web_server(void) {
     g_web_svr->on("/ijkbl.html", []() {
       g_web_svr->send_P(200, "text/html", (const char*)kIjkblHtml, kIjkblHtmlLen);
     });
-    g_web_svr->on("/IchigoJam-for-Display-1.2.ttf", []() {
+    g_web_svr->on("/Ichigojam-for-Display-1.4.ttf", []() {
       g_web_svr->sendHeader("Cache-Control", "public, max-age=86400");
       g_web_svr->send_P(200, "font/ttf", (const char*)kIJFontTtf, kIJFontTtfLen);
     });
