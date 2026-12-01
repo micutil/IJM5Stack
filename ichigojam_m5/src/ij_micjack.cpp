@@ -412,6 +412,11 @@ setInterval(loadScr,1000);
 </script></body></html>)rawliteral";
 
 static void mj_start_web_server(void) {
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("IchigoJam-M5");
+    delay(150);
+  }
   if (!g_web_svr) {
     g_web_svr = new WebServer(80);
     g_web_svr->on("/", []() {
