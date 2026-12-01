@@ -14,6 +14,9 @@ extern "C" {
   void ij_push_key(unsigned char ch);
   void ij_set_disp_rot(int rot);
   int ij_get_disp_rot(void);
+  const uint8_t* ij_get_vram(void);
+  int ij_get_screen_w(void);
+  int ij_get_screen_h(void);
 }
 
 static Preferences g_mj_prefs;
@@ -340,6 +343,74 @@ static void mj_handle_tello(const String& arg, const String& argU) {
   }
 }
 
+static const char kWebKbdHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>IchigoJam-M5 Web Keyboard</title>
+<style>
+body{margin:0;padding:12px;background:#111827;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}
+h2{margin:0 0 8px;font-size:16px;color:#60a5fa;}
+pre#scr{background:#000;color:#4ade80;border:1px solid #374151;border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.15;overflow-x:auto;min-height:140px;margin:0 0 10px;}
+.row{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+input#cmd{flex:1;min-width:160px;font-size:16px;padding:10px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-family:ui-monospace,Menlo,monospace;}
+button{font-size:15px;padding:10px 12px;border:none;border-radius:8px;background:#374151;color:#fff;font-weight:600;touch-action:manipulation;}
+button:active{background:#4b5563;}
+button.pri{background:#2563eb;}
+button.esc{background:#dc2626;}
+button.run{background:#059669;}
+.sym button{flex:1;min-width:44px;padding:10px 6px;}
+</style></head><body>
+<h2>IchigoJam-M5 Web Keyboard</h2>
+<pre id="scr">Loading...</pre>
+<form class="row" onsubmit="sendLine();return false;">
+  <input id="cmd" type="text" placeholder='10 ?"HELLO":RUN' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+  <button class="pri" type="submit">Send</button>
+</form>
+<div class="row sym">
+  <button class="run" onclick="sendStr('RUN\n')">RUN</button>
+  <button onclick="sendStr('LIST\n')">LIST</button>
+  <button onclick="sendStr('CLS\n')">CLS</button>
+  <button class="esc" onclick="sendKey(27)">ESC</button>
+  <button onclick="sendKey(8)">BS</button>
+</div>
+<div class="row sym">
+  <button onclick="sendKey(28)">←</button>
+  <button onclick="sendKey(30)">↑</button>
+  <button onclick="sendKey(31)">↓</button>
+  <button onclick="sendKey(29)">→</button>
+  <button onclick="ins('&quot;')">"</button>
+  <button onclick="ins(':')">:</button>
+  <button onclick="ins('?')">?</button>
+  <button onclick="sendKey(10)">↵</button>
+</div>
+<script>
+function norm(s){return s.replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\uffe5\\]/g,'\\');}
+function ins(c){const el=document.getElementById('cmd');el.value+=c;el.focus();}
+async function sendLine(){
+  const el=document.getElementById('cmd');
+  const t=norm(el.value);
+  el.value='';
+  await fetch('/cmd?t='+encodeURIComponent(t));
+  setTimeout(loadScr,120);
+}
+async function sendStr(s){
+  await fetch('/cmd?t='+encodeURIComponent(s)+'&raw=1');
+  setTimeout(loadScr,120);
+}
+async function sendKey(k){
+  await fetch('/key?c='+k);
+  setTimeout(loadScr,120);
+}
+async function loadScr(){
+  try{
+    const r=await fetch('/screen');
+    if(r.ok) document.getElementById('scr').textContent=await r.text();
+  }catch(e){}
+}
+loadScr();
+setInterval(loadScr,1000);
+</script></body></html>)rawliteral";
+
 static void mj_start_web_server(void) {
   if (!g_web_svr) {
     g_web_svr = new WebServer(80);
@@ -352,10 +423,43 @@ static void mj_start_web_server(void) {
         mj_reply_line(q.c_str());
         g_web_svr->send(200, "text/plain", "OK: " + q);
       } else {
-        g_web_svr->send(200, "text/html",
-          "<html><body><h2>MicJack-M5 Web</h2>"
-          "<p>Send BASIC command via <code>/?LED1</code></p></body></html>");
+        g_web_svr->send_P(200, "text/html", kWebKbdHtml);
       }
+    });
+    g_web_svr->on("/cmd", []() {
+      String t = g_web_svr->hasArg("t") ? g_web_svr->arg("t") : "";
+      if (g_web_svr->hasArg("raw")) {
+        mj_reply_raw(t.c_str());
+      } else {
+        mj_reply_line(t.c_str());
+      }
+      g_web_svr->send(200, "text/plain", "OK");
+    });
+    g_web_svr->on("/key", []() {
+      if (g_web_svr->hasArg("c")) {
+        int code = g_web_svr->arg("c").toInt();
+        if (code >= 0 && code <= 255) ij_push_key((unsigned char)code);
+      }
+      g_web_svr->send(200, "text/plain", "OK");
+    });
+    g_web_svr->on("/screen", []() {
+      const uint8_t* v = ij_get_vram();
+      int sw = ij_get_screen_w();
+      int sh = ij_get_screen_h();
+      if (!v || sw <= 0 || sw > 32 || sh <= 0 || sh > 24) {
+        g_web_svr->send(200, "text/plain", "");
+        return;
+      }
+      String out;
+      out.reserve((sw + 1) * sh);
+      for (int y = 0; y < sh; y++) {
+        for (int x = 0; x < sw; x++) {
+          uint8_t ch = v[y * sw + x];
+          out += (ch >= 0x20 && ch <= 0x7E) ? (char)ch : ((ch == 0 || ch == ' ') ? ' ' : '.');
+        }
+        out += '\n';
+      }
+      g_web_svr->send(200, "text/plain; charset=utf-8", out);
     });
     g_web_svr->onNotFound([]() {
       String u = g_web_svr->uri();

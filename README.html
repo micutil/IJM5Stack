@@ -222,6 +222,12 @@
 <tr><td><strong>④ PS/2 キーボード（GPIO 2本）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>CLK / DATA の 2 本＋<strong>5V→3.3V レベル変換</strong></td><td>初代 IchigoJam 風（5V 信号の直結は ESP32 破損の原因になるため変換必須）</td></tr>
 </tbody></table>
 <h4>① Bluetooth (BLE) キーボードの接続方法（対応済み）</h4>
+<blockquote><p><strong>対応する Bluetooth 機器の条件（重要）</strong></p>
+<ul>
+<li><strong>BLE（Bluetooth Low Energy / Bluetooth 4.0 以降の HOGP 対応）キーボード</strong> である必要があります。</li>
+<li><strong>Bluetooth 3.0 以前の Classic 専用キーボードは非対応</strong> です（ESP32-S3 / ESP32-C3 はハードウェア自体が BLE 専用のため、全機種共通で BLE HID 専用としています）。</li>
+<li>目安として、パッケージや仕様に <strong>「Bluetooth 4.0 / 4.2 / 5.0 / 5.1 / 5.3」「BLE 対応」</strong> と記載された近年のキーボード（<code>?"BJ SCAN"</code> で一覧に表示されるもの）をご使用ください。</li>
+</ul></blockquote>
 <ol>
 <li>BLE キーボードの電源を入れ、<strong>ペアリングモード</strong>にします。</li>
 <li>USB シリアルまたは本体キーボードから以下を実行して周囲のデバイスを探します：
@@ -263,6 +269,11 @@
 <ul>
 <li>空いている GPIO 2 本を <code>CLK</code>（割り込み入力）と <code>DATA</code> に割り当てて接続します。</li>
 <li><strong>重要な注意点（電圧変換必須）</strong>: 市販の PS/2 キーボードは <strong>5V 電源・5V ロジック</strong> で動作します。ESP32 の GPIO は <strong>3.3V 耐圧</strong> であり 5V トレラントではないため、<strong>直結すると ESP32 を破損する恐れ</strong>があります。必ず双方向ロジックレベル変換モジュール（5V ↔ 3.3V）または適切な分圧・保護回路を挟み、キーボード電源は 5V（VBUS / 5V ピン）から供給してください。</li>
+</ul>
+<h4>⑤ スマホ / PC Web キーボード（<code>?"MJ SVR"</code>）（対応済み）</h4>
+<ul>
+<li>Wi-Fi 接続後、ダイレクトコマンドで <code>?"MJ SVR"</code>（または <code>?"MJ SERVER"</code>）を実行すると、ポート 80 で <strong>スマホ対応 Web キーボード＆画面プレビューサーバー</strong> が起動します（<code>'SVR STARTED &lt;IPアドレス&gt;</code>）。</li>
+<li>同じ Wi-Fi ネットワーク内の iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面（32×24）を確認しながらスマホのキーボードでコマンド入力、<code>RUN</code> / <code>LIST</code> / <code>CLS</code> / <code>ESC</code> / <code>BS</code> / 矢印キー操作ができます。</li>
 </ul>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
