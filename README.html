@@ -5,75 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ichigojam-m5stack README</title>
   <style>
-    :root {
-      --bg: #f7f9fc;
-      --card: #ffffff;
-      --text: #1f2937;
-      --border: #e5e7eb;
-      --accent: #d92d20;
-      --code-bg: #111827;
-      --code-text: #f9fafb;
-      --inline-bg: #f3f4f6;
-      --link: #0969da;
-    }
+    :root { --bg:#f7f9fc; --card:#fff; --text:#1f2937; --border:#e5e7eb; --accent:#d92d20; --code-bg:#111827; --code-text:#f9fafb; --inline-bg:#f3f4f6; --link:#0969da; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px 48px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      line-height: 1.7;
-    }
-    .container {
-      max-width: 940px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 32px 28px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-    }
-    nav {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      font-size: 0.95rem;
-    }
-    nav a { margin-right: 16px; text-decoration: none; font-weight: 600; }
-    h1 { margin-top: 0; font-size: 1.65rem; border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
-    h2 { margin-top: 2.2rem; font-size: 1.3rem; border-left: 4px solid var(--accent); padding-left: 10px; }
-    h3 { margin-top: 1.5rem; font-size: 1.08rem; color: #111827; }
-    a { color: var(--link); }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: var(--inline-bg);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.91em;
-    }
-    pre {
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 14px 16px;
-      border-radius: 8px;
-      overflow-x: auto;
-      line-height: 1.45;
-    }
-    pre code { background: transparent; color: inherit; padding: 0; }
-    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.93rem; }
-    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
-    th { background: #f3f4f6; }
-    blockquote {
-      margin: 14px 0;
-      padding: 12px 16px;
-      background: #fef2f2;
-      border-left: 4px solid var(--accent);
-      border-radius: 6px;
-    }
-    hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    body { margin:0; padding:24px 16px 48px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif; line-height:1.7; }
+    .container { max-width:940px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:32px 28px; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+    nav { background:#f9fafb; border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:18px; font-size:0.95rem; }
+    nav a { margin-right:16px; text-decoration:none; font-weight:600; }
+    h1 { margin-top:0; font-size:1.65rem; border-bottom:2px solid var(--accent); padding-bottom:10px; }
+    h2 { margin-top:2.2rem; font-size:1.3rem; border-left:4px solid var(--accent); padding-left:10px; }
+    h3 { margin-top:1.5rem; font-size:1.08rem; color:#111827; }
+    a { color:var(--link); }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; background:var(--inline-bg); padding:2px 6px; border-radius:4px; font-size:0.91em; }
+    pre { background:var(--code-bg); color:var(--code-text); padding:14px 16px; border-radius:8px; overflow-x:auto; line-height:1.45; }
+    pre code { background:transparent; color:inherit; padding:0; }
+    table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:0.93rem; }
+    th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+    th { background:#f3f4f6; }
+    blockquote { margin:14px 0; padding:12px 16px; background:#fef2f2; border-left:4px solid var(--accent); border-radius:6px; }
+    hr { border:none; border-top:1px solid var(--border); margin:28px 0; }
   </style>
 </head>
 <body>
@@ -263,6 +212,28 @@
 <li><strong>接続方法</strong>: 各機種とも <code>I2C</code> 端子（<code>SDA</code> / <code>SCL</code>、<code>3.3V</code>、<code>GND</code>）を持っており、I2C EEPROM（24LC256 等、<code>3.3V</code> 電源）を <code>SDA</code>・<code>SCL</code>・<code>3.3V</code>・<code>GND</code> に接続できます（M5Stack / Grove 端子なら <code>I2C</code> 信号線そのまま、汎用ボードは 4.7kΩ 程度で <code>3.3V</code> へプルアップ推奨）。</li>
 <li><strong>現在の対応状況</strong>: 現行ファームウェアの <a href="ichigojam_m5/src/flashstorage.h">flashstorage.h</a> は内蔵 NVS の <strong><code>0〜9</code> のみ対応</strong> しており、<code>SAVE 100〜</code> による自動 EEPROM 保存は未実装です（<code>I2CR</code> / <code>I2CW</code> を使った直接アクセスは可能で、将来的に <code>n &gt;= 100</code> で I2C EEPROM 保存へ分岐追加することも可能です）。</li>
 </ul>
+<hr />
+<h2 id="外付け-ili9341spi-320240-カラー液晶の接続方法">外付け ILI9341（SPI 320×240 カラー液晶）の接続方法</h2>
+<p>液晶のない機種（Atom / Stamp / 汎用 ESP32 系）に <strong>4線 SPI 接続の ILI9341 液晶モジュール</strong> を繋ぐ場合の接続可否と推奨ピン配列です。</p>
+<blockquote><strong>注記（現在のファームウェア対応状況）</strong>:<br>現行の <code>ichigojam-m5stack</code> は <strong>内蔵 LCD 搭載機種のみ画面描画に対応</strong> しています（外付け ILI9341 用ドライバ <code>Panel_ILI9341</code> はまだ有効化していません）。以下はハードウェア配線の目安であり、実際に外付け ILI9341 へ表示するにはファームウェア側への描画設定追加が必要です。</blockquote>
+<h3 id="共通の電源バックライト配線">共通の電源・バックライト配線</h3>
+<ul>
+<li><code>VCC</code> → <strong><code>3.3V</code></strong>（信号線も 3.3V ロジック）</li>
+<li><code>GND</code> → <strong><code>GND</code></strong></li>
+<li><code>LED</code>（バックライト）→ <strong><code>3.3V</code></strong>（常時点灯にすると GPIO を 1 本節約できます）</li>
+</ul>
+<h3 id="機種別-接続可否推奨ピン表">機種別 接続可否・推奨ピン表</h3>
+<table><thead><tr><th>機種</th><th>外付け可否</th><th>SCK</th><th>MOSI (SDI)</th><th>DC (RS)</th><th>CS</th><th>RST</th><th>備考</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>不要（内蔵）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>ILI9342C（ILI9341 互換）を内蔵済み</td></tr>
+<tr><td><strong>M5StickC Plus / AtomS3 / Cardputer / Adv</strong></td><td>不要（内蔵）</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>液晶内蔵済み（StickC+/Cardputer 初代は外部ピン数不足）</td></tr>
+<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>底面ピンを使用（<code>OUT</code> / <code>BEEP</code> 等と排他）</td></tr>
+<tr><td><strong>M5Stamp Pico</strong></td><td>✅ 可</td><td>G18</td><td>G26</td><td>G21</td><td>G22</td><td>G25</td><td>外部 UART と同時使用可</td></tr>
+<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用で空きピン確保</td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>背面 LCD FPC パッドも利用可能</td></tr>
+<tr><td><strong>汎用 ESP32</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G27</td><td>G5</td><td>G33</td><td>標準 VSPI ピン構成</td></tr>
+<tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時</td></tr>
+<tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>USB-CDC 使用時</td></tr>
+</tbody></table>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
 <li>M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。</li>
