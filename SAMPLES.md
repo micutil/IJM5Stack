@@ -249,6 +249,44 @@ LED が消えて待ったあと、**緑（`LED 2`）に光った瞬間にボタ�
 20 PLAY "CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR"
 ```
 
+### 2-8. M5AtomS3 用（16×16・1ボタン）：ジャンプ避けゲーム
+M5AtomS3 の `128×128` 画面（`M5.DISP 2` = `16×16` 文字）と正面ボタン（`BTN()`）、右上仮想 LED に合わせたミニゲームです。ボタンを押して障害物 `#` を飛び越えましょう！
+```basic
+10 M5.DISP 2:CLS:S=0:Y=13:V=0:X=15:H=1
+20 LOCATE 0,0:?"SCORE:";S;"  "
+30 LOCATE 0,14:?"================"
+40 IF BTN() && Y=13 V=-3:LED 1 ELSE LED 0
+50 LOCATE 3,Y:?" "
+60 Y=Y+V:V=V+1:IF Y>=13 Y=13:V=0
+70 IF Y<2 Y=2
+80 LOCATE 3,Y:?"@"
+90 LOCATE X,13:?" ":IF H=2 LOCATE X,12:?" "
+100 X=X-1:IF X<0 X=15:S=S+1:H=RND(2)+1
+110 LOCATE X,13:?"#":IF H=2 LOCATE X,12:?"#"
+120 IF X=3 && Y>13-H GOTO 200
+130 WAIT 5:GOTO 20
+200 LED 1:LOCATE 2,6:?"GAME OVER!"
+210 LOCATE 2,8:?"BTN:RETRY"
+220 IF BTN()=0 WAIT 1:GOTO 220
+230 WAIT 20:GOTO 10
+```
+
+### 2-9. M5AtomS3 用（8×8 大文字）：10秒ジャスト止めゲーム
+`M5.DISP 3`（2倍拡大・`8×8` 文字）で見やすく表示するタイミングゲームです。ボタンを押してスタートし、ちょうど `10.0` 秒を狙って再度ボタンを押してください。
+```basic
+10 M5.DISP 3:CLS:LED 0
+20 LOCATE 0,0:?"10 SEC!"
+30 LOCATE 0,2:?"PUSH BTN"
+40 IF BTN()=0 WAIT 1:GOTO 40
+50 WAIT 15:CLT:LED 2
+60 T=TICK()/6
+70 LOCATE 0,4:?"TIME"
+80 LOCATE 0,5:?T/10;".";T%10;"  "
+90 IF BTN()=0 WAIT 1:GOTO 60
+100 LED 0:LOCATE 0,6:?"STOP!"
+110 WAIT 60:GOTO 40
+```
+
 ---
 
 ## 3. 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP）を使ったサンプル
