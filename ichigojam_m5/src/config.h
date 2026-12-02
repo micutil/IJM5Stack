@@ -20,20 +20,34 @@
 #else
 #define IJB_VER_STR 1.4
 #endif
-#if defined(CONFIG_IDF_TARGET_ESP32C3)
-#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 RISC-V)\n"
+#if defined(IJ_BOARD_GENERIC_ESP32)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (ESP32)\n"
+#elif defined(IJ_BOARD_GENERIC_ESP32C3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (ESP32-C3)\n"
+#elif defined(IJ_BOARD_GENERIC_ESP32S3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (ESP32-S3)\n"
+#elif defined(CONFIG_IDF_TARGET_ESP32C3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Stamp C3U)\n"
+#elif defined(IJ_BOARD_CARDPUTER_ADV)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (Cardputer-Adv)\n"
+#elif defined(IJ_BOARD_CARDPUTER) || defined(ARDUINO_m5stack_cardputer)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Cardputer)\n"
+#elif defined(IJ_BOARD_STICK_S3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickS3)\n"
 #elif defined(ARDUINO_m5stack_stamp_s3)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Stamp S3)\n"
 #elif defined(ARDUINO_m5stack_stamp_pico)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Stamp Pico)\n"
 #elif defined(ARDUINO_m5stack_atoms3)
-#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 AtomS3)\n"
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5AtomS3)\n"
+#elif defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickC+2)\n"
 #elif defined(ARDUINO_m5stack_stickc_plus)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickC+)\n"
 #elif defined(ARDUINO_m5stack_core)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Core)\n"
 #else
-#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Atom)\n"
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Atom)\n"
 #endif
 
 #define VER_PLATFORM PLATFORM_CONSOLE
