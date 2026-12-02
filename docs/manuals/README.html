@@ -391,4 +391,21 @@ arduino-cli compile \
 <li><code>?&quot;TJ RESON&quot;</code> / <code>?&quot;TJ RESOFF&quot;</code> / <code>?&quot;TJ STATE&quot;</code>: 応答表示 ON/OFF / 機体状態取得</li>
 <li><code>?&quot;TJ S &lt;cmd&gt;&quot;</code> / <code>?&quot;TJ &lt;cmd&gt;&quot;</code> / <code>?&quot;FP &lt;cmd&gt;&quot;</code>: コマンド送信（省略記法 <code>TO</code>, <code>LD</code>, <code>EM</code>, <code>U/D/F/B/L/R</code>, <code>TR/TL</code>, <code>FL</code> に対応）</li>
 <li><code>?&quot;TJ Q&lt;cmd&gt;&quot;</code> / <code>?&quot;TJ QRUN&quot;</code> / <code>?&quot;TJ QCLR&quot;</code>: コマンドキュー登録 / 一括実行 / クリア</li>
-</ul></div></body></html>
+</ul>
+<hr>
+<h2 id="ライセンス商標license-trademarks">ライセンス・商標（License / Trademarks）</h2>
+<ul>
+<li><strong>ファームウェア / ソースコード</strong>: 本家 <a href="https://github.com/IchigoJam/ichigojam-firm">IchigoJam/ichigojam-firm</a>（<code>IchigoJam_BASIC/</code>）のライセンスを継承し、<strong>MIT License</strong> で公開しています（詳細は <a href="LICENSE">LICENSE</a> を参照）。</li>
+<li><strong>内蔵機能・使用ライブラリ</strong>: <a href="https://github.com/micutil/MicJack">MicJack</a>、M5Unified、M5GFX、LovyanGFX、Arduino-ESP32 等は各作者のライセンス（MIT 等）に従います。</li>
+<li><strong>ドキュメント・サンプル・変換基板データ</strong>: 本リポジトリ内のドキュメント、サンプルプログラム、変換基板のガーバーデータ・配線図（<code>../pcb/</code>）も無償で自由に利用・改変・再配布いただけます（いずれも無保証・自己責任となります）。</li>
+<li><strong>商標について</strong>: 「IchigoJam」は株式会社jig.jpの登録商標です。「M5Stack」「M5Stick」「M5Atom」「M5Stamp」「Cardputer」等は M5Stack Technology Co., Ltd. の商標または製品名です。本プロジェクトはコミュニティによる非公式の移植・互換ファームウェアです。</li>
+</ul>
+<h2 id="免責事項disclaimer">免責事項（Disclaimer）</h2>
+<p>本ソフトウェア（ファームウェア・Web インストーラ・ビルド済みバイナリ）、サンプルプログラム、ドキュメント、および変換基板のガーバーデータ・配線図は <strong>現状のまま（AS-IS）</strong> 提供され、動作の完全性・安全性・特定目的への適合性を保証するものではありません。すべて <strong>利用者ご自身の責任</strong> においてご利用ください。</p>
+<ol>
+<li><strong>ファームウェアの書き込み・利用</strong>: 本ファームウェアの書き込みや実行により発生したマイコン本体の起動不能、フラッシュメモリ破損、保存データ（NVS / SPIFFS 等）の消失、その他いかなる損害についても、開発者および関係者は一切の責任を負いません。</li>
+<li><strong>サンプルプログラム・配線・電気的破損</strong>: サンプルプログラムの実行、外部回路・センサー・スピーカー・液晶等の接続、あるいは <strong>5V 信号の誤入力・過電流・ショート・誤配線</strong> によって本体や周辺機器が故障・破損・発熱等した場合でも、一切の責任を負いません（ESP32 系の GPIO は <strong>3.3V 専用・5V 非耐性</strong> です）。</li>
+<li><strong>ネットワーク・外部機器制御（MicJack / Wi-Fi / ドローン等）</strong>: Wi-Fi 通信、HTTP/HTTPS 通信、簡易 Web サーバー（<code>MJ SVR</code>）、Tello ドローン制御（<code>TJ</code> / <code>FP</code>）等の利用に伴う通信トラブル、セキュリティリスク、機体墜落、物損・人身事故等について、一切の責任を負いません。</li>
+<li><strong>ガーバーデータ・変換基板の発注と製作</strong>: <code>../pcb/</code> に掲載のガーバーデータおよび配線図は参考設計データです。<strong>基板メーカーへ発注される際は、必ず事前にご自身でガーバービューワー等を用いてピン配列・外形・穴径・配線・クリアランスをご確認のうえ発注してください</strong>。データの不備、製造不良、実装ミス、または実機接続による破損や発注費用等について、一切の責任を負いません。</li>
+</ol>
+</div></body></html>
