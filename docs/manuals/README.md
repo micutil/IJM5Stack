@@ -16,6 +16,14 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 - `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
 - `release/`: 各ボード向けビルド済みバイナリ一式
 
+> [!CAUTION]
+> **⚠️ 重要（破損注意）：GPIO・外部接続はすべて 3.3V 専用（5V 入力厳禁）**
+> 本家 IchigoJam（LPC1114）の一部ピンとは異なり、**ESP32 / ESP32-S3 / ESP32-C3 の GPIO は 5V 耐性（5V トレラント）がありません**。`OUT` / `IN` / `ANA` / `I2C` / `UART` / `SPI` に **3.6V を超える電圧（5V など）が直接入ると IC が破損** します。
+> 1. **Grove 端子の電源（5V）と信号（3.3V）に注意**: M5Stack 系 Grove の赤線（VCC）は **5V**、信号線（白・黄）は **3.3V** です。M5Stack 純正 Unit は安全ですが、**市販の 5V 専用センサーを Grove に直結すると信号線に 5V が返り破損** します。
+> 2. **5V 機器との直結禁止**: Arduino Uno（5V）、5V 設定の USB-UART 変換器、5V リレー、PS/2 キーボード等の 5V 信号を `IN` / `RX` に直結しないでください（必ず **3.3V** に設定するかレベル変換／分圧回路を使用）。
+> 3. **アナログ入力（`ANA()`）**: 最大 **3.3V** まで（4.5V〜5V を直接入力しないでください）。
+> 4. **外付け ILI9341 液晶・I2C EEPROM**: `VCC` / `LED` / 信号線はすべて **`3.3V`** へ接続してください。
+
 ## 対応ボード＆ピン対応表
 
 ### 1. M5Stack Core / Basic (`m5stack:esp32:core`)

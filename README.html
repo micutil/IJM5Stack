@@ -18,6 +18,16 @@
 <li><code>ijutilities_app/</code>: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）</li>
 <li><code>release/</code>: 各ボード向けビルド済みバイナリ一式</li>
 </ul>
+<div style="margin:18px 0;padding:16px 20px;background:#fef2f2;border:2px solid #d92d20;border-radius:10px;color:#7f1d1d;">
+<strong style="font-size:1.05rem;color:#b91c1c;">⚠️ 重要（破損注意）：GPIO・外部接続はすべて 3.3V 専用（5V 入力厳禁）</strong>
+<p style="margin:8px 0 6px;">本家 IchigoJam（LPC1114）の一部ピンとは異なり、<strong>ESP32 / ESP32-S3 / ESP32-C3 の GPIO は 5V 耐性（5V トレラント）がありません</strong>。<code>OUT</code> / <code>IN</code> / <code>ANA</code> / <code>I2C</code> / <code>UART</code> / <code>SPI</code> に <strong>3.6V を超える電圧（5V など）が直接入ると IC が破損</strong> します。</p>
+<ul style="margin:6px 0 0;padding-left:20px;">
+<li><strong>Grove 端子の電源（5V）と信号（3.3V）に注意</strong>: M5Stack 系 Grove の赤線（VCC）は <strong>5V</strong>、信号線（白・黄）は <strong>3.3V</strong> です。M5Stack 純正 Unit は安全ですが、<strong>市販の 5V 専用センサーを Grove に直結すると信号線に 5V が返り破損</strong> します。</li>
+<li><strong>5V 機器との直結禁止</strong>: Arduino Uno（5V）、5V 設定の USB-UART 変換器、5V リレー、PS/2 キーボード等の 5V 信号を <code>IN</code> / <code>RX</code> に直結しないでください（必ず <strong>3.3V</strong> に設定するかレベル変換／分圧回路を使用）。</li>
+<li><strong>アナログ入力（<code>ANA()</code>）</strong>: 最大 <strong>3.3V</strong> まで（4.5V〜5V を直接入力しないでください）。</li>
+<li><strong>外付け ILI9341 液晶・I2C EEPROM</strong>: <code>VCC</code> / <code>LED</code> / 信号線はすべて <strong><code>3.3V</code></strong> へ接続してください。</li>
+</ul>
+</div>
 <h2 id="対応ボードピン対応表">対応ボード＆ピン対応表</h2>
 <h3 id="1-m5stack-core-basic-m5stackesp32core">1. M5Stack Core / Basic (<code>m5stack:esp32:core</code>)</h3>
 <table><thead><tr><th>IchigoJam 機能</th><th>M5Stack Core ピン</th><th>仕様・備考</th></tr></thead><tbody>

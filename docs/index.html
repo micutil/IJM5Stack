@@ -262,6 +262,10 @@
         <strong>外付け ILI9341 配線表（SPI）</strong>
         <table id="wiring-table"></table>
       </div>
+      <div class="notice" style="margin-top: 14px; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fecaca;">
+        <strong>⚠️ 破損注意：GPIO・外部接続はすべて 3.3V 専用（5V 直結厳禁）</strong><br />
+        ESP32 / ESP32-S3 の GPIO には 5V 耐性がありません。外付け ILI9341（<code>VCC</code> / <code>LED</code>）・センサー・<code>IN</code> / <code>ANA</code> / <code>UART</code> には <strong>必ず 3.3V</strong> で接続してください（Grove の赤線は 5V のため、市販 5V 専用センサーの直結は破損の原因になります）。
+      </div>
     </div>
 
     <div class="card info-box">
