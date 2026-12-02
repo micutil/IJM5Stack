@@ -8,3 +8,10 @@
   - Python が入っていなくても、Windows 標準の PowerShell でローカルサーバーを起動し、Chrome または Edge でインストーラを開きます。
 
 ブラウザが開いたら、**機種・プログラムサイズ（1K / 4K）・外付け液晶（ILI9341）の有無** を選んで **CONNECT** を押し、シリアルポートを選択して書き込んでください。
+
+## 同梱ドキュメント（`manuals/` フォルダ）
+
+- [全体説明書（README.html）](manuals/README.html) / [README.md](manuals/README.md)
+- [サンプルプログラム集（SAMPLES.html）](manuals/SAMPLES.html) / [SAMPLES.md](manuals/SAMPLES.md)
+- [MicJack コマンドリファレンス（MJRefer.html）](manuals/MJRefer.html) / [MJRefer.md](manuals/MJRefer.md)
+

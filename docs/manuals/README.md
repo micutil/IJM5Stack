@@ -1,0 +1,389 @@
+# ichigojam-m5stack
+
+M5Stack 社の ESP32 / RISC-V マイコンシリーズ向け **IchigoJam BASIC 1.4** ファームウェアです。
+
+IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizentai.jp/) の機能をベースに、さらに多彩な機能を追加した進化版である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存、スマホ Web キーボード、BLE キーボード連携、Tello ドローン操作などが利用できます。
+
+## ドキュメント一覧（Markdown / HTML）
+- **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
+- **MicJack コマンドリファレンス（`ichigojam-m5stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
+- **この README の HTML 版**: [README.html](README.html)
+
+## ディレクトリ構成
+- `IchigoJam_BASIC/`: IchigoJam BASIC 1.4 C99 コア（[IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm) 由来）
+- `console/`: コンソール向け共通ヘッダ
+- `ichigojam_m5/`: M5Stack シリーズ共通 Arduino / PlatformIO ファームウェア（`src/board_config.h` で各機種に対応）
+- `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
+- `release/`: 各ボード向けビルド済みバイナリ一式
+
+## 対応ボード＆ピン対応表
+
+### 1. M5Stack Core / Basic (`m5stack:esp32:core`)
+| IchigoJam 機能 | M5Stack Core ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール / LCD | **USB-UART** / **2.0" LCD (320×240)** | 32×24 を本家 8×8 フォントで 1:1（256×192）中央表示 |
+| `LED n` / `WS.LED` | **仮想 LED** | LCD 右上の丸インジケータに表示 |
+| `BTN()` | **GPIO 39** (BtnA・左) | 押下=`1`、離す=`0` |
+| `OUT1` 〜 `OUT6` / `PWM` | **G2, G5, G13, G26, G16, G17** | G25 (スピーカー) は分離 |
+| `IN1` 〜 `IN4` | **G38(BtnB), G37(BtnC), G35, G36** | BtnB/C は押下=`0` (`!IN(1)` / `!IN(2)` で判定) |
+| `ANA(n)` | **G35, G36, G35, G36, G26, G2** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G21, SCL=G22** | Port A |
+| 外部 `UART` / `BPS` | **TX=G17, RX=G16** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 25** (`M5.Speaker`) | 音量抑制済み (`setVolume(32)`) |
+
+### 2. M5StickC Plus (`m5stack:esp32:stickc_plus`)
+| IchigoJam 機能 | M5StickC Plus ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール / LCD | **USB-UART** / **1.14" LCD (240×135)** | 初期値 `M5.DISP 2`（本家 8×8 等倍・カーソル追従） |
+| `LED n` | **GPIO 10** (内蔵赤色 LED) | Active LOW（`0`:消灯、`1..7`:点灯） |
+| `BTN()` | **GPIO 37** (BtnA) | 押下=`1`、離す=`0` |
+| `OUT1` 〜 `OUT6` / `PWM` | **G0, G26, G25, G32, G33, G36** | G2 (ブザー) は分離 |
+| `IN1` 〜 `IN4` | **G39(BtnB), G36, G32, G33** | BtnB は押下=`0` |
+| `ANA(n)` | **G36, G32, G36, G33, G25, G26** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G32, SCL=G33** | Grove 端子 |
+| 外部 `UART` / `BPS` | **TX=G0, RX=G26** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 2** (内蔵ブザー) | `ledcWriteTone` 出力 |
+
+### 3. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`)
+| IchigoJam 機能 | M5Atom ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール入出力 | **USB-C** (`115200bps`) | `IJUtilities` の `Echo back` は OFF 推奨 |
+| `LED n` / `WS.LED` | **GPIO 27** (SK6812) | Lite=1個、Matrix=5×5（25個）制御可 |
+| `BTN()` | **GPIO 39** | 本体ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G22, G19, G23, G33, G21, G25** | `OUT 1,1` / `OUT n` / `PWM` |
+| `IN1` 〜 `IN4` | **G26, G32, G33, G25** | G26/G32 は Grove 端子 |
+| `ANA(n)` | **G33, G32, G33, G33, G32, G25** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G26, SCL=G32** | Grove 端子 I2C |
+| 外部 `UART` / `BPS` | **TX=G22, RX=G19** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 4. M5AtomS3 (`m5stack:esp32:atoms3`)
+| IchigoJam 機能 | M5AtomS3 ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール / LCD | **USB-C (CDC)** / **0.85" LCD (128×128)** | `M5.DISP` 切替対応 |
+| `LED n` / `WS.LED` | **仮想 LED** | LCD 右上の丸インジケータに表示 |
+| `BTN()` | **GPIO 41** | 画面ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G5, G6, G7, G8, G38, G39** | Grove (G1/G2) とは分離 |
+| `IN1` 〜 `IN4` | **G1, G2, G8, G38** | G1/G2 は Grove 端子 |
+| `ANA(n)` | **G5, G6, G5, G7, G8, G1** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G2, SCL=G1** | Grove 端子 I2C |
+| 外部 `UART` / `BPS` | **TX=G6, RX=G5** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 7** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 5. M5Stamp Pico (`m5stack:esp32:stamp_pico`)
+| IchigoJam 機能 | M5Stamp Pico ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール入出力 | **外部 USB-UART** (`115200bps`) | G1/G3 (UART0) |
+| `LED n` / `WS.LED` | **GPIO 27** (SK6812) | 7色 / RGB フルカラー指定 |
+| `BTN()` | **GPIO 39** | オンボードボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G18, G19, G25, G26, G21, G22** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | **G32, G33, G26, G36** | G36 は外部プルアップ推奨 |
+| `ANA(n)` | **G32, G33, G32, G36, G25, G26** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G32, SCL=G33** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | **TX=G22, RX=G21** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 25** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 6. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`)
+| IchigoJam 機能 | M5Stamp C3U ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール入出力 | **USB-C** (GPIO18/19) | `115200bps` USB-CDC |
+| `LED n` / `WS.LED` | **GPIO 2** (RGB LED) | 7色 / `[0]=G,[1]=R,[2]=B` フルカラー |
+| `BTN()` | **GPIO 9** | オンボード中央ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G0, G1, G3, G4, G5, G6** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | **G7, G10, G4, G5** | 内部プルアップ入力 |
+| `ANA(n)` | **G0, G1, G3, G4, G5** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G8, SCL=G10** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | **TX=G21, RX=G20** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3`)
+| IchigoJam 機能 | M5Stamp S3 / S3A ピン | 仕様・備考 |
+| :--- | :--- | :--- |
+| コンソール入出力 | **USB-C (CDC)** (`115200bps`) | S3 / S3A 共通バイナリ対応 |
+| `LED n` / `WS.LED` | **GPIO 21** (SK6812) | 7色 / RGB フルカラー指定 |
+| `BTN()` | **GPIO 0** | オンボードボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | **G1, G3, G5, G7, G9, G11** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | **G13, G15, G7, G9** | 内部プルアップ入力 |
+| `ANA(n)` | **G1, G3, G1, G5, G7, G9** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | **SDA=G13, SCL=G15** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | **TX=G43, RX=G44** | `Serial1` |
+| `BEEP` / `PLAY` | **GPIO 5** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+
+### 8. M5Cardputer（初代） / 9. M5Cardputer-Adv
+| IchigoJam 機能 | M5Cardputer（初代） | M5Cardputer-Adv |
+| :--- | :--- | :--- |
+| ビルドフラグ | `-DIJ_BOARD_CARDPUTER` | `-DIJ_BOARD_CARDPUTER_ADV` |
+| コンソール / LCD | **USB-C** / **1.14" LCD (240×135)** | **USB-C** / **1.14" LCD (240×135)** |
+| キーボード | **GPIO マトリックス** (`Fn+;/./,/` で矢印、`` Fn+` `` / `Ctrl+C` で ESC) | **I2C (TCA8418)**（操作は初代と共通） |
+| `LED n` / `WS.LED` | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) |
+| `BTN()` | **GPIO 0** | **GPIO 0** |
+| `OUT1` 〜 `OUT6` / `PWM` | **G1, G2** (Grove のみ、KBピン保護) | **G1, G2, G3, G4, G5, G6** (14P拡張+Grove) |
+| `IN1` 〜 `IN4` | **G1, G2** | **G13, G15, G1, G2** |
+| `ANA(n)` | **G1, G2** | **G1, G2, G3, G4, G5, G6** |
+| `I2CR` / `I2CW` | **SDA=G2, SCL=G1** (Grove) | **SDA=G2, SCL=G1** (Grove) |
+| 外部 `UART` / `BPS` | **TX=G43, RX=G44** | **TX=G43, RX=G44** |
+| `BEEP` / `PLAY` | **内蔵 I2S スピーカー** (`M5.Speaker`) | **ES8311 + NS4150B** (`M5.Speaker`) |
+
+### 10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）
+| IchigoJam 機能 | 汎用 ESP32 (`-DIJ_BOARD_GENERIC_ESP32`) | 汎用 ESP32-C3 (`-DIJ_BOARD_GENERIC_ESP32C3`) | 汎用 ESP32-S3 (`-DIJ_BOARD_GENERIC_ESP32S3`) |
+| :--- | :--- | :--- | :--- |
+| 想定ボード | ESP-WROOM-32 / DevKitC 等 | ESP32-C3 DevKitM / SuperMini / XIAO | ESP32-S3 DevKitC-1 等 |
+| コンソール入出力 | **UART0** (`115200bps`) | **USB-CDC** (`115200bps`) | **USB-CDC** (`115200bps`) |
+| `LED n` / `WS.LED` | **GPIO 2** (Active HIGH 青色LED) | **GPIO 8** (Active LOW) | **GPIO 48** (SK6812 RGB LED) |
+| `BTN()` | **GPIO 0** (BOOT ボタン) | **GPIO 9** (BOOT ボタン) | **GPIO 0** (BOOT ボタン) |
+| `OUT1` 〜 `OUT6` / `PWM` | **G13, G14, G25, G26, G27, G33** | **G0, G1, G2, G3, G6, G7** | **G4, G5, G6, G7, G15, G16** |
+| `IN1` 〜 `IN4` | **G18, G19, G23, G32** | **G4, G5, G10, G8** | **G10, G11, G12, G13** |
+| `ANA(n)` | **G34, G35, G36, G39, G32, G33** (ADC1) | **G0, G1, G2, G3, G4, G5** | **G1, G2, G3, G4, G5, G6** |
+| `I2CR` / `I2CW` | **SDA=G21, SCL=G22** | **SDA=G4, SCL=G5** | **SDA=G8, SCL=G9** |
+| 外部 `UART` / `BPS` | **TX=G17, RX=G16** | **TX=G21, RX=G20** | **TX=G17, RX=G18** |
+| `BEEP` / `PLAY` | **GPIO 25** (`OUT3` 兼用) | **GPIO 2** (`OUT3` 兼用) | **GPIO 6** (`OUT3` 兼用) |
+
+## LCD 表示切替コマンド（`M5.DISP`）
+LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替えられます（`?M5.DISP` で現在値取得可）。
+- `M5.DISP 0`: 従来フォント (`Font0`) ＋ 全体フィット表示
+- `M5.DISP 1`: IchigoJam 本家 8×8 フォント ＋ 全体フィット表示
+- `M5.DISP 2`（初期値）: 本家 8×8 フォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示
+- `M5.DISP 3`: 本家 8×8 フォント ＋ 2倍（16×16px）カーソル追従表示（`240×135` では 15列×8行）
+
+## サウンド・スピーカーの接続方法（`BEEP` / `PLAY` / `TEMPO`）
+
+### 1. 本体内蔵スピーカー／ブザーがある機種（配線不要）
+以下の機種は追加配線なしで `BEEP`、`PLAY "CDEFGAB>C"`、`TEMPO` がそのまま鳴ります：
+- **M5Stack Core / Basic**: 内蔵スピーカー (GPIO 25, `M5.Speaker` で音量抑制済み)
+- **M5StickC Plus**: 内蔵パッシブブザー (GPIO 2)
+- **M5Cardputer / M5Cardputer-Adv**: 内蔵スピーカー (`M5.Speaker`)
+
+### 2. 外付けスピーカー／圧電サウンダを繋ぐ機種
+以下の機種は、各ボードの信号ピンと **`GND`** の間に接続します：
+- **M5Atom Lite / Matrix**: **G23** ― `GND`
+- **M5AtomS3**: **G7** ― `GND`
+- **M5Stamp C3U Mate**: **G3** ― `GND`
+- **M5Stamp S3 / S3A**: **G5** ― `GND`
+- **M5Stamp Pico**: **G25** ― `GND`
+- **汎用 ESP32 / C3 / S3**: **G25** / **G2** / **G6** ― `GND`
+
+**繋ぎ方のポイント**：
+- **パッシブ圧電サウンダ（圧電スピーカー）**: そのまま信号ピンと `GND` に直結して鳴らせます（※電源を入れるだけでピーッと鳴る「アクティブブザー」は音程を変えられないため非推奨です）。
+- **8Ω などの小型ダイナミックスピーカー**: ESP32 の GPIO を保護するため、信号ピンとの間に **100〜220Ω程度の保護抵抗**、または **小型アンプモジュール** を挟んで接続してください。
+
+### 3. 音量の確認・変更（`?"MJ VOL"`）
+初期設定ではスピーカー保護のため音量を控えめ（`13`%）にしています。ダイレクトコマンドまたはプログラムから変更できます（設定値は内蔵フラッシュ NVS に保存され、次回起動時も維持されます）：
+- `?"MJ VOL"` : 現在の音量を確認（`0` 〜 `100`、初期値 `13`）
+- `?"MJ VOL <0..100>"` : 音量を変更（`0`＝消音、`100`＝最大。例：`?"MJ VOL 50"`）
+- `M5.Speaker` 搭載機（M5Stack Core / Cardputer / Adv）だけでなく、PWM ブザー接続機種（M5StickC Plus / Atom / Stamp 等）でもデューティ比制御により音量調整が有効になります。
+
+---
+
+## プログラムの保存とメモリ容量（`SAVE` / `LOAD` / SPIFFS / 外部メモリ）
+
+### 1. 本体内蔵メモリ（NVS）への保存：`SAVE 0〜9`（10個）
+- **やり方**: `SAVE 0` 〜 `SAVE 9` で保存、`LOAD 0` 〜 `LOAD 9`（または `LRUN 0` 〜 `9`）で読込・実行します。
+- **保存数**: 本家 IchigoJam（0〜3 の 4個）より多い **0〜9 の計 10 個** まで保存できます（電源を切っても消えません）。
+- **一覧表示**: `FILES` で 0〜3、`FILES 0,9` で 0〜9 のタイトルを確認できます。
+
+### 2. 本体内蔵フラッシュ（SPIFFS）への大容量保存：`?"MJ SAVE"`（数百個以上）
+M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` 設定で約 896 KB）** を使って、さらに大量のプログラムを保存できます：
+- **保存**: `?"MJ SAVE 10"` や `?"MJ SAVE game1"` のように番号や任意の名前で保存
+- **読込**: `?"MJ LOAD 10"` / `?"MJ LOAD game1"`
+- **一覧 / 削除**: `?"MJ FILES"` / `?"MJ DELETE game1"`
+
+### 3. 外付けメモリ（`SAVE 100〜` の I2C EEPROM）について
+- **接続方法**: 各機種とも `I2C` 端子（`SDA` / `SCL`、`3.3V`、`GND`）を持っており、I2C EEPROM（24LC256 等、`3.3V` 電源）を `SDA`・`SCL`・`3.3V`・`GND` に接続できます（M5Stack / Grove 端子なら `I2C` 信号線そのまま、汎用ボードは 4.7kΩ 程度で `3.3V` へプルアップ推奨）。
+- **現在の対応状況**: 現行ファームウェアの [flashstorage.h](ichigojam_m5/src/flashstorage.h) は内蔵 NVS の **`0〜9` のみ対応** しており、`SAVE 100〜` による自動 EEPROM 保存は未実装です（`I2CR` / `I2CW` を使った直接アクセスは可能で、将来的に `n >= 100` で I2C EEPROM 保存へ分岐追加することも可能です）。
+
+---
+
+## 外付け ILI9341（SPI 320×240 カラー液晶）の接続方法
+
+液晶のない機種（Atom / Stamp / 汎用 ESP32 系）や、画面を大きくしたい機種（AtomS3 / Cardputer-Adv / StickC Plus / Core）向けに、**通常版** と **外付け ILI9341 対応版（`-DIJ_EXT_ILI9341=1`）** の 2 タイプのファームウェアをビルドできます。
+
+外付け ILI9341 版では、コンポジットビデオ出力のない ESP32 機でも 4線 SPI 接続の 320×240 カラー液晶へ直接 `IchigoJam` 画面（本家 8×8 フォント、`M5.DISP 0〜3`）を出力できます。
+
+### 共通の電源・バックライト配線
+- `VCC` → **`3.3V`**（信号線も 3.3V ロジック）
+- `GND` → **`GND`**
+- `LED`（バックライト）→ **`3.3V`**（常時点灯にすると GPIO を 1 本節約できます）
+
+### 機種別 接続可否・対応ピン表（`-DIJ_EXT_ILI9341=1`）
+| 機種 | 外付け版 | SCK | MOSI (SDI) | DC (RS) | CS | RST | 備考 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **M5Stack Core** | ✅ 可 | G18 | G23 | G26 | G5 | G13 | 背面 M-Bus 使用（通常版は内蔵 LCD 320×240） |
+| **M5StickC Plus** | ✅ 可 | G26 | G25 | G32 | G33 | `3.3V` (`-1`) | HAT + Grove 4本使用（`RST` は `3.3V` 直結） |
+| **M5Atom Lite / Matrix** | ✅ 可 | G22 | G19 | G23 | G33 | G21 | 底面ピン使用 |
+| **M5AtomS3** | ✅ 可 | G5 | G6 | G7 | G8 | G38 | 底面・側面ピン使用 |
+| **M5Stamp Pico** | ✅ 可 | G18 | G26 | G21 | G22 | G25 | 外部 UART と同時使用可 |
+| **M5Stamp C3U Mate** | ✅ 可 | G4 | G6 | G5 | G7 | G3 | USB-CDC 使用時 |
+| **M5Stamp S3 / S3A** | ✅ 可 | G7 | G9 | G5 | G11 | G3 | USB-CDC 使用時 |
+| **M5Cardputer（初代）** | ❌ 不可 | — | — | — | — | — | 外部ピンが Grove 2 本のみのため内蔵 LCD 専用 |
+| **M5Cardputer-Adv** | ✅ 可 | G4 | G6 | G5 | G13 | G15 | 上部 14P 拡張端子使用（本体キーボードと併用可） |
+| **汎用 ESP32** | ✅ 可 | G18 | G23 | G27 | G5 | G33 | 標準 VSPI ピン構成 |
+| **汎用 ESP32-C3** | ✅ 可 | G4 | G6 | G5 | G7 | G3 | USB-CDC 使用時 |
+| **汎用 ESP32-S3** | ✅ 可 | G12 | G11 | G13 | G10 | G14 | USB-CDC 使用時 |
+
+## キーボードの接続・文字入力方法
+
+### 標準で使える入力方法（全機種・追加設定不要）
+1. **本体キーボード（M5Cardputer / M5Cardputer-Adv）**
+   - 内蔵キーボードでそのまま入力できます（`Fn+;/./,/` で矢印、`` Fn+` `` または `Ctrl+C` で ESC）。
+2. **USB シリアル経由（全機種共通・115200 bps）**
+   - PC やスマホと USB 接続し、IJUtilities やシリアルターミナルソフトから文字を送って操作できます。
+
+---
+
+### 外付けキーボードを接続する 4 つの方法
+
+用途や機種に合わせて、以下の 4 通りの接続方式があります。
+
+| 方式 | 対応状況 | 対象機種 | 必要な配線・部品 | 特徴 |
+| :--- | :--- | :--- | :--- | :--- |
+| **① Bluetooth (BLE) キーボード** | **✅ 対応済み** | **全機種** | **配線・追加部品なし** | 市販のワイヤレス BLE キーボードをそのまま接続可能 |
+| **② M5Stack CardKB（I2C）** | 🔜 拡張予定 | **全機種** | Grove ケーブル 1 本 (`0x5F`) | Port.A 等にポン付け可能。親指サイズの小型キーボード |
+| **③ USB キーボード直結（OTG）** | 🔜 拡張予定 | **ESP32-S3 機のみ** | USB-C OTG 変換（＋必要に応じ外部 5V 給電） | 市販の USB キーボードを直結（無印 ESP32 / C3 は非対応） |
+| **④ PS/2 キーボード（GPIO 2本）** | 🔜 拡張予定 | **全機種** | CLK / DATA の 2 本＋**5V→3.3V レベル変換** | 初代 IchigoJam 風（5V 信号の直結は ESP32 破損の原因になるため変換必須） |
+
+#### ① Bluetooth (BLE) キーボードの接続方法（対応済み）
+> **対応する Bluetooth 機器の条件（重要）**
+> - **BLE（Bluetooth Low Energy / Bluetooth 4.0 以降の HOGP 対応）キーボード** である必要があります。
+> - **Bluetooth 3.0 以前の Classic 専用キーボードは非対応** です（ESP32-S3 / ESP32-C3 はハードウェア自体が BLE 専用のため、全機種共通で BLE HID 専用としています）。
+> - 目安として、パッケージや仕様に **「Bluetooth 4.0 / 4.2 / 5.0 / 5.1 / 5.3」「BLE 対応」** と記載された近年のキーボード（`?"BJ SCAN"` で一覧に表示されるもの）をご使用ください。
+
+1. BLE キーボードの電源を入れ、**ペアリングモード**にします。
+2. USB シリアルまたは本体キーボードから以下を実行して周囲のデバイスを探します：
+   ```basic
+   ?"BJ SCAN"
+   ```
+   （`?"MJ BTS"` でも同じ動作になります）
+3. 一覧に `'0: [HID] ... (XX:XX:XX:XX:XX:XX)` のように表示されたら、番号（例: `0`）または MAC アドレスを指定して接続します：
+   ```basic
+   ?"BJ CONN 0"
+   ```
+   （`?"MJ BTC 0"` でも同じ動作になります）
+4. 一度接続するとアドレスが内蔵 Flash（NVS）に保存され、次回起動時からは電源を入れるだけで**自動再接続**（約 8 秒間隔でチェック）します。
+
+| `BJ` コマンド | `MJ` エイリアス | 説明 |
+| :--- | :--- | :--- |
+| `?"BJ SCAN"` | `?"MJ BTS"` | 周囲の BLE デバイスを 4 秒間スキャンして番号付きで表示 |
+| `?"BJ CONN <番号\|MAC>"` | `?"MJ BTC <番号\|MAC>"` | 指定した BLE キーボードへ接続＆NVS 保存（引数なしで保存先へ再接続） |
+| `?"BJ STAT"` / `?"BJ"` | `?"MJ BTL"` | 現在の接続状態と保存済みアドレスを表示 |
+| `?"BJ DISC"` | `?"MJ BTD"` | BLE キーボードを一時切断（保存情報は維持） |
+| `?"BJ FORGET"` | `?"MJ BTF"` | 保存済みのペアリング情報を消去＆切断 |
+
+> ※ 矢印キー（上下左右）、`Enter`、`BackSpace`、`Tab`、`ESC`、`Ctrl+C`（STOP）、テンキーに対応しています（US HID 配列ベース）。
+
+**Bluetooth (BLE) のキーボード以外の活用例（拡張アイデア）**：
+ESP32 は BLE セントラル（GATT Client）として動作するため、キーボード以外にも以下のような用途へ応用できます：
+- **BLE ビーコンスキャン / 距離測定**: 周囲の iBeacon や紛失防止タグ（Tile 等）の電波強度（RSSI）を測って近づき検知。
+- **BLE センサーデータ受信**: SwitchBot 温湿度計や心拍計などのアドバタイズパケットを受信して IchigoJam で表示・記録。
+- **BLE UART（スマホ連携）**: スマホアプリ（Bluefruit Connect 等）とワイヤレスシリアル通信し、コントローラやモニターとして利用。
+- **BLE HID ゲームパッド / プレゼンクリッカー**: ボタン入力を `INKEY()` や `BTN()` に割り当ててゲーム操作。
+- **BLE ロボット・ガジェット制御**: toio、LEGO、micro:bit などの BLE 対応機器を IchigoJam BASIC からコントロール。
+（※ 実装済みの `?"BJ SCAN"` を使って周囲の BLE デバイスをスキャンするサンプルは [SAMPLES.md](SAMPLES.md) に掲載しています）
+
+#### ② M5Stack CardKB（I2C キーボード）の接続方法（※ 拡張予定）
+- M5Stack 純正の CardKB Unit（I2C アドレス `0x5F`）を各機種の **I2C（Grove Port.A 等）** に接続します（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。
+- 各機種のデフォルト I2C ピン（`board_config.h` 準拠）：
+  - **Core / 汎用 ESP32**: SDA `G21` / SCL `G22`
+  - **StickC Plus / Stamp Pico**: SDA `G32` / SCL `G33`
+  - **Atom Lite / Matrix**: SDA `G26` / SCL `G32`
+  - **AtomS3 / Cardputer / Cardputer-Adv**: SDA `G2` / SCL `G1`
+  - **Stamp C3U**: SDA `G8` / SCL `G10` / **Stamp S3**: SDA `G13` / SCL `G15`
+
+#### ③ USB キーボード直結（USB Host / OTG：ESP32-S3 機のみ）（※ 拡張予定）
+- **対象機種**: **M5AtomS3 / M5Cardputer / M5Cardputer-Adv / M5Stamp S3 / 汎用 ESP32-S3**（USB OTG ハードウェア内蔵機）。無印 ESP32 や ESP32-C3 には USB Host 機能がないため直接接続できません。
+- **つなぎ方**: USB-C ポートに **USB-C OTG 変換アダプタ**（または外部 5V 給電付き USB ハブ）を挿し、市販の USB HID キーボードを接続します。
+- **注意点**: 本体 USB-C ポートを USB Host として使うため、接続中は PC との USB シリアル通信と排他になります（ファーム書き込み時は BOOT ボタンを押しながら接続して切り替え）。また、キーボードへの 5V 給電のためにバッテリー駆動または外部 5V 給電（Grove / 拡張ピン経由）が必要になる場合があります。
+
+#### ④ PS/2 キーボードの接続方法（GPIO 2本）（※ 拡張予定）
+- 空いている GPIO 2 本を `CLK`（割り込み入力）と `DATA` に割り当てて接続します。
+- **重要な注意点（電圧変換必須）**: 市販の PS/2 キーボードは **5V 電源・5V ロジック** で動作します。ESP32 の GPIO は **3.3V 耐圧** であり 5V トレラントではないため、**直結すると ESP32 を破損する恐れ**があります。必ず双方向ロジックレベル変換モジュール（5V ↔ 3.3V）または適切な分圧・保護回路を挟み、キーボード電源は 5V（VBUS / 5V ピン）から供給してください。
+
+#### ⑤ スマホ / PC Web キーボード（`?"MJ SVR"`）（対応済み）
+- ダイレクトコマンドで `?"MJ SVR"`（または `?"MJ SERVER"`）を実行すると、ポート 80 で **スマホ対応 Web キーボード＆画面プレビューサーバー** が起動します（`'SVR STARTED <IPアドレス>`）。
+  - Wi-Fi に接続済みの場合はその IP アドレス、未接続の場合は自動でアクセスポイント **`IchigoJam-M5`**（`192.168.4.1`、パスワードなし）が立ち上がります。
+- 同じ Wi-Fi（または `IchigoJam-M5`）に接続した iPhone / Android / PC ブラウザから `http://<表示されたIPアドレス>/` を開くと、以下の 2 つのキーボードを切り替えて使えます：
+  - **画面プレビュー＋リアルタイム入力（`/`）**: 画面（32×24）を確認しながら、1文字ごとに即時送信（`Live:ON`）または 1行送信（`Line`）ができます。
+  - **IchigoJam フルキーボード（`IchigoJam KB` ボタン → `/ijkbl.html`）**: 本家 MicJack の横向き専用バーチャルキーボード（`IchigoJam-for-Display` フォント内蔵、カタカナ・特殊キャラ `C1`/`C2`・ゲームモード対応、`🏠` ボタンで元の画面へ戻ります）。
+- Web キーボードを終了したいときは `?"MJ SVR STOP"`（または `?"MJ SERVER STOP"`）を実行します。
+
+![IchigoJam バーチャルキーボード](その他/vkb.png)
+
+## ビルド済みバイナリの書き込み（`esptool`）
+1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。
+2. 以下を実行します（ポート名は環境に合わせて変更してください）。
+
+```bash
+esptool.py --chip esp32c3 --port /dev/cu.usbmodem1101 --baud 921600 \
+  --before default_reset --after hard_reset write_flash -z \
+  --flash_mode dio --flash_freq 40m --flash_size 4MB \
+  0x0000 release/m5stamp_c3u/ichigojam_m5.ino.bootloader.bin \
+  0x8000 release/m5stamp_c3u/ichigojam_m5.ino.partitions.bin \
+  0xe000 release/m5stamp_c3u/boot_app0.bin \
+  0x10000 release/m5stamp_c3u/ichigojam_m5.ino.bin
+```
+
+3. 書き込み後、ボタンを何も押さずに USB-C を一度抜いて差し直すと通常起動します。
+
+## ソースからのビルド（`arduino-cli`）
+```bash
+cd ichigojam_m5
+arduino-cli compile \
+  --fqbn m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,FlashFreq=40,PartitionScheme=huge_app \
+  --output-dir build/m5stamp_c3u \
+  --build-property "compiler.c.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  --build-property "compiler.cpp.extra_flags=-DC99 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  .
+```
+
+### ビルドオプション（1K / 4K・外付け ILI9341 の 4 パターン）
+`compiler.c.extra_flags` / `compiler.cpp.extra_flags` に以下を追加してビルドし分けられます：
+- **`-DIJ_4K_MODE=1`**（4K 拡張版）：プログラム領域を **4096 バイト（4KB）**、配列を **`[0]`〜`[1023]`（1024 個）** に拡張し、`SAVE 0〜9` / `LOAD 0〜9` の保存先を内蔵 SPIFFS（`/slots/slot0.bin`〜）に切り替えます（`#700` PCG・`#800` 変数・`#900` VRAM の互換アドレスは維持されます）。
+- **`-DIJ_EXT_ILI9341=1`**（外付け液晶版）：外付け ILI9341（SPI 320×240）へ出力します。
+- 両方を同時に指定（`-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1`）することで、**1K / 1K+ILI9341 / 4K / 4K+ILI9341** の 4 パターンを作成できます。
+
+## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
+[MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換機能拡張版）をファームウェアに内蔵しており、IchigoJam BASIC から `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。
+
+### Wi-Fi 接続・AP 管理・本体情報
+- `?"MJ APL"`: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）
+- `?"MJ APC <SSID|番号> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続）
+- `?"MJ APC"` / `?"MJ APS"`: 保存済み設定で再接続 / 接続状態確認
+- `?"MJ APD"`: Wi-Fi 切断
+- `?"MJ SSID"` / `?"MJ SSID <ssid>"`: SSID 確認 / 設定
+- `?"MJ PWD"` / `?"MJ PWD <pass>"`: パスワード確認 / 設定
+- `?"MJ RGA <slot> <SSID> <PASSWORD>"`: 指定スロットに AP 情報を登録
+- `?"MJ RGC <slot>"` / `?"MJ RGL"` / `?"MJ RGD <slot>"`: 登録 AP へ接続 / 一覧表示 / 削除
+- `?"MJ SOFTAP"` / `?"MJ SOFTAP <ssid> [pass]"`: SoftAP（親機）モード起動
+- `?"MJ LIP"` / `?"MJ MAC"` (`MACADDR`): ローカル IP / MAC アドレス取得
+- `?"MJ VER"` / `?"MJ MJVER"`: MixJuice 互換バージョン / MicJack バージョン表示
+
+### HTTP / HTTPS 通信・Kidspod; 連携
+- `?"MJ GET <url>"` / `?"MJ GETS <url>"`: HTTP / HTTPS GET
+- `?"MJ POST START <url>"` 〜 `?"MJ POST END"`: HTTP POST（中止: `CANCEL` / `STOP` / `ESC`）
+- `?"MJ POSTS START <url>"` 〜 `?"MJ POSTS END"`: HTTPS POST（中止: `CANCEL` / `STOP` / `ESC`）
+- `?"MJ GETHOME"` / `?"MJ GETHOME <path>"` / `?"MJ GETSHOME [path]"`: ホーム URL 取得・設定・GET
+- `?"MJ GETLAST"` / `?"MJ GETSLAST"`: 直前の URL を再取得
+- `?"MJ PROXY"` / `?"MJ PROXY <host>"` / `?"MJ PORT"` / `?"MJ PORT <port>"`: プロキシ設定
+- `?"MJ PCT"` / `?"MJ PCT <0|1>"`: コメント行出力モード確認 / 設定
+- `?"MJ SPW"` / `?"MJ SPW <token>"`: Kidspod; トークン確認 / 設定
+- `?"MJ GKP <id>"` / `?"MJ PKP <title>"`: Kidspod; からプログラム取得 / 投稿（HTTPS）
+
+### UDP / Web サーバー
+- `?"MJ UDP START [port]"` / `?"MJ UDP STOP"`: UDP 受信開始 / 停止
+- `?"MJ UDP <host> <port> <msg>"` / `?"MJ UDP MSG <msg>"`: UDP 送信 / ブロードキャスト送信
+- `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）
+- `?"MJ SVR STOP"` (`?"MJ SERVER STOP"`): Web サーバー（および自動起動した SoftAP）を停止
+- `?"MJ VOL"` / `?"MJ VOL <0..100>"`: サウンド音量確認 / 設定（`0`＝消音、`100`＝最大、初期値 `13`、NVS 保存）
+
+### SPIFFS 保存・ファイル操作
+- `?"MJ SAVE <slot|name>"` / `?"MJ LOAD <slot|name>"` / `?"MJ DELETE <slot|name>"`: SPIFFS へ保存 / 読込 / 削除
+- `?"MJ FILES"` / `?"MJ DIR"`: 保存済みファイル一覧表示
+
+### RTC / NTP 時刻同期
+- `?"MJ NTP"` / `?"MJ GETRTC [mode]"`: NTP（JST）時刻同期＆現在時刻取得
+- `?"MJ SETRTC ..."`: 時刻設定
+
+### Tello ドローン操作（`TJ` / `FP`）
+- `?"TJ INIT"` (`START`) / `?"TJ CLOSE"`: Tello UDP 接続開始 / 終了
+- `?"TJ RESON"` / `?"TJ RESOFF"` / `?"TJ STATE"`: 応答表示 ON/OFF / 機体状態取得
+- `?"TJ S <cmd>"` / `?"TJ <cmd>"` / `?"FP <cmd>"`: コマンド送信（省略記法 `TO`, `LD`, `EM`, `U/D/F/B/L/R`, `TR/TL`, `FL` に対応）
+- `?"TJ Q<cmd>"` / `?"TJ QRUN"` / `?"TJ QCLR"`: コマンドキュー登録 / 一括実行 / クリア
