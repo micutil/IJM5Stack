@@ -8,7 +8,11 @@
 <ul>
 <li><strong>サンプルプログラム集</strong>: <a href="SAMPLES.md">SAMPLES.md</a> / <a href="SAMPLES.html">SAMPLES.html</a></li>
 <li><strong>MicJack コマンドリファレンス（<code>ichigojam-m5stack</code> 対応表付き）</strong>: <a href="MJRefer.md">MJRefer.md</a> / <a href="MJRefer.html">MJRefer.html</a></li>
-<li><strong>M5Stamp / M5Atom → IchigoJam-T 変換基板（ガーバー＆配線図）</strong>: <a href="docs/pcb/index.html">docs/pcb/index.html</a>（<a href="docs/pcb/stamp_c3u/index.html">Stamp C3U</a> / <a href="docs/pcb/stamp_s3/index.html">Stamp S3</a> / <a href="docs/pcb/stamp_pico/index.html">Stamp Pico</a> / <a href="docs/pcb/atom_lite/index.html">Atom Lite/Matrix</a> / <a href="docs/pcb/atoms3/index.html">AtomS3</a>）</li>
+<li><strong>IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）</strong>: <a href="docs/pcb/index.html">docs/pcb/index.html</a><ul>
+<li>M5Stamp / M5Atom: <a href="docs/pcb/stamp_c3u/index.html">Stamp C3U</a> / <a href="docs/pcb/stamp_s3/index.html">Stamp S3</a> / <a href="docs/pcb/stamp_pico/index.html">Stamp Pico</a> / <a href="docs/pcb/atom_lite/index.html">Atom Lite/Matrix</a> / <a href="docs/pcb/atoms3/index.html">AtomS3</a></li>
+<li>M5Stack / M5Stick（L字等）: <a href="docs/pcb/m5stack_core/index.html">M5Stack Core</a> / <a href="docs/pcb/stickc_plus/index.html">M5StickC Plus/Plus2</a> / <a href="docs/pcb/stick_s3/index.html">M5StickS3</a></li>
+<li>汎用 ESP32 モジュール: <a href="docs/pcb/esp32c3_supermini/index.html">ESP32-C3 SuperMini</a> / <a href="docs/pcb/xiao_esp32c3/index.html">Seeed XIAO ESP32C3</a> / <a href="docs/pcb/esp32_devkitc_30p/index.html">ESP32 DevKitC (30P)</a> / <a href="docs/pcb/esp32s3_devkitc_44p/index.html">ESP32-S3-DevKitC-1 (44P)</a></li>
+</ul></li>
 <li><strong>この README の HTML 版</strong>: <a href="README.html">README.html</a></li>
 </ul>
 <h2 id="ディレクトリ構成">ディレクトリ構成</h2>
@@ -31,7 +35,7 @@
 </div>
 <h2 id="対応ボードピン対応表">対応ボード＆ピン対応表</h2>
 <p>各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。</p>
-<h3 id="1-m5stack-core-basic-m5stackesp32core">1. M5Stack Core / Basic (<code>m5stack:esp32:core</code>)</h3>
+<h3 id="1-m5stack-core-basic-m5stackesp32core">1. M5Stack Core / Basic (<code>m5stack:esp32:core</code>) — <a href="docs/pcb/m5stack_core/index.html">変換基板</a></h3>
 <table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン (IC2 / CN)</th><th>M5Stack Core ピン</th><th>仕様・備考</th></tr></thead><tbody>
 <tr><td>コンソール / LCD</td><td><code>VIDEO1/2</code> (1,2) / <code>TXD,RXD</code></td><td><strong>USB-UART</strong> / <strong>2.0&quot; LCD (320×240)</strong></td><td>32×24 を本家 8×8 フォントで 1:1（256×192）中央表示</td></tr>
 <tr><td><code>LED n</code> / <code>WS.LED</code></td><td><code>LED</code> (Pin 14 / CN4)</td><td><strong>仮想 LED</strong></td><td>LCD 右上の丸インジケータに表示</td></tr>
@@ -43,7 +47,7 @@
 <tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(Pin 16), <code>RXD</code>(Pin 15)</td><td><strong>TX=G17, RX=G16</strong></td><td><code>Serial1</code></td></tr>
 <tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25 / CN3)</td><td><strong>GPIO 25</strong> (<code>M5.Speaker</code>)</td><td>音量抑制済み (<code>setVolume(32)</code>)</td></tr>
 </tbody></table>
-<h3 id="2-m5stickc-plus-plus2-m5sticks3">2. M5StickC Plus / Plus2 / M5StickS3</h3>
+<h3 id="2-m5stickc-plus-plus2-m5sticks3">2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: <a href="docs/pcb/stickc_plus/index.html">Plus/Plus2 (L字)</a> / <a href="docs/pcb/stick_s3/index.html">StickS3 (L字)</a></h3>
 <table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>M5StickC Plus (<code>stickc_plus</code>)</th><th>M5StickC Plus2 (<code>stickc_plus2</code>)</th><th>M5StickS3 (<code>-DIJ_BOARD_STICK_S3</code>)</th></tr></thead><tbody>
 <tr><td>コンソール / LCD</td><td><code>VIDEO1/2</code>, <code>TXD/RXD</code></td><td><strong>USB-UART</strong> / <strong>1.14&quot; LCD (240×135)</strong></td><td><strong>USB-UART</strong> / <strong>1.14&quot; LCD (240×135)</strong></td><td><strong>USB-C (CDC)</strong> / <strong>1.14&quot; IPS (240×135)</strong></td></tr>
 <tr><td><code>LED n</code></td><td><code>LED</code> (Pin 14)</td><td><strong>GPIO 10</strong> (赤 LED, Active LOW)</td><td><strong>仮想 LED</strong> (LCD 右上 ※G19 BL競合回避)</td><td><strong>仮想 LED</strong> (LCD 右上)</td></tr>
@@ -130,6 +134,7 @@
 <tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25)</td><td><strong>内蔵 I2S スピーカー</strong> (<code>M5.Speaker</code>)</td><td><strong>ES8311 + NS4150B</strong> (<code>M5.Speaker</code>)</td></tr>
 </tbody></table>
 <h3 id="10-汎用-esp32-ボードシリーズ非-m5stack-汎用モジュール向け">10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）</h3>
+<p>変換基板: <a href="docs/pcb/esp32c3_supermini/index.html">ESP32-C3 SuperMini</a> / <a href="docs/pcb/xiao_esp32c3/index.html">XIAO ESP32C3</a> / <a href="docs/pcb/esp32_devkitc_30p/index.html">ESP32 DevKitC (30P)</a> / <a href="docs/pcb/esp32s3_devkitc_44p/index.html">ESP32-S3-DevKitC-1 (44P)</a></p>
 <table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>汎用 ESP32 (<code>-DIJ_BOARD_GENERIC_ESP32</code>)</th><th>汎用 ESP32-C3 (<code>-DIJ_BOARD_GENERIC_ESP32C3</code>)</th><th>汎用 ESP32-S3 (<code>-DIJ_BOARD_GENERIC_ESP32S3</code>)</th></tr></thead><tbody>
 <tr><td>想定ボード</td><td>—</td><td>ESP-WROOM-32 / DevKitC 等</td><td>ESP32-C3 DevKitM / SuperMini / XIAO</td><td>ESP32-S3 DevKitC-1 等</td></tr>
 <tr><td>コンソール入出力</td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>UART0</strong> (<code>115200bps</code>)</td><td><strong>USB-CDC</strong> (<code>115200bps</code>)</td><td><strong>USB-CDC</strong> (<code>115200bps</code>)</td></tr>

@@ -7,7 +7,10 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 ## ドキュメント一覧（Markdown / HTML）
 - **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack コマンドリファレンス（`ichigojam-m5stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
-- **M5Stamp / M5Atom → IchigoJam-T 変換基板（ガーバー＆配線図）**: [../pcb/index.html](../pcb/index.html)（[Stamp C3U](../pcb/stamp_c3u/index.html) / [Stamp S3](../pcb/stamp_s3/index.html) / [Stamp Pico](../pcb/stamp_pico/index.html) / [Atom Lite/Matrix](../pcb/atom_lite/index.html) / [AtomS3](../pcb/atoms3/index.html)）
+- **IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）**: [../pcb/index.html](../pcb/index.html)
+  - M5Stamp / M5Atom: [Stamp C3U](../pcb/stamp_c3u/index.html) / [Stamp S3](../pcb/stamp_s3/index.html) / [Stamp Pico](../pcb/stamp_pico/index.html) / [Atom Lite/Matrix](../pcb/atom_lite/index.html) / [AtomS3](../pcb/atoms3/index.html)
+  - M5Stack / M5Stick（L字等）: [M5Stack Core](../pcb/m5stack_core/index.html) / [M5StickC Plus/Plus2](../pcb/stickc_plus/index.html) / [M5StickS3](../pcb/stick_s3/index.html)
+  - 汎用 ESP32 モジュール: [ESP32-C3 SuperMini](../pcb/esp32c3_supermini/index.html) / [Seeed XIAO ESP32C3](../pcb/xiao_esp32c3/index.html) / [ESP32 DevKitC (30P)](../pcb/esp32_devkitc_30p/index.html) / [ESP32-S3-DevKitC-1 (44P)](../pcb/esp32s3_devkitc_44p/index.html)
 - **この README の HTML 版**: [README.html](README.html)
 
 ## ディレクトリ構成
@@ -29,7 +32,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 
 各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。
 
-### 1. M5Stack Core / Basic (`m5stack:esp32:core`)
+### 1. M5Stack Core / Basic (`m5stack:esp32:core`) — [変換基板](../pcb/m5stack_core/index.html)
 | IchigoJam 機能 | 本家 IchigoJam ピン (IC2 / CN) | M5Stack Core ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
 | コンソール / LCD | `VIDEO1/2` (1,2) / `TXD,RXD` | **USB-UART** / **2.0" LCD (320×240)** | 32×24 を本家 8×8 フォントで 1:1（256×192）中央表示 |
@@ -42,7 +45,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 | 外部 `UART` / `BPS` | `TXD`(Pin 16), `RXD`(Pin 15) | **TX=G17, RX=G16** | `Serial1` |
 | `BEEP` / `PLAY` | `SND` (Pin 25 / CN3) | **GPIO 25** (`M5.Speaker`) | 音量抑制済み (`setVolume(32)`) |
 
-### 2. M5StickC Plus / Plus2 / M5StickS3
+### 2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: [Plus/Plus2 (L字)](../pcb/stickc_plus/index.html) / [StickS3 (L字)](../pcb/stick_s3/index.html)
 | IchigoJam 機能 | 本家 IchigoJam ピン | M5StickC Plus (`stickc_plus`) | M5StickC Plus2 (`stickc_plus2`) | M5StickS3 (`-DIJ_BOARD_STICK_S3`) |
 | :--- | :--- | :--- | :--- | :--- |
 | コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-UART** / **1.14" LCD (240×135)** | **USB-UART** / **1.14" LCD (240×135)** | **USB-C (CDC)** / **1.14" IPS (240×135)** |
@@ -136,6 +139,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **内蔵 I2S スピーカー** (`M5.Speaker`) | **ES8311 + NS4150B** (`M5.Speaker`) |
 
 ### 10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）
+- 変換基板: [ESP32-C3 SuperMini](../pcb/esp32c3_supermini/index.html) / [XIAO ESP32C3](../pcb/xiao_esp32c3/index.html) / [ESP32 DevKitC (30P)](../pcb/esp32_devkitc_30p/index.html) / [ESP32-S3-DevKitC-1 (44P)](../pcb/esp32s3_devkitc_44p/index.html)
 | IchigoJam 機能 | 本家 IchigoJam ピン | 汎用 ESP32 (`-DIJ_BOARD_GENERIC_ESP32`) | 汎用 ESP32-C3 (`-DIJ_BOARD_GENERIC_ESP32C3`) | 汎用 ESP32-S3 (`-DIJ_BOARD_GENERIC_ESP32S3`) |
 | :--- | :--- | :--- | :--- | :--- |
 | 想定ボード | — | ESP-WROOM-32 / DevKitC 等 | ESP32-C3 DevKitM / SuperMini / XIAO | ESP32-S3 DevKitC-1 等 |
