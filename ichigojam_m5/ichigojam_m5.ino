@@ -111,6 +111,11 @@ static void ij_task(void* arg) {
   }
   delay(200);
   Serial.printf("\n[IchigoJam %s Boot]\r\n", IJ_BOARD_NAME);
+#if IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
+  Serial.printf("[M5] board=%d pmic=%d spk=%d vol=%d\r\n",
+                (int)M5.getBoard(), (int)M5.Power.getType(),
+                (int)M5.Speaker.isEnabled(), (int)M5.Speaker.getVolume());
+#endif
   ichigojam_main();
   vTaskDelete(NULL);
 }
@@ -161,8 +166,10 @@ void setup() {
   IJ_DISPLAY.setBrightness(200);
 #endif
   IJ_DISPLAY.fillScreen(TFT_BLACK);
-  g_canvas.setColorDepth(8);
+  g_canvas.setColorDepth(1);
   g_canvas.createSprite(256, 192);
+  g_canvas.setPaletteColor(0, TFT_BLACK);
+  g_canvas.setPaletteColor(1, TFT_WHITE);
   g_canvas.setFont(&fonts::Font0);
   g_canvas.setTextSize(1);
 #endif
@@ -248,7 +255,10 @@ void loop() {
         g_view_y = 0;
         if (g_canvas.width() != sw * 8 || g_canvas.height() != sh * 8 || !g_canvas.getBuffer()) {
           g_canvas.deleteSprite();
+          g_canvas.setColorDepth(1);
           g_canvas.createSprite(sw * 8, sh * 8);
+          g_canvas.setPaletteColor(0, TFT_BLACK);
+          g_canvas.setPaletteColor(1, TFT_WHITE);
           g_canvas.setFont(&fonts::Font0);
           g_canvas.setTextSize(1);
         }
@@ -259,8 +269,8 @@ void loop() {
       g_prev_inv = inv;
       g_prev_disp_mode = disp_mode;
 
-      uint16_t fg = inv ? TFT_BLACK : TFT_WHITE;
-      uint16_t bg = inv ? TFT_WHITE : TFT_BLACK;
+      uint16_t fg = inv ? 0 : 1;
+      uint16_t bg = inv ? 1 : 0;
       g_canvas.fillSprite(bg);
       if (disp_mode == 0) {
         for (int y = 0; y < sh; y++) {

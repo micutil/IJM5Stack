@@ -421,10 +421,21 @@ extern "C" {
 
   static void buzzer_play_freq(int freq) {
 #if defined(IJ_USE_M5_SPEAKER)
-    if (g_sound_on && freq > 0 && g_sound_vol > 0) {
-      M5.Speaker.tone((float)freq);
-    } else {
-      M5.Speaker.stop();
+    static bool s_prev_playing = false;
+    static int s_prev_freq = 0;
+    bool should_play = (g_sound_on && freq > 0 && g_sound_vol > 0);
+    if (should_play) {
+      if (!s_prev_playing || s_prev_freq != freq) {
+        apply_sound_vol();
+        M5.Speaker.setChannelVolume(0, 255);
+        M5.Speaker.tone((float)freq, UINT32_MAX, 0, true);
+        s_prev_playing = true;
+        s_prev_freq = freq;
+      }
+    } else if (s_prev_playing) {
+      M5.Speaker.setChannelVolume(0, 0);
+      s_prev_playing = false;
+      s_prev_freq = 0;
     }
 #else
     if (g_sound_on && freq > 0 && g_sound_vol > 0) {

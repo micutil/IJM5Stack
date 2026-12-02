@@ -233,7 +233,7 @@ static void mj_http_get(const String& raw_url, bool ssl) {
       if (code > 0) {
         mj_reply_http_body(http.getString());
       } else {
-        mj_reply_comment("ERR: HTTP " + String(code));
+        mj_reply_comment("ERR: HTTP " + String(code) + " (H:" + String(ESP.getFreeHeap()) + ")");
       }
       http.end();
     }
@@ -245,7 +245,7 @@ static void mj_http_get(const String& raw_url, bool ssl) {
       if (code > 0) {
         mj_reply_http_body(http.getString());
       } else {
-        mj_reply_comment("ERR: HTTP " + String(code));
+        mj_reply_comment("ERR: HTTP " + String(code) + " (H:" + String(ESP.getFreeHeap()) + ")");
       }
       http.end();
     }
