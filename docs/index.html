@@ -210,6 +210,14 @@
           <span class="opt-name">M5Cardputer-Adv</span>
           <span class="opt-desc">14P 拡張端子 / I2C KB / 240×135 LCD</span>
         </button>
+        <button class="opt-btn" data-board="m5stickc_plus2">
+          <span class="opt-name">M5StickC Plus2</span>
+          <span class="opt-desc">ESP32 / 1.14" 135×240 LCD / ブザー</span>
+        </button>
+        <button class="opt-btn" data-board="m5stick_s3">
+          <span class="opt-name">M5StickS3</span>
+          <span class="opt-desc">ESP32-S3 / 1.14" IPS / ES8311音声</span>
+        </button>
       </div>
     </div>
 
@@ -284,6 +292,7 @@
         <li><a href="manuals/README.html" target="_blank" style="color: var(--accent);">全体説明書（ピン配置・各種接続方法・4K 仕様）</a>（<a href="manuals/README.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
         <li><a href="manuals/SAMPLES.html" target="_blank" style="color: var(--accent);">サンプルプログラム集</a>（<a href="manuals/SAMPLES.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
         <li><a href="manuals/MJRefer.html" target="_blank" style="color: var(--accent);">MicJack コマンドリファレンス</a>（<a href="manuals/MJRefer.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
+        <li><a href="pcb/index.html" target="_blank" style="color: var(--accent);">M5Stamp / M5Atom → IchigoJam-T 変換基板（ガーバー＆配線図）</a></li>
         <li><a href="README_LOCAL.html" target="_blank" style="color: var(--accent);">ローカル Web インストーラ手順</a>（<a href="README_LOCAL.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
       </ul>
     </div>
@@ -304,14 +313,18 @@
       m5stack_core: "M5Stack Core",
       m5stamp_s3: "M5StampS3",
       m5cardputer: "M5Cardputer",
-      m5cardputer_adv: "M5Cardputer-Adv"
+      m5cardputer_adv: "M5Cardputer-Adv",
+      m5stickc_plus2: "M5StickC Plus2",
+      m5stick_s3: "M5StickS3"
     };
 
     const BOOT_GUIDES = {
       m5stack_core: "M5Stack Core は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
       m5stamp_s3: "M5StampS3 / Cardputer 系で接続できない場合は、本体の G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
       m5cardputer: "M5Cardputer は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
-      m5cardputer_adv: "M5Cardputer-Adv は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。"
+      m5cardputer_adv: "M5Cardputer-Adv は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
+      m5stickc_plus2: "M5StickC Plus2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stick_s3: "M5StickS3 で接続できない場合は、本体の G0（または側面ボタン）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は再起動してください。"
     };
 
     const WIRING = {
@@ -326,6 +339,14 @@
       m5cardputer_adv: [
         ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
         ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G13"], ["RST", "G15"]
+      ],
+      m5stickc_plus2: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5stick_s3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
       ]
     };
 

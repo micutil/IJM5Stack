@@ -7,6 +7,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 ## ドキュメント一覧（Markdown / HTML）
 - **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack コマンドリファレンス（`ichigojam-m5stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
+- **M5Stamp / M5Atom → IchigoJam-T 変換基板（ガーバー＆配線図）**: [docs/pcb/index.html](docs/pcb/index.html)（[Stamp C3U](docs/pcb/stamp_c3u/index.html) / [Stamp S3](docs/pcb/stamp_s3/index.html) / [Stamp Pico](docs/pcb/stamp_pico/index.html) / [Atom Lite/Matrix](docs/pcb/atom_lite/index.html) / [AtomS3](docs/pcb/atoms3/index.html)）
 - **この README の HTML 版**: [README.html](README.html)
 
 ## ディレクトリ構成
@@ -26,125 +27,127 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 
 ## 対応ボード＆ピン対応表
 
+各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。
+
 ### 1. M5Stack Core / Basic (`m5stack:esp32:core`)
-| IchigoJam 機能 | M5Stack Core ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール / LCD | **USB-UART** / **2.0" LCD (320×240)** | 32×24 を本家 8×8 フォントで 1:1（256×192）中央表示 |
-| `LED n` / `WS.LED` | **仮想 LED** | LCD 右上の丸インジケータに表示 |
-| `BTN()` | **GPIO 39** (BtnA・左) | 押下=`1`、離す=`0` |
-| `OUT1` 〜 `OUT6` / `PWM` | **G2, G5, G13, G26, G16, G17** | G25 (スピーカー) は分離 |
-| `IN1` 〜 `IN4` | **G38(BtnB), G37(BtnC), G35, G36** | BtnB/C は押下=`0` (`!IN(1)` / `!IN(2)` で判定) |
-| `ANA(n)` | **G35, G36, G35, G36, G26, G2** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G21, SCL=G22** | Port A |
-| 外部 `UART` / `BPS` | **TX=G17, RX=G16** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 25** (`M5.Speaker`) | 音量抑制済み (`setVolume(32)`) |
+| IchigoJam 機能 | 本家 IchigoJam ピン (IC2 / CN) | M5Stack Core ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール / LCD | `VIDEO1/2` (1,2) / `TXD,RXD` | **USB-UART** / **2.0" LCD (320×240)** | 32×24 を本家 8×8 フォントで 1:1（256×192）中央表示 |
+| `LED n` / `WS.LED` | `LED` (Pin 14 / CN4) | **仮想 LED** | LCD 右上の丸インジケータに表示 |
+| `BTN()` | `BTN` (Pin 13 / CN4 SW2) | **GPIO 39** (BtnA・左) | 押下=`1`、離す=`0` |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..4`(9..12), `OUT5..6`(18,17) | **G2, G5, G13, G26, G16, G17** | G25 (スピーカー) は分離 |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6 / CN4) | **G38(BtnB), G37(BtnC), G35, G36** | BtnB/C は押下=`0` (`!IN(1)` / `!IN(2)` で判定) |
+| `ANA(n)` | `IN2, IN3, BTN` 等 (`ANA()`) | **G35, G36, G35, G36, G26, G2** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(Pin 5/IN3), `SCL`(Pin 27) | **SDA=G21, SCL=G22** | Port A |
+| 外部 `UART` / `BPS` | `TXD`(Pin 16), `RXD`(Pin 15) | **TX=G17, RX=G16** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25 / CN3) | **GPIO 25** (`M5.Speaker`) | 音量抑制済み (`setVolume(32)`) |
 
-### 2. M5StickC Plus (`m5stack:esp32:stickc_plus`)
-| IchigoJam 機能 | M5StickC Plus ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール / LCD | **USB-UART** / **1.14" LCD (240×135)** | 初期値 `M5.DISP 2`（本家 8×8 等倍・カーソル追従） |
-| `LED n` | **GPIO 10** (内蔵赤色 LED) | Active LOW（`0`:消灯、`1..7`:点灯） |
-| `BTN()` | **GPIO 37** (BtnA) | 押下=`1`、離す=`0` |
-| `OUT1` 〜 `OUT6` / `PWM` | **G0, G26, G25, G32, G33, G36** | G2 (ブザー) は分離 |
-| `IN1` 〜 `IN4` | **G39(BtnB), G36, G32, G33** | BtnB は押下=`0` |
-| `ANA(n)` | **G36, G32, G36, G33, G25, G26** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G32, SCL=G33** | Grove 端子 |
-| 外部 `UART` / `BPS` | **TX=G0, RX=G26** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 2** (内蔵ブザー) | `ledcWriteTone` 出力 |
+### 2. M5StickC Plus / Plus2 / M5StickS3
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5StickC Plus (`stickc_plus`) | M5StickC Plus2 (`stickc_plus2`) | M5StickS3 (`-DIJ_BOARD_STICK_S3`) |
+| :--- | :--- | :--- | :--- | :--- |
+| コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-UART** / **1.14" LCD (240×135)** | **USB-UART** / **1.14" LCD (240×135)** | **USB-C (CDC)** / **1.14" IPS (240×135)** |
+| `LED n` | `LED` (Pin 14) | **GPIO 10** (赤 LED, Active LOW) | **仮想 LED** (LCD 右上 ※G19 BL競合回避) | **仮想 LED** (LCD 右上) |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 37** (BtnA) | **GPIO 37** (BtnA) | **GPIO 11** (KEY1) |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G0, G26, G25, G32, G33, G36** | **G0, G26, G25, G32, G33, G36** | **G1, G2, G3, G4, G5, G6** |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G39(BtnB), G36, G32, G33** | **G39(BtnB), G36, G32, G33** | **G7, G8, G9, G10** |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G36, G32, G36, G33, G25, G26** | **G36, G32, G36, G33, G25, G26** | **G1, G2, G3, G4, G5, G6** |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G32, SCL=G33** (Grove) | **SDA=G32, SCL=G33** (Grove) | **SDA=G9, SCL=G10** (Grove) |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G0, RX=G26** | **TX=G0, RX=G26** | **TX=G43, RX=G44** |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 2** (内蔵ブザー) | **GPIO 2** (内蔵ブザー) | **ES8311 + AW8737** (`M5.Speaker`) |
 
-### 3. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`)
-| IchigoJam 機能 | M5Atom ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール入出力 | **USB-C** (`115200bps`) | `IJUtilities` の `Echo back` は OFF 推奨 |
-| `LED n` / `WS.LED` | **GPIO 27** (SK6812) | Lite=1個、Matrix=5×5（25個）制御可 |
-| `BTN()` | **GPIO 39** | 本体ボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | **G22, G19, G23, G33, G21, G25** | `OUT 1,1` / `OUT n` / `PWM` |
-| `IN1` 〜 `IN4` | **G26, G32, G33, G25** | G26/G32 は Grove 端子 |
-| `ANA(n)` | **G33, G32, G33, G33, G32, G25** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G26, SCL=G32** | Grove 端子 I2C |
-| 外部 `UART` / `BPS` | **TX=G22, RX=G19** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+### 3. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`) — [変換基板](docs/pcb/atom_lite/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Atom ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (`115200bps`) | `IJUtilities` の `Echo back` は OFF 推奨 |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 27** (SK6812) | Lite=1個、Matrix=5×5（25個）制御可 |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 39** | 本体ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G22, G19, G23, G33, G21, G25** | `OUT 1,1` / `OUT n` / `PWM` |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G26, G32, G33, G25** | G26/G32 は Grove 端子 |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G33, G32, G33, G33, G32, G25** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G26, SCL=G32** | Grove 端子 I2C |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G19** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 4. M5AtomS3 (`m5stack:esp32:atoms3`)
-| IchigoJam 機能 | M5AtomS3 ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール / LCD | **USB-C (CDC)** / **0.85" LCD (128×128)** | `M5.DISP` 切替対応 |
-| `LED n` / `WS.LED` | **仮想 LED** | LCD 右上の丸インジケータに表示 |
-| `BTN()` | **GPIO 41** | 画面ボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | **G5, G6, G7, G8, G38, G39** | Grove (G1/G2) とは分離 |
-| `IN1` 〜 `IN4` | **G1, G2, G8, G38** | G1/G2 は Grove 端子 |
-| `ANA(n)` | **G5, G6, G5, G7, G8, G1** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G2, SCL=G1** | Grove 端子 I2C |
-| 外部 `UART` / `BPS` | **TX=G6, RX=G5** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 7** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+### 4. M5AtomS3 (`m5stack:esp32:atoms3`) — [変換基板](docs/pcb/atoms3/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5AtomS3 ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-C (CDC)** / **0.85" LCD (128×128)** | `M5.DISP` 切替対応 |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **仮想 LED** | LCD 右上の丸インジケータに表示 |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 41** | 画面ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G5, G6, G7, G8, G38, G39** | Grove (G1/G2) とは分離 |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G1, G2, G8, G38** | G1/G2 は Grove 端子 |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G5, G6, G5, G7, G8, G1** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G2, SCL=G1** | Grove 端子 I2C |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G6, RX=G5** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 7** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 5. M5Stamp Pico (`m5stack:esp32:stamp_pico`)
-| IchigoJam 機能 | M5Stamp Pico ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール入出力 | **外部 USB-UART** (`115200bps`) | G1/G3 (UART0) |
-| `LED n` / `WS.LED` | **GPIO 27** (SK6812) | 7色 / RGB フルカラー指定 |
-| `BTN()` | **GPIO 39** | オンボードボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | **G18, G19, G25, G26, G21, G22** | `OUT` / `PWM` |
-| `IN1` 〜 `IN4` | **G32, G33, G26, G36** | G36 は外部プルアップ推奨 |
-| `ANA(n)` | **G32, G33, G32, G36, G25, G26** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G32, SCL=G33** | `Wire` 経由 |
-| 外部 `UART` / `BPS` | **TX=G22, RX=G21** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 25** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+### 5. M5Stamp Pico (`m5stack:esp32:stamp_pico`) — [変換基板](docs/pcb/stamp_pico/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Stamp Pico ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **外部 USB-UART** (`115200bps`) | G1/G3 (UART0) |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 27** (SK6812) | 7色 / RGB フルカラー指定 |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 39** | オンボードボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G18, G19, G25, G26, G21, G22** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G32, G33, G26, G36** | G36 は外部プルアップ推奨 |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G32, G33, G32, G36, G25, G26** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G32, SCL=G33** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G21** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 25** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 6. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`)
-| IchigoJam 機能 | M5Stamp C3U ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール入出力 | **USB-C** (GPIO18/19) | `115200bps` USB-CDC |
-| `LED n` / `WS.LED` | **GPIO 2** (RGB LED) | 7色 / `[0]=G,[1]=R,[2]=B` フルカラー |
-| `BTN()` | **GPIO 9** | オンボード中央ボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | **G0, G1, G3, G4, G5, G6** | `OUT` / `PWM` |
-| `IN1` 〜 `IN4` | **G7, G10, G4, G5** | 内部プルアップ入力 |
-| `ANA(n)` | **G0, G1, G3, G4, G5** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G8, SCL=G10** | `Wire` 経由 |
-| 外部 `UART` / `BPS` | **TX=G21, RX=G20** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+### 6. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`) — [変換基板](docs/pcb/stamp_c3u/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Stamp C3U ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (GPIO18/19) | `115200bps` USB-CDC |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 2** (RGB LED) | 7色 / `[0]=G,[1]=R,[2]=B` フルカラー |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 9** | オンボード中央ボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G0, G1, G3, G4, G5, G6** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G7, G10, G4, G5** | 内部プルアップ入力 |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G0, G1, G3, G4, G5** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G8, SCL=G10** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G21, RX=G20** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3`)
-| IchigoJam 機能 | M5Stamp S3 / S3A ピン | 仕様・備考 |
-| :--- | :--- | :--- |
-| コンソール入出力 | **USB-C (CDC)** (`115200bps`) | S3 / S3A 共通バイナリ対応 |
-| `LED n` / `WS.LED` | **GPIO 21** (SK6812) | 7色 / RGB フルカラー指定 |
-| `BTN()` | **GPIO 0** | オンボードボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | **G1, G3, G5, G7, G9, G11** | `OUT` / `PWM` |
-| `IN1` 〜 `IN4` | **G13, G15, G7, G9** | 内部プルアップ入力 |
-| `ANA(n)` | **G1, G3, G1, G5, G7, G9** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | **SDA=G13, SCL=G15** | `Wire` 経由 |
-| 外部 `UART` / `BPS` | **TX=G43, RX=G44** | `Serial1` |
-| `BEEP` / `PLAY` | **GPIO 5** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+### 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3`) — [変換基板](docs/pcb/stamp_s3/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Stamp S3 / S3A ピン | 仕様・備考 |
+| :--- | :--- | :--- | :--- |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C (CDC)** (`115200bps`) | S3 / S3A 共通バイナリ対応 |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 21** (SK6812) | 7色 / RGB フルカラー指定 |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 0** | オンボードボタン（押下=`1`、離す=`0`） |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G1, G3, G5, G7, G9, G11** | `OUT` / `PWM` |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G13, G15, G7, G9** | 内部プルアップ入力 |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G1, G3, G1, G5, G7, G9** | 10bit (`0..1023`) |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G13, SCL=G15** | `Wire` 経由 |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G43, RX=G44** | `Serial1` |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 5** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
 ### 8. M5Cardputer（初代） / 9. M5Cardputer-Adv
-| IchigoJam 機能 | M5Cardputer（初代） | M5Cardputer-Adv |
-| :--- | :--- | :--- |
-| ビルドフラグ | `-DIJ_BOARD_CARDPUTER` | `-DIJ_BOARD_CARDPUTER_ADV` |
-| コンソール / LCD | **USB-C** / **1.14" LCD (240×135)** | **USB-C** / **1.14" LCD (240×135)** |
-| キーボード | **GPIO マトリックス** (`Fn+;/./,/` で矢印、`` Fn+` `` / `Ctrl+C` で ESC) | **I2C (TCA8418)**（操作は初代と共通） |
-| `LED n` / `WS.LED` | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) |
-| `BTN()` | **GPIO 0** | **GPIO 0** |
-| `OUT1` 〜 `OUT6` / `PWM` | **G1, G2** (Grove のみ、KBピン保護) | **G1, G2, G3, G4, G5, G6** (14P拡張+Grove) |
-| `IN1` 〜 `IN4` | **G1, G2** | **G13, G15, G1, G2** |
-| `ANA(n)` | **G1, G2** | **G1, G2, G3, G4, G5, G6** |
-| `I2CR` / `I2CW` | **SDA=G2, SCL=G1** (Grove) | **SDA=G2, SCL=G1** (Grove) |
-| 外部 `UART` / `BPS` | **TX=G43, RX=G44** | **TX=G43, RX=G44** |
-| `BEEP` / `PLAY` | **内蔵 I2S スピーカー** (`M5.Speaker`) | **ES8311 + NS4150B** (`M5.Speaker`) |
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Cardputer（初代） | M5Cardputer-Adv |
+| :--- | :--- | :--- | :--- |
+| ビルドフラグ | — | `-DIJ_BOARD_CARDPUTER` | `-DIJ_BOARD_CARDPUTER_ADV` |
+| コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-C** / **1.14" LCD (240×135)** | **USB-C** / **1.14" LCD (240×135)** |
+| キーボード | `KBD1/2` (28,26) | **GPIO マトリックス** (`Fn+;/./,/` で矢印、`` Fn+` `` / `Ctrl+C` で ESC) | **I2C (TCA8418)**（操作は初代と共通） |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 0** | **GPIO 0** |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G1, G2** (Grove のみ、KBピン保護) | **G1, G2, G3, G4, G5, G6** (14P拡張+Grove) |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G1, G2** | **G13, G15, G1, G2** |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G1, G2** | **G1, G2, G3, G4, G5, G6** |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G2, SCL=G1** (Grove) | **SDA=G2, SCL=G1** (Grove) |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G43, RX=G44** | **TX=G43, RX=G44** |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **内蔵 I2S スピーカー** (`M5.Speaker`) | **ES8311 + NS4150B** (`M5.Speaker`) |
 
 ### 10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）
-| IchigoJam 機能 | 汎用 ESP32 (`-DIJ_BOARD_GENERIC_ESP32`) | 汎用 ESP32-C3 (`-DIJ_BOARD_GENERIC_ESP32C3`) | 汎用 ESP32-S3 (`-DIJ_BOARD_GENERIC_ESP32S3`) |
-| :--- | :--- | :--- | :--- |
-| 想定ボード | ESP-WROOM-32 / DevKitC 等 | ESP32-C3 DevKitM / SuperMini / XIAO | ESP32-S3 DevKitC-1 等 |
-| コンソール入出力 | **UART0** (`115200bps`) | **USB-CDC** (`115200bps`) | **USB-CDC** (`115200bps`) |
-| `LED n` / `WS.LED` | **GPIO 2** (Active HIGH 青色LED) | **GPIO 8** (Active LOW) | **GPIO 48** (SK6812 RGB LED) |
-| `BTN()` | **GPIO 0** (BOOT ボタン) | **GPIO 9** (BOOT ボタン) | **GPIO 0** (BOOT ボタン) |
-| `OUT1` 〜 `OUT6` / `PWM` | **G13, G14, G25, G26, G27, G33** | **G0, G1, G2, G3, G6, G7** | **G4, G5, G6, G7, G15, G16** |
-| `IN1` 〜 `IN4` | **G18, G19, G23, G32** | **G4, G5, G10, G8** | **G10, G11, G12, G13** |
-| `ANA(n)` | **G34, G35, G36, G39, G32, G33** (ADC1) | **G0, G1, G2, G3, G4, G5** | **G1, G2, G3, G4, G5, G6** |
-| `I2CR` / `I2CW` | **SDA=G21, SCL=G22** | **SDA=G4, SCL=G5** | **SDA=G8, SCL=G9** |
-| 外部 `UART` / `BPS` | **TX=G17, RX=G16** | **TX=G21, RX=G20** | **TX=G17, RX=G18** |
-| `BEEP` / `PLAY` | **GPIO 25** (`OUT3` 兼用) | **GPIO 2** (`OUT3` 兼用) | **GPIO 6** (`OUT3` 兼用) |
+| IchigoJam 機能 | 本家 IchigoJam ピン | 汎用 ESP32 (`-DIJ_BOARD_GENERIC_ESP32`) | 汎用 ESP32-C3 (`-DIJ_BOARD_GENERIC_ESP32C3`) | 汎用 ESP32-S3 (`-DIJ_BOARD_GENERIC_ESP32S3`) |
+| :--- | :--- | :--- | :--- | :--- |
+| 想定ボード | — | ESP-WROOM-32 / DevKitC 等 | ESP32-C3 DevKitM / SuperMini / XIAO | ESP32-S3 DevKitC-1 等 |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **UART0** (`115200bps`) | **USB-CDC** (`115200bps`) | **USB-CDC** (`115200bps`) |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 2** (Active HIGH 青色LED) | **GPIO 8** (Active LOW) | **GPIO 48** (SK6812 RGB LED) |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 0** (BOOT ボタン) | **GPIO 9** (BOOT ボタン) | **GPIO 0** (BOOT ボタン) |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G13, G14, G25, G26, G27, G33** | **G0, G1, G2, G3, G6, G7** | **G4, G5, G6, G7, G15, G16** |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G18, G19, G23, G32** | **G4, G5, G10, G8** | **G10, G11, G12, G13** |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G34, G35, G36, G39, G32, G33** (ADC1) | **G0, G1, G2, G3, G4, G5** | **G1, G2, G3, G4, G5, G6** |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G21, SCL=G22** | **SDA=G4, SCL=G5** | **SDA=G8, SCL=G9** |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G17, RX=G16** | **TX=G21, RX=G20** | **TX=G17, RX=G18** |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 25** (`OUT3` 兼用) | **GPIO 2** (`OUT3` 兼用) | **GPIO 6** (`OUT3` 兼用) |
 
 ## LCD 表示切替コマンド（`M5.DISP`）
 LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替えられます（`?M5.DISP` で現在値取得可）。

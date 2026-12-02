@@ -158,6 +158,32 @@
   static const uint8_t kInPins[4]  = {1, 2, 0, 0};
   static const uint8_t kAnaPins[6] = {1, 2, 1, 2, 1, 2};
 
+#elif defined(IJ_BOARD_STICK_S3)
+  // M5StickS3 (ESP32-S3-PICO-1-N8R8, 1.14" 135x240 IPS LCD, ES8311 Audio, M5PM1)
+  #define IJ_BOARD_NAME      "M5StickS3"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         11
+  #define IJ_BTN_PULLUP      1
+  #define IJ_I2C_SDA         9
+  #define IJ_I2C_SCL         10
+  #define IJ_UART_TX         43
+  #define IJ_UART_RX         44
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {1, 2, 3, 4, 5, 6};
+  static const uint8_t kInPins[4]  = {7, 8, 9, 10};
+  static const uint8_t kAnaPins[6] = {1, 2, 3, 4, 5, 6};
+  #define IJ_ILI_SCK  4
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   5
+  #define IJ_ILI_CS   7
+  #define IJ_ILI_RST  3
+
 #elif defined(ARDUINO_m5stack_stamp_s3)
   // M5Stamp S3 (ESP32-S3FN8, USB-CDC, RGB LED G21, Btn G0)
   #define IJ_BOARD_NAME      "M5Stamp S3"
@@ -230,6 +256,31 @@
   #define IJ_ILI_DC   7
   #define IJ_ILI_CS   8
   #define IJ_ILI_RST  38
+
+#elif defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2)
+  // M5StickC Plus2 (ESP32-PICO-V3-02, 1.14" 135x240 LCD, Buzzer G2, Hold G4)
+  #define IJ_BOARD_NAME      "M5StickC Plus2"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL // Avoid G19 backlight conflict
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         37
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         32
+  #define IJ_I2C_SCL         33
+  #define IJ_UART_TX         0
+  #define IJ_UART_RX         26
+  #define IJ_BUZZER_PIN      2
+  static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36}; // Avoid G4 HOLD and G2 buzzer
+  static const uint8_t kInPins[4]  = {39, 36, 32, 33};
+  static const uint8_t kAnaPins[6] = {36, 32, 36, 33, 25, 26};
+  #define IJ_ILI_SCK  26
+  #define IJ_ILI_MOSI 25
+  #define IJ_ILI_DC   32
+  #define IJ_ILI_CS   33
+  #define IJ_ILI_RST  -1
 
 #elif defined(ARDUINO_m5stack_stickc_plus)
   // M5StickC Plus (ESP32-PICO-D4, 1.14" 135x240 LCD, Buzzer, Red LED)

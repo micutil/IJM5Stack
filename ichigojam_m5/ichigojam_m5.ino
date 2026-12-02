@@ -130,6 +130,12 @@ void setup() {
 #ifdef ARDUINO_m5stack_atoms3
   cfg.fallback_board = m5::board_t::board_M5AtomS3;
 #endif
+#if defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2)
+  cfg.fallback_board = m5::board_t::board_M5StickCPlus2;
+#endif
+#ifdef IJ_BOARD_STICK_S3
+  cfg.fallback_board = m5::board_t::board_M5StickS3;
+#endif
 #ifdef ARDUINO_m5stack_core
   cfg.internal_spk = false; // Use direct LEDC PWM on GPIO 25 for crisp IchigoJam tone/MML
 #endif
