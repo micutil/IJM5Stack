@@ -11,7 +11,15 @@
 #define PSG_TICK_PER_SEC 60
 #define PSG_TRUE_TONE
 
+#ifndef IJ_4K_MODE
+#define IJ_4K_MODE 0
+#endif
+
+#if IJ_4K_MODE
+#define IJB_VER_STR 1.4 4K
+#else
 #define IJB_VER_STR 1.4
+#endif
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 RISC-V)\n"
 #elif defined(ARDUINO_m5stack_stamp_s3)

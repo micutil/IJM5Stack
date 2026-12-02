@@ -14,7 +14,11 @@
 #define SIZE_RAM_PCG (SIZE_PCG * 8) // 0x100
 #define SIZE_RAM_VAR ((102 + 26) * 2) // 0x100
 #define SIZE_RAM_VRAM (32 * 24) // 0x300
+#if IJ_4K_MODE
+#define SIZE_RAM_LIST (4096 + 2) // 0x1002
+#else
 #define SIZE_RAM_LIST (1024 + 2) // 0x402
+#endif
 //#define SIZE_RAM_KEYBUF 32 // 1.1b14 16->32
 //#define SIZE_RAM_KEYBUF 128 // 1.2b9 32->128, 1.2b56 130にしたい
 //#define SIZE_RAM_KEYBUF 66 // 1.2.3 128だった -> 1.2b57 64 (62文字) -> 1.3b2 66 (64文字)

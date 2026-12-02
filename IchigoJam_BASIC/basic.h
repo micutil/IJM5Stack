@@ -19,10 +19,16 @@
 #define IJB_ERR_RETURN() return
 #endif
 
+#if IJ_4K_MODE
+#define IJB_SIZEOF_LIST (4096 + 2) // uint8
+#define IJB_SIZEOF_VAR 26 // uint16 A-Z
+#define IJB_SIZEOF_ARRAY 1024 // uint16 extended array [0]..[1023]
+#else
 #define IJB_SIZEOF_LIST (1024 + 2) // uint8
 
 #define IJB_SIZEOF_VAR 26 // uint16 A-Z
 #define IJB_SIZEOF_ARRAY 102 // uint16 0.9.9-rc6 (101 -> 102)
+#endif
 #define IJB_SIZEOF_GOSUB_STACK 30 // call stack size for GOSUB/RETURN // 1.2b13 10->30  16*4=64byte -> 36*2=72 (+8byte)
 #define IJB_SIZEOF_FOR_STACK 6 // call stack size for FOR/NEXT // 1.2b10 4->6
 
@@ -242,6 +248,21 @@ Token bklasttoken;
 
 //int16 var[IJB_SIZEOF_ARRAY + IJB_SIZEOF_VAR];		// 変数 [0]-[IJB_SIZEOF_ARRAY-1], A-Z
 int16* const var = (int16*)RAM_VAR;
+#if IJ_4K_MODE
+static int16 ram_extvar[IJB_SIZEOF_ARRAY - 102];
+static inline int16* ij_var_ptr(int idx) {
+	if (idx >= IJB_SIZEOF_ARRAY) {
+		return &var[102 + (idx - IJB_SIZEOF_ARRAY)];
+	}
+	if (idx >= 102) {
+		return &ram_extvar[idx - 102];
+	}
+	return &var[idx];
+}
+#define IJ_VAR(idx) (*ij_var_ptr(idx))
+#else
+#define IJ_VAR(idx) (var[idx])
+#endif
 
 
 /*
@@ -434,7 +455,12 @@ static int16 token_expression5();
 // basic ----------------------------------------------------------------
 
 static void basic_clearVars() {
+#if IJ_4K_MODE
+	memclear((uint8*)var, (102 + IJB_SIZEOF_VAR) * 2);
+	memclear((uint8*)ram_extvar, sizeof(ram_extvar));
+#else
 	memclear((uint8*)var, (IJB_SIZEOF_ARRAY + IJB_SIZEOF_VAR) * 2);
+#endif
 }
 S_INLINE void basic_init() {
 	basic_clearVars();
@@ -1262,9 +1288,9 @@ static int16 token_expression5() {
 		case TOKEN_NUMBER:
 			return t.value;
 		case TOKEN_VAR:
-			return var[t.value];
+			return IJ_VAR(t.value);
 		case TOKEN_ARRAY:
-			return var[token_getArrayIndex()];
+			return IJ_VAR(token_getArrayIndex());
 		case TOKEN_PAREN_B: {
 			int16 v = token_expression();
 			IJB_ERR_CHKB();
@@ -1710,7 +1736,7 @@ int command_let2(int v) {
 	if (bootflg)
 		value = 0;
 #endif
-	return var[v] = value;
+	return IJ_VAR(v) = value;
 }
 void command_if() {
 	int b = token_expression();
@@ -1846,24 +1872,24 @@ void command_next() {
 	}
 	token_end();
 
-	if (var[v] == to) {
+	if (IJ_VAR(v) == to) {
 		pc = bkpc;
 		_g.nforstack--;
 		return;
 	} else {
 		if (ival <= to) {
-			if ((int16)(var[v] + step) > to) {
+			if ((int16)(IJ_VAR(v) + step) > to) {
 				pc = bkpc;
 				_g.nforstack--;
 				return;
 			}
-		} else if ((int16)(var[v] + step) < to) {
+		} else if ((int16)(IJ_VAR(v) + step) < to) {
 			pc = bkpc;
 			_g.nforstack--;
 			return;
 		}
 	}
-	var[v] += step;
+	IJ_VAR(v) += step;
 }
 S_INLINE void command_goto() {
 	int n = token_expression(); // 式だとrenumで都合が悪い
@@ -1914,7 +1940,7 @@ S_INLINE void command_return() {
 }
 S_INLINE void command_cont() {
 	token_end();
-	if (pc < list || pc >= list + 1026) {
+	if (pc < list || pc >= list + IJB_SIZEOF_LIST) {
 		pc = pcbreak;
 	}
 	if (pc >= list) {

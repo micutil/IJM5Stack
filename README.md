@@ -334,6 +334,12 @@ arduino-cli compile \
   .
 ```
 
+### ビルドオプション（1K / 4K・外付け ILI9341 の 4 パターン）
+`compiler.c.extra_flags` / `compiler.cpp.extra_flags` に以下を追加してビルドし分けられます：
+- **`-DIJ_4K_MODE=1`**（4K 拡張版）：プログラム領域を **4096 バイト（4KB）**、配列を **`[0]`〜`[1023]`（1024 個）** に拡張し、`SAVE 0〜9` / `LOAD 0〜9` の保存先を内蔵 SPIFFS（`/slots/slot0.bin`〜）に切り替えます（`#700` PCG・`#800` 変数・`#900` VRAM の互換アドレスは維持されます）。
+- **`-DIJ_EXT_ILI9341=1`**（外付け液晶版）：外付け ILI9341（SPI 320×240）へ出力します。
+- 両方を同時に指定（`-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1`）することで、**1K / 1K+ILI9341 / 4K / 4K+ILI9341** の 4 パターンを作成できます。
+
 ## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
 [MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換機能拡張版）をファームウェアに内蔵しており、IchigoJam BASIC から `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。
 

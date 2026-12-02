@@ -1,7 +1,11 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <Wire.h>
+#include <SPIFFS.h>
 #include "board_config.h"
+#ifndef IJ_4K_MODE
+#define IJ_4K_MODE 0
+#endif
 #include "ij_micjack.h"
 #if IJ_HAS_LCD
 #include <M5Unified.h>
@@ -437,15 +441,48 @@ extern "C" {
   }
 
   int ij_nvs_save(int n, const uint8_t* list, int size) {
+#if IJ_4K_MODE
+    if (SPIFFS.begin(true)) {
+      SPIFFS.mkdir("/slots");
+      char path[24];
+      snprintf(path, sizeof(path), "/slots/slot%d.bin", n);
+      File f = SPIFFS.open(path, "w");
+      if (f) {
+        size_t written = f.write(list, (size_t)size);
+        f.close();
+        if (written == (size_t)size) return 0;
+      }
+    }
+    return -1;
+#else
     char key[16];
     snprintf(key, sizeof(key), "slot%d", n);
     if (!g_prefs.begin("ichigojam", false)) return -1;
     size_t written = g_prefs.putBytes(key, list, (size_t)size);
     g_prefs.end();
     return (written == (size_t)size) ? 0 : -1;
+#endif
   }
 
   int ij_nvs_load(int n, uint8_t* list, int max_size) {
+#if IJ_4K_MODE
+    if (SPIFFS.begin(true)) {
+      char path[24];
+      snprintf(path, sizeof(path), "/slots/slot%d.bin", n);
+      if (SPIFFS.exists(path)) {
+        File f = SPIFFS.open(path, "r");
+        if (f) {
+          size_t len = f.size();
+          if (len > 0 && (int)len <= max_size) {
+            size_t read_len = f.read(list, len);
+            f.close();
+            return (int)read_len;
+          }
+          f.close();
+        }
+      }
+    }
+#endif
     char key[16];
     snprintf(key, sizeof(key), "slot%d", n);
     if (!g_prefs.begin("ichigojam", true)) return -1;
