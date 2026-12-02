@@ -71,6 +71,13 @@
 | [`MJ DELETE`](#mj-delete) | SPIFFS (`/files/`) のプログラム削除 | ✅ 対応 |
 | [`MJ FILES`](#mj-files) | 保存済みプログラムをリスト表示 | ✅ 対応 |
 | [`MJ DIR`](#mj-dir) | 保存済みファイル名一覧を表示 | ✅ 対応 |
+| [`MJ SDINIT`](#mj-sdinit) | microSD カードを初期化・容量表示 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDSAVE`](#mj-sdsave) | microSD にプログラム保存 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDLOAD`](#mj-sdload) | microSD からプログラム読込 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDDIR` (`MJ SDFILES`)](#mj-sddir-mj-sdfiles) | microSD のファイル一覧表示 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDDEL` (`MJ SDDELETE`)](#mj-sddel-mj-sddelete) | microSD のファイルを削除 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDWRITE`](#mj-sdwrite) | microSD へ 1 行テキスト追記 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
+| [`MJ SDREAD`](#mj-sdread) | microSD からテキスト読出 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
 
 ### 5. RTC / NTP 時刻同期・その他
 | コマンド | 概要 | `ichigojam-m5stack` 対応 |
@@ -417,3 +424,42 @@
 - **`ichigojam-m5stack`**: 🆕✅ 対応
 - **書式**: `?"BJ FORGET"` / `?"BJ F"` / `?"BJ CLR"`
 - **解説**: BLE キーボードを切断し、NVS に保存されたペアリングアドレスを消去します。
+
+---
+
+### MJ SDINIT
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDINIT"`
+- **解説**: microSD カードを初期化（または再マウント）し、カード容量を `'SD OK (<MB>MB)` として返します。
+
+### MJ SDSAVE
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDSAVE [<番号|ファイル名>]"`（省略時は `0` → `/0.txt`）
+- **例**: `?"MJ SDSAVE game"`（`/game.txt` へ保存）/ `?"MJ SDSAVE /bas/test.bas"`
+- **解説**: 現在の BASIC プログラムを microSD カードにテキスト形式で保存します（拡張子省略時は `.txt`）。
+
+### MJ SDLOAD
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDLOAD [<番号|ファイル名>]"`（省略時は `0`）
+- **解説**: microSD カードからプログラムを読み込み、`NEW` してから展開します。
+
+### MJ SDDIR (`MJ SDFILES`)
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDDIR [<パス>]"` / `?"MJ SDFILES [<パス>]"`（省略時は `/`）
+- **解説**: microSD カード内のファイル・ディレクトリ一覧とサイズを表示します。
+
+### MJ SDDEL (`MJ SDDELETE`)
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDDEL [<番号|ファイル名>]"` / `?"MJ SDDELETE [<番号|ファイル名>]"`
+- **解説**: microSD カード上の指定ファイルを削除します。
+
+### MJ SDWRITE
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDWRITE <ファイル名> <テキスト>"`
+- **例**: `?"MJ SDWRITE log.csv ";A;",";B`
+- **解説**: microSD カードの指定ファイル末尾に 1 行テキストを追記します（データロガー用途に最適）。
+
+### MJ SDREAD
+- **`ichigojam-m5stack`**: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）
+- **書式**: `?"MJ SDREAD <ファイル名>"`
+- **解説**: microSD カードの指定ファイル内容を `'` コメント行として 1 行ずつ返します（`NEW` せずにプログラムから `INPUT` / `INKEY()` で読み取れます）。

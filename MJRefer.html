@@ -147,6 +147,13 @@
 <tr><td><a href="#mj-delete"><code>MJ DELETE</code></a></td><td>SPIFFS (<code>/files/</code>) のプログラム削除</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-files"><code>MJ FILES</code></a></td><td>保存済みプログラムをリスト表示</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-dir"><code>MJ DIR</code></a></td><td>保存済みファイル名一覧を表示</td><td>✅ 対応</td></tr>
+<tr><td><a href="#mj-sdinit"><code>MJ SDINIT</code></a></td><td>microSD カードを初期化・容量表示</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdsave"><code>MJ SDSAVE</code></a></td><td>microSD にプログラム保存</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdload"><code>MJ SDLOAD</code></a></td><td>microSD からプログラム読込</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sddir-mj-sdfiles"><code>MJ SDDIR</code> (<code>MJ SDFILES</code>)</a></td><td>microSD のファイル一覧表示</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sddel-mj-sddelete"><code>MJ SDDEL</code> (<code>MJ SDDELETE</code>)</a></td><td>microSD のファイルを削除</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdwrite"><code>MJ SDWRITE</code></a></td><td>microSD へ 1 行テキスト追記</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#mj-sdread"><code>MJ SDREAD</code></a></td><td>microSD からテキスト読出</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
 </tbody></table>
 <h3 id="5-rtc-ntp-時刻同期その他">5. RTC / NTP 時刻同期・その他</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>ichigojam-m5stack</code> 対応</th></tr></thead><tbody>
@@ -541,6 +548,51 @@
 <li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応</li>
 <li><strong>書式</strong>: <code>?&quot;BJ FORGET&quot;</code> / <code>?&quot;BJ F&quot;</code> / <code>?&quot;BJ CLR&quot;</code></li>
 <li><strong>解説</strong>: BLE キーボードを切断し、NVS に保存されたペアリングアドレスを消去します。</li>
+</ul>
+<hr />
+<h3 id="mj-sdinit">MJ SDINIT</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDINIT&quot;</code></li>
+<li><strong>解説</strong>: microSD カードを初期化（または再マウント）し、カード容量を <code>&#x27;SD OK (&lt;MB&gt;MB)</code> として返します。</li>
+</ul>
+<h3 id="mj-sdsave">MJ SDSAVE</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDSAVE [&lt;番号|ファイル名&gt;]&quot;</code>（省略時は <code>0</code> → <code>/0.txt</code>）</li>
+<li><strong>例</strong>: <code>?&quot;MJ SDSAVE game&quot;</code>（<code>/game.txt</code> へ保存）/ <code>?&quot;MJ SDSAVE /bas/test.bas&quot;</code></li>
+<li><strong>解説</strong>: 現在の BASIC プログラムを microSD カードにテキスト形式で保存します（拡張子省略時は <code>.txt</code>）。</li>
+</ul>
+<h3 id="mj-sdload">MJ SDLOAD</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDLOAD [&lt;番号|ファイル名&gt;]&quot;</code>（省略時は <code>0</code>）</li>
+<li><strong>解説</strong>: microSD カードからプログラムを読み込み、<code>NEW</code> してから展開します。</li>
+</ul>
+<h3 id="mj-sddir-mj-sdfiles">MJ SDDIR (<code>MJ SDFILES</code>)</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDDIR [&lt;パス&gt;]&quot;</code> / <code>?&quot;MJ SDFILES [&lt;パス&gt;]&quot;</code>（省略時は <code>/</code>）</li>
+<li><strong>解説</strong>: microSD カード内のファイル・ディレクトリ一覧とサイズを表示します。</li>
+</ul>
+<h3 id="mj-sddel-mj-sddelete">MJ SDDEL (<code>MJ SDDELETE</code>)</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDDEL [&lt;番号|ファイル名&gt;]&quot;</code> / <code>?&quot;MJ SDDELETE [&lt;番号|ファイル名&gt;]&quot;</code></li>
+<li><strong>解説</strong>: microSD カード上の指定ファイルを削除します。</li>
+</ul>
+<h3 id="mj-sdwrite">MJ SDWRITE</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDWRITE &lt;ファイル名&gt; &lt;テキスト&gt;&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ SDWRITE log.csv &quot;;A;&quot;,&quot;;B</code></li>
+<li><strong>解説</strong>: microSD カードの指定ファイル末尾に 1 行テキストを追記します（データロガー用途に最適）。</li>
+</ul>
+<h3 id="mj-sdread">MJ SDREAD</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ SDREAD &lt;ファイル名&gt;&quot;</code></li>
+<li><strong>解説</strong>: microSD カードの指定ファイル内容を <code>&#x27;</code> コメント行として 1 行ずつ返します（<code>NEW</code> せずにプログラムから <code>INPUT</code> / <code>INKEY()</code> で読み取れます）。</li>
 </ul>
   </div>
 </body>

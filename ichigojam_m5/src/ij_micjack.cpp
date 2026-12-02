@@ -1,6 +1,7 @@
 #include "ij_micjack.h"
 #include "ij_ble_kbd.h"
 #include "ij_web_assets.h"
+#include "board_config.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
@@ -10,6 +11,13 @@
 #include <SPIFFS.h>
 #include <Preferences.h>
 #include <time.h>
+#if defined(IJ_SD_CS_PIN)
+#include <SPI.h>
+#include <SD.h>
+#if IJ_HAS_LCD
+#include <M5Unified.h>
+#endif
+#endif
 
 extern "C" {
   void ij_push_key(unsigned char ch);
@@ -43,10 +51,12 @@ static uint16_t g_mj_port_override = 0;
 static int g_mj_spw_char = 0;
 static int g_mj_spw_line = 0;
 
-// SPIFFS save capture state
+// SPIFFS / SD save capture state
 static bool g_spiffs_ready = false;
+static bool g_sd_ready = false;
 static bool g_mj_saving = false;
 static bool g_mj_save_started = false;
+static bool g_mj_save_to_sd = false;
 static String g_mj_save_path;
 static String g_mj_save_buf;
 
@@ -96,6 +106,51 @@ static bool ensure_spiffs(void) {
   }
   return g_spiffs_ready;
 }
+
+#if defined(IJ_SD_CS_PIN)
+#if defined(IJ_SD_DEDICATED_SPI)
+static SPIClass g_sd_spi(HSPI);
+#endif
+
+static void sd_wait_display(void) {
+#if IJ_HAS_LCD
+  M5.Display.waitDisplay();
+#endif
+}
+
+static bool ensure_sd(bool force_reinit = false) {
+  if (force_reinit && g_sd_ready) {
+    SD.end();
+    g_sd_ready = false;
+  }
+  if (!g_sd_ready) {
+    sd_wait_display();
+#if defined(IJ_SD_DEDICATED_SPI)
+    g_sd_spi.begin(IJ_SD_SCK_PIN, IJ_SD_MISO_PIN, IJ_SD_MOSI_PIN, IJ_SD_CS_PIN);
+    g_sd_ready = SD.begin(IJ_SD_CS_PIN, g_sd_spi, 20000000);
+#else
+    g_sd_ready = SD.begin(IJ_SD_CS_PIN, SPI, 20000000);
+#endif
+    if (!g_sd_ready) {
+      mj_reply_comment("ERR: SD NOT FOUND");
+    }
+  }
+  return g_sd_ready;
+}
+
+static String resolve_sd_path(const String& rawName) {
+  String n = rawName;
+  n.trim();
+  if (n.length() == 0) n = "0";
+  if (!n.startsWith("/")) n = "/" + n;
+  int slash = n.lastIndexOf('/');
+  String base = (slash >= 0) ? n.substring(slash + 1) : n;
+  if (base.indexOf('.') < 0) {
+    n += ".txt";
+  }
+  return n;
+}
+#endif
 
 static void ensure_wifi_sta(void) {
   if (WiFi.getMode() != WIFI_STA && WiFi.getMode() != WIFI_AP_STA) {
@@ -589,9 +644,28 @@ static void mj_handle_command(const String& cmd_raw) {
       return;
     }
     if (cmd == "OK") {
+      bool to_sd = g_mj_save_to_sd;
       g_mj_saving = false;
       g_mj_save_started = false;
-      if (ensure_spiffs()) {
+      g_mj_save_to_sd = false;
+      if (to_sd) {
+#if defined(IJ_SD_CS_PIN)
+        if (ensure_sd()) {
+          sd_wait_display();
+          File f = SD.open(g_mj_save_path.c_str(), FILE_WRITE);
+          if (f) {
+            f.print(g_mj_save_buf);
+            int sz = g_mj_save_buf.length();
+            f.close();
+            mj_reply_comment("SD SAVED " + g_mj_save_path + " (" + String(sz) + "B)");
+          } else {
+            mj_reply_comment("ERR: SD SAVE FAIL");
+          }
+        }
+#else
+        mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+      } else if (ensure_spiffs()) {
         SPIFFS.mkdir("/files");
         File f = SPIFFS.open(g_mj_save_path.c_str(), "w");
         if (f) {
@@ -1059,6 +1133,142 @@ static void mj_handle_command(const String& cmd_raw) {
         root.close();
       }
     }
+  } else if (argU == "SDINIT") {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd(true)) {
+      uint64_t mb = SD.cardSize() / (1024ULL * 1024ULL);
+      mj_reply_comment("SD OK (" + String((uint32_t)mb) + "MB)");
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "SDSAVE" || argU.startsWith("SDSAVE ") || (argU.startsWith("SDSAVE") && isDigit(argU[6]))) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      String name = (argU.length() > 6) ? arg.substring(6) : "0";
+      g_mj_save_path = resolve_sd_path(name);
+      g_mj_save_buf = "";
+      g_mj_save_started = false;
+      g_mj_save_to_sd = true;
+      g_mj_saving = true;
+      mj_reply_line("LIST");
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "SDLOAD" || argU.startsWith("SDLOAD ") || (argU.startsWith("SDLOAD") && isDigit(argU[6]))) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      String name = (argU.length() > 6) ? arg.substring(6) : "0";
+      String path = resolve_sd_path(name);
+      sd_wait_display();
+      File f = SD.open(path.c_str(), FILE_READ);
+      if (!f && !name.startsWith("/")) {
+        String alt = "/files" + path;
+        f = SD.open(alt.c_str(), FILE_READ);
+      }
+      if (f && !f.isDirectory()) {
+        mj_reply_line("NEW");
+        String content = f.readString();
+        f.close();
+        mj_reply_raw(content.c_str());
+        if (!content.endsWith("\n")) ij_push_key('\n');
+      } else {
+        if (f) f.close();
+        mj_reply_comment("ERR: SD NOT FOUND");
+      }
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "SDDEL" || argU.startsWith("SDDEL ") || (argU.startsWith("SDDEL") && isDigit(argU[5])) ||
+             argU == "SDDELETE" || argU.startsWith("SDDELETE ") || (argU.startsWith("SDDELETE") && isDigit(argU[8]))) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      int off = argU.startsWith("SDDELETE") ? 8 : 5;
+      String name = (argU.length() > off) ? arg.substring(off) : "0";
+      String path = resolve_sd_path(name);
+      sd_wait_display();
+      bool ok = SD.remove(path.c_str());
+      mj_reply_comment(ok ? ("SD DELETED " + path) : "ERR: SD NOT FOUND");
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "SDDIR" || argU.startsWith("SDDIR") || argU == "SDFILES" || argU.startsWith("SDFILES")) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      int off = argU.startsWith("SDFILES") ? 7 : 5;
+      String dir = (argU.length() > off) ? arg.substring(off) : "/";
+      dir.trim();
+      if (dir.length() == 0) dir = "/";
+      if (!dir.startsWith("/")) dir = "/" + dir;
+      sd_wait_display();
+      File root = SD.open(dir.c_str());
+      if (root && root.isDirectory()) {
+        File f = root.openNextFile();
+        while (f) {
+          if (f.isDirectory()) {
+            mj_reply_comment(String(f.name()) + "/");
+          } else {
+            mj_reply_comment(String(f.name()) + " (" + String(f.size()) + "B)");
+          }
+          f.close();
+          f = root.openNextFile();
+        }
+        root.close();
+      } else {
+        if (root) root.close();
+        mj_reply_comment("ERR: SD DIR NOT FOUND");
+      }
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU.startsWith("SDWRITE ")) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      String rest = arg.substring(8);
+      rest.trim();
+      int sp = rest.indexOf(' ');
+      String name = (sp >= 0) ? rest.substring(0, sp) : rest;
+      String txt = (sp >= 0) ? rest.substring(sp + 1) : "";
+      String path = resolve_sd_path(name);
+      sd_wait_display();
+      File f = SD.open(path.c_str(), FILE_APPEND);
+      if (f) {
+        f.println(txt);
+        f.close();
+        mj_reply_comment("SD WROTE " + path);
+      } else {
+        mj_reply_comment("ERR: SD WRITE FAIL");
+      }
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "SDREAD" || argU.startsWith("SDREAD ")) {
+#if defined(IJ_SD_CS_PIN)
+    if (ensure_sd()) {
+      String name = (argU.length() > 7) ? arg.substring(7) : "0";
+      String path = resolve_sd_path(name);
+      sd_wait_display();
+      File f = SD.open(path.c_str(), FILE_READ);
+      if (f && !f.isDirectory()) {
+        while (f.available()) {
+          String line = f.readStringUntil('\n');
+          line.replace("\r", "");
+          mj_reply_comment(line);
+        }
+        f.close();
+      } else {
+        if (f) f.close();
+        mj_reply_comment("ERR: SD NOT FOUND");
+      }
+    }
+#else
+    mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
   } else if (argU == "SETRTC" || argU.startsWith("SETRTC ")) {
     if (WiFi.status() != WL_CONNECTED) {
       mj_reply_comment("ERR: WiFi not connected");

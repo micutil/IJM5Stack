@@ -135,6 +135,11 @@
   #define IJ_ILI_DC   5
   #define IJ_ILI_CS   13
   #define IJ_ILI_RST  15
+  #define IJ_SD_CS_PIN       12
+  #define IJ_SD_SCK_PIN      40
+  #define IJ_SD_MISO_PIN     39
+  #define IJ_SD_MOSI_PIN     14
+  #define IJ_SD_DEDICATED_SPI 1
 
 #elif defined(IJ_BOARD_CARDPUTER) || defined(ARDUINO_m5stack_cardputer)
   // M5Cardputer (Stamp-S3, 240x135 LCD, GPIO Matrix Keyboard, I2S Speaker, Grove Port.A)
@@ -157,6 +162,11 @@
   static const uint8_t kOutPins[6] = {1, 2, 1, 2, 1, 2}; // Avoid keyboard matrix pins
   static const uint8_t kInPins[4]  = {1, 2, 0, 0};
   static const uint8_t kAnaPins[6] = {1, 2, 1, 2, 1, 2};
+  #define IJ_SD_CS_PIN       12
+  #define IJ_SD_SCK_PIN      40
+  #define IJ_SD_MISO_PIN     39
+  #define IJ_SD_MOSI_PIN     14
+  #define IJ_SD_DEDICATED_SPI 1
 
 #elif defined(IJ_BOARD_STICK_S3)
   // M5StickS3 (ESP32-S3-PICO-1-N8R8, 1.14" 135x240 IPS LCD, ES8311 Audio, M5PM1)
@@ -333,6 +343,10 @@
   #define IJ_ILI_DC   7
   #define IJ_ILI_CS   8
   #define IJ_ILI_RST  9
+  #define IJ_SD_CS_PIN       4
+  #define IJ_SD_SCK_PIN      36
+  #define IJ_SD_MISO_PIN     35
+  #define IJ_SD_MOSI_PIN     37
 
 #elif defined(IJ_BOARD_CORE2) || defined(ARDUINO_m5stack_core2)
   // M5Stack Core2 (ESP32, 2.0" 320x240 LCD, Touch BtnA/B/C, NS4168 I2S Speaker)
@@ -352,14 +366,15 @@
   #define IJ_UART_RX         13
   #define IJ_BUZZER_PIN      -1
   #define IJ_USE_M5_SPEAKER  1
-  static const uint8_t kOutPins[6] = {26, 25, 27, 19, 13, 14}; // Avoid I2S(0,2,12) & LCD/SD(4,5,18,23,38)
+  static const uint8_t kOutPins[6] = {26, 25, 27, 32, 13, 14}; // Avoid I2S(0,2,12), SD/LCD(4,5,18,19,23,38)
   static const uint8_t kInPins[4]  = {35, 36, 35, 36};         // IN1/2=Touch BtnB/C, IN3/4=G35/G36
   static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 25};
-  #define IJ_ILI_SCK  19
+  #define IJ_ILI_SCK  33
   #define IJ_ILI_MOSI 27
   #define IJ_ILI_DC   25
   #define IJ_ILI_CS   26
   #define IJ_ILI_RST  13
+  #define IJ_SD_CS_PIN       4
 
 #elif defined(ARDUINO_m5stack_core)
   // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
@@ -385,6 +400,7 @@
   #define IJ_ILI_DC   26
   #define IJ_ILI_CS   5
   #define IJ_ILI_RST  13
+  #define IJ_SD_CS_PIN       4
 
 #elif defined(IJ_BOARD_ATOM_ECHO)
   // M5Atom Echo (ESP32-PICO-D4, Built-in I2S Speaker G19/G22/G33, RGB LED G27, Btn G39)
