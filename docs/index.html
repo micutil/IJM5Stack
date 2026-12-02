@@ -230,6 +230,30 @@
           <span class="opt-name">M5Atom Echo</span>
           <span class="opt-desc">ESP32 / 内蔵I2Sスピーカー / RGB LED</span>
         </button>
+        <button class="opt-btn" data-board="m5stickc_plus">
+          <span class="opt-name">M5StickC Plus</span>
+          <span class="opt-desc">ESP32 / 1.14" LCD / ブザー / 赤LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5atom">
+          <span class="opt-name">M5Atom Lite / Matrix</span>
+          <span class="opt-desc">ESP32 / SK6812 (1個 / 5×5) / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5atoms3">
+          <span class="opt-name">M5AtomS3</span>
+          <span class="opt-desc">ESP32-S3 / 0.85" 128×128 LCD / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_c3u">
+          <span class="opt-name">M5Stamp C3U</span>
+          <span class="opt-desc">ESP32-C3 / USB-CDC / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_c3">
+          <span class="opt-name">M5Stamp C3 (初代)</span>
+          <span class="opt-desc">ESP32-C3 / USB-UART / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_pico">
+          <span class="opt-name">M5Stamp Pico</span>
+          <span class="opt-desc">ESP32 / 外付けUART / 超小型</span>
+        </button>
       </div>
     </div>
 
@@ -338,7 +362,13 @@
       m5stick_s3: "M5StickS3",
       m5stack_core2: "M5Stack Core2",
       m5stack_cores3: "M5Stack CoreS3",
-      m5atom_echo: "M5Atom Echo"
+      m5atom_echo: "M5Atom Echo",
+      m5stickc_plus: "M5StickC Plus",
+      m5atom: "M5Atom Lite / Matrix",
+      m5atoms3: "M5AtomS3",
+      m5stamp_c3u: "M5Stamp C3U",
+      m5stamp_c3: "M5Stamp C3 (初代)",
+      m5stamp_pico: "M5Stamp Pico"
     };
 
     const BOOT_GUIDES = {
@@ -350,7 +380,13 @@
       m5stick_s3: "M5StickS3 で接続できない場合は、本体の G0（または側面ボタン）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は再起動してください。",
       m5stack_core2: "M5Stack Core2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
       m5stack_cores3: "M5Stack CoreS3 で接続できない場合は、リセットボタンを長押し（緑LED点灯＝ダウンロードモード）してから USB-C 接続して実行してください。",
-      m5atom_echo: "M5Atom Echo は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。"
+      m5atom_echo: "M5Atom Echo は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stickc_plus: "M5StickC Plus は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5atom: "M5Atom Lite / Matrix は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5atoms3: "M5AtomS3 で接続できない場合は、側面リセットボタンを長押し（緑LED点灯）してから USB-C 接続して実行してください。",
+      m5stamp_c3u: "M5Stamp C3U で接続できない場合は、中央ボタン（G9）を押しながら USB-C を挿してダウンロードモードにして実行してください。",
+      m5stamp_c3: "M5Stamp C3（初代）は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stamp_pico: "M5Stamp Pico は外付け USB-UART 変換器（3.3V）を G1/G3/GND/3V3 に接続し、G0 を GND に落として起動して書き込んでください。"
     };
 
     const WIRING = {
@@ -381,6 +417,30 @@
       m5stack_cores3: [
         ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G5"],
         ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G9"]
+      ],
+      m5stickc_plus: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5atom: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G22"],
+        ["MOSI (SDI)", "G19"], ["DC (RS)", "G23"], ["CS", "G33"], ["RST", "G21"]
+      ],
+      m5atoms3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G5"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G38"]
+      ],
+      m5stamp_c3u: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stamp_c3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stamp_pico: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
+        ["MOSI (SDI)", "G26"], ["DC (RS)", "G21"], ["CS", "G22"], ["RST", "G25"]
       ]
     };
 
