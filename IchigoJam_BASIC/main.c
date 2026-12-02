@@ -98,11 +98,14 @@ STATIC void IJB_input(char** line) {
 	int8 ox = _g.cursorx;
 	int8 oy = _g.cursory;
 	for (;;) {
-		if (stopExecute()) {
+		if (_g.key_flg_esc) {
 //			screen_putc('\n');
 			break;
 		}
 		int key = key_getKey();
+		if (_g.key_flg_esc) {
+			break;
+		}
 //		IJB_random(1);
 		if (key == '\n') {
 			*line = (char*)(vram + ox + SCREEN_W * oy);

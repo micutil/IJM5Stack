@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+import json
+import os
+import subprocess
+import sys
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SKETCH_DIR = os.path.join(REPO_ROOT, "ichigojam_m5")
+DOCS_DIR = os.path.join(REPO_ROOT, "docs")
+FW_DIR = os.path.join(DOCS_DIR, "firmware")
+MANIFEST_DIR = os.path.join(DOCS_DIR, "manifests")
+
+BOOT_APP0 = "/Users/micono/Library/Arduino15/packages/m5stack/hardware/esp32/2.0.9/tools/partitions/boot_app0.bin"
+
+INC_FLAGS = (
+    f"-DC99 "
+    f"-I{os.path.join(SKETCH_DIR, 'src')} "
+    f"-I{os.path.join(REPO_ROOT, 'IchigoJam_BASIC')} "
+    f"-I{os.path.join(REPO_ROOT, 'console', 'src')}"
+)
+
+VARIANTS = [
+    # M5Stack Core (ESP32) - 4 variants
+    {
+        "id": "m5stack_core_1k",
+        "board": "M5Stack Core",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
+        "flags": "",
+        "boot_offset": 0x1000,
+        "name": "IchigoJam BASIC 1.4 (1K) for M5Stack Core",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "m5stack_core_1k_ili9341",
+        "board": "M5Stack Core",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
+        "flags": "-DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x1000,
+        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stack Core",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "m5stack_core_4k",
+        "board": "M5Stack Core",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
+        "flags": "-DIJ_4K_MODE=1",
+        "boot_offset": 0x1000,
+        "name": "IchigoJam BASIC 1.4 (4K) for M5Stack Core",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "m5stack_core_4k_ili9341",
+        "board": "M5Stack Core",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
+        "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x1000,
+        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stack Core",
+        "version": "1.4-4K-LCD",
+    },
+    # M5StampS3 (ESP32-S3) - 4 variants
+    {
+        "id": "m5stamp_s3_1k",
+        "board": "M5StampS3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (1K) for M5StampS3",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "m5stamp_s3_1k_ili9341",
+        "board": "M5StampS3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StampS3",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "m5stamp_s3_4k",
+        "board": "M5StampS3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_4K_MODE=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (4K) for M5StampS3",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "m5stamp_s3_4k_ili9341",
+        "board": "M5StampS3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StampS3",
+        "version": "1.4-4K-LCD",
+    },
+    # M5Cardputer (ESP32-S3) - 2 variants (no external ILI9341)
+    {
+        "id": "m5cardputer_1k",
+        "board": "M5Cardputer",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (1K) for M5Cardputer",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "m5cardputer_4k",
+        "board": "M5Cardputer",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER -DIJ_4K_MODE=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (4K) for M5Cardputer",
+        "version": "1.4-4K",
+    },
+    # M5Cardputer-Adv (ESP32-S3) - 4 variants
+    {
+        "id": "m5cardputer_adv_1k",
+        "board": "M5Cardputer-Adv",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER_ADV",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (1K) for M5Cardputer-Adv",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "m5cardputer_adv_1k_ili9341",
+        "board": "M5Cardputer-Adv",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Cardputer-Adv",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "m5cardputer_adv_4k",
+        "board": "M5Cardputer-Adv",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_4K_MODE=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (4K) for M5Cardputer-Adv",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "m5cardputer_adv_4k_ili9341",
+        "board": "M5Cardputer-Adv",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Cardputer-Adv",
+        "version": "1.4-4K-LCD",
+    },
+]
+
+
+def merge_bins(parts, out_path):
+    """Merge (offset, file_path) tuples into a single 0x0-based binary padded with 0xFF."""
+    segments = []
+    max_end = 0
+    for offset, path in parts:
+        with open(path, "rb") as f:
+            data = f.read()
+        segments.append((offset, data))
+        end = offset + len(data)
+        if end > max_end:
+            max_end = end
+
+    buf = bytearray([0xFF] * max_end)
+    for offset, data in segments:
+        buf[offset : offset + len(data)] = data
+
+    with open(out_path, "wb") as f:
+        f.write(buf)
+    return max_end
+
+
+def main():
+    os.makedirs(FW_DIR, exist_ok=True)
+    os.makedirs(MANIFEST_DIR, exist_ok=True)
+
+    filter_ids = set(a for a in sys.argv[1:] if not a.startswith("--")) or None
+    force = "--force" in sys.argv[1:]
+
+    for v in VARIANTS:
+        vid = v["id"]
+        if filter_ids and vid not in filter_ids:
+            continue
+
+        merged_name = f"{vid}_merged.bin"
+        merged_path = os.path.join(FW_DIR, merged_name)
+        manifest_path = os.path.join(MANIFEST_DIR, f"{vid}.json")
+        if not force and os.path.exists(merged_path) and os.path.exists(manifest_path):
+            print(f"=== Skipping {vid} (already built) ===", flush=True)
+            continue
+
+        out_dir = os.path.join(SKETCH_DIR, "build", vid)
+        extra_flags = f"{INC_FLAGS} {v['flags']}".strip()
+        cmd = [
+            "arduino-cli",
+            "compile",
+            "--fqbn",
+            v["fqbn"],
+            "--output-dir",
+            out_dir,
+            "--build-property",
+            f"compiler.c.extra_flags={extra_flags}",
+            "--build-property",
+            f"compiler.cpp.extra_flags={extra_flags}",
+            SKETCH_DIR,
+        ]
+        print(f"=== Building {vid} ({v['name']}) ===", flush=True)
+        res = subprocess.run(cmd)
+        if res.returncode != 0:
+            print(f"Retrying {vid} after cleaning arduino cache...", flush=True)
+            subprocess.run(["rm", "-rf", os.path.expanduser("~/Library/Caches/arduino/sketches")], check=False)
+            res = subprocess.run(cmd)
+        if res.returncode != 0:
+            print(f"FAILED: {vid}", file=sys.stderr)
+            sys.exit(res.returncode)
+
+        bootloader = os.path.join(out_dir, "ichigojam_m5.ino.bootloader.bin")
+        partitions = os.path.join(out_dir, "ichigojam_m5.ino.partitions.bin")
+        app_bin = os.path.join(out_dir, "ichigojam_m5.ino.bin")
+
+        total_size = merge_bins(
+            [
+                (v["boot_offset"], bootloader),
+                (0x8000, partitions),
+                (0xE000, BOOT_APP0),
+                (0x10000, app_bin),
+            ],
+            merged_path,
+        )
+        print(f"  Merged -> {merged_path} ({total_size} bytes)", flush=True)
+
+        manifest = {
+            "name": v["name"],
+            "version": v["version"],
+            "new_install_prompt_erase": True,
+            "builds": [
+                {
+                    "chipFamily": v["chipFamily"],
+                    "parts": [
+                        {
+                            "path": f"../firmware/{merged_name}",
+                            "offset": 0,
+                        }
+                    ],
+                }
+            ],
+        }
+        with open(manifest_path, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, indent=2, ensure_ascii=False)
+        print(f"  Manifest -> {manifest_path}", flush=True)
+
+    print("ALL DONE!", flush=True)
+
+
+if __name__ == "__main__":
+    main()

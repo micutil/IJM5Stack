@@ -2224,7 +2224,8 @@ S_INLINE void command_input() { // 配列の場合2回評価される問題あ�
 #else
 	char* line = NULL;
 	IJB_input(&line);
-	if (stopExecute()) {
+	if (stopExecute() || !line) {
+		command_error(ERR_BREAK);
 		return;
 	}
 	errorignore = 1; // エラー無視

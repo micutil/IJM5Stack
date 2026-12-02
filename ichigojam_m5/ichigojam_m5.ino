@@ -229,10 +229,12 @@ void loop() {
         g_prev_sh = sh;
         g_view_x = 0;
         g_view_y = 0;
-        g_canvas.deleteSprite();
-        g_canvas.createSprite(sw * 8, sh * 8);
-        g_canvas.setFont(&fonts::Font0);
-        g_canvas.setTextSize(1);
+        if (g_canvas.width() != sw * 8 || g_canvas.height() != sh * 8 || !g_canvas.getBuffer()) {
+          g_canvas.deleteSprite();
+          g_canvas.createSprite(sw * 8, sh * 8);
+          g_canvas.setFont(&fonts::Font0);
+          g_canvas.setTextSize(1);
+        }
         IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
       } else if (inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
         IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
