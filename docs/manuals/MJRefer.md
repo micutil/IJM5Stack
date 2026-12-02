@@ -56,6 +56,8 @@
 | コマンド | 概要 | `ichigojam-m5stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ SVR` (`MJ SERVER`)](#mj-svr-mj-server) | 簡易 Web サーバーを起動（Port 80） | ✅ 対応 |
+| [`MJ SVR STOP` (`MJ SERVER STOP`)](#mj-svr-stop-mj-server-stop) | 簡易 Web サーバーを停止 | 🆕✅ 対応 |
+| [`MJ VOL`](#mj-vol) | サウンド音量の確認・設定（`0`〜`100`） | 🆕✅ 対応 |
 | [`MJ UDP START`](#mj-udp-start) | UDP 受信を起動 | ✅ 対応 |
 | [`MJ UDP STOP`](#mj-udp-stop) | UDP 受信を停止 | ✅ 対応 |
 | [`MJ UDP MSG`](#mj-udp-msg) | 最後のリモート IP/Port に UDP 送信 | ✅ 対応 |
@@ -88,6 +90,15 @@
 | [`TJ RESON` / `TJ RESOFF`](#tj-reson--tj-resoff) | コマンド結果表示 ON / OFF | ✅ 対応 |
 | [`TJ Qxxx`](#tj-qxxx) | FP 準拠の Queue コマンド登録・実行 | ✅ 対応 |
 | [`TJ xxxx` / `TJ S xxxx` / `FP xxxx`](#tj-xxxx--tj-s-xxxx--fp-xxxx) | Tello コマンド / FP 短縮コマンド送信 | ✅ 対応 |
+
+### 7. BLE キーボード連携（`BJ`）🆕
+| コマンド | 概要 | `ichigojam-m5stack` 対応 |
+| :--- | :--- | :--- |
+| [`BJ` / `BJ STAT` (`STATUS` / `L`)](#bj--bj-stat) | BLE キーボード接続状態・保存先を確認 | 🆕✅ 対応 |
+| [`BJ SCAN` (`S`)](#bj-scan) | 周囲の BLE HID キーボードをスキャン | 🆕✅ 対応 |
+| [`BJ CONN` (`C`)](#bj-conn) | スキャン番号・アドレス・保存先へ接続 | 🆕✅ 対応 |
+| [`BJ DISC` (`D`)](#bj-disc) | 接続中の BLE キーボードを切断 | 🆕✅ 対応 |
+| [`BJ FORGET` (`F` / `CLR`)](#bj-forget) | 保存済みペアリング情報を削除 | 🆕✅ 対応 |
 
 ---
 
@@ -368,3 +379,41 @@
 - **`ichigojam-m5stack`**: ✅ 対応
 - **書式**: `?"TJ <cmd>"` / `?"TJ S <cmd>"`（応答待ちあり）/ `?"FP <cmd>"`
 - **解説**: Tello SDK コマンド（`takeoff`, `land`, `left 50` 等）および FruitPunch 短縮記法（`TO`, `LD`, `EM`, `U/D/F/B/L/R`, `TR/TL`, `FL`）を送信します。
+
+---
+
+### MJ SVR STOP (`MJ SERVER STOP`)
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"MJ SVR STOP"` / `?"MJ SERVER STOP"`
+- **解説**: `MJ SVR` で起動した簡易 Web サーバー（および自動起動した SoftAP）を停止します。
+
+### MJ VOL
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"MJ VOL"` / `?"MJ VOL <0..100>"`
+- **解説**: `BEEP` / `PLAY` の音量を `0`（消音）〜`100`（最大）で設定・取得します（初期値 `13`、NVS 保存）。
+
+### BJ / BJ STAT
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"BJ"` / `?"BJ STAT"` / `?"BJ STATUS"` / `?"BJ L"`
+- **解説**: BLE キーボードの現在の接続状態（`CONNECTED` / `DISCONNECTED`）と NVS 保存済みアドレスを表示します。
+
+### BJ SCAN
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"BJ SCAN"` / `?"BJ S"`
+- **解説**: 周囲の BLE デバイス（HID サービス `0x1812` 等）を 4 秒間スキャンし、番号付き（`0:`, `1:`...）で一覧表示します。
+
+### BJ CONN
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"BJ CONN [<番号|MACアドレス>]"` / `?"BJ C [<番号|MACアドレス>]"`
+- **例**: `?"BJ CONN 0"` / `?"BJ CONN"`
+- **解説**: スキャン番号または MAC アドレスを指定して BLE キーボードに接続し、アドレスを NVS に保存します（以降は起動時に自動再接続）。引数省略時は保存済みアドレスへ再接続します。
+
+### BJ DISC
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"BJ DISC"` / `?"BJ D"`
+- **解説**: 接続中の BLE キーボードを切断し、自動再接続を一時停止します。
+
+### BJ FORGET
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"BJ FORGET"` / `?"BJ F"` / `?"BJ CLR"`
+- **解説**: BLE キーボードを切断し、NVS に保存されたペアリングアドレスを消去します。

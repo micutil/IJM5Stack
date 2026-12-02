@@ -218,6 +218,18 @@
           <span class="opt-name">M5StickS3</span>
           <span class="opt-desc">ESP32-S3 / 1.14" IPS / ES8311音声</span>
         </button>
+        <button class="opt-btn" data-board="m5stack_core2">
+          <span class="opt-name">M5Stack Core2</span>
+          <span class="opt-desc">ESP32 / 320×240 LCD / タッチBtn / I2S音声</span>
+        </button>
+        <button class="opt-btn" data-board="m5stack_cores3">
+          <span class="opt-name">M5Stack CoreS3</span>
+          <span class="opt-desc">ESP32-S3 / 320×240 LCD / タッチBtn / 音声</span>
+        </button>
+        <button class="opt-btn" data-board="m5atom_echo">
+          <span class="opt-name">M5Atom Echo</span>
+          <span class="opt-desc">ESP32 / 内蔵I2Sスピーカー / RGB LED</span>
+        </button>
       </div>
     </div>
 
@@ -323,7 +335,10 @@
       m5cardputer: "M5Cardputer",
       m5cardputer_adv: "M5Cardputer-Adv",
       m5stickc_plus2: "M5StickC Plus2",
-      m5stick_s3: "M5StickS3"
+      m5stick_s3: "M5StickS3",
+      m5stack_core2: "M5Stack Core2",
+      m5stack_cores3: "M5Stack CoreS3",
+      m5atom_echo: "M5Atom Echo"
     };
 
     const BOOT_GUIDES = {
@@ -332,7 +347,10 @@
       m5cardputer: "M5Cardputer は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
       m5cardputer_adv: "M5Cardputer-Adv は電源 OFF の状態から G0 ボタン（BOOT）を押しながら USB-C を挿して書き込みモードにしてください。書き込み完了後は USB-C を一度抜き差しして再起動してください。",
       m5stickc_plus2: "M5StickC Plus2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
-      m5stick_s3: "M5StickS3 で接続できない場合は、本体の G0（または側面ボタン）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は再起動してください。"
+      m5stick_s3: "M5StickS3 で接続できない場合は、本体の G0（または側面ボタン）を押しながら USB-C を挿して書き込みモードにしてから実行してください。書き込み完了後は再起動してください。",
+      m5stack_core2: "M5Stack Core2 は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stack_cores3: "M5Stack CoreS3 で接続できない場合は、リセットボタンを長押し（緑LED点灯＝ダウンロードモード）してから USB-C 接続して実行してください。",
+      m5atom_echo: "M5Atom Echo は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。"
     };
 
     const WIRING = {
@@ -355,6 +373,14 @@
       m5stick_s3: [
         ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
         ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      m5stack_core2: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G19"],
+        ["MOSI (SDI)", "G27"], ["DC (RS)", "G25"], ["CS", "G26"], ["RST", "G13"]
+      ],
+      m5stack_cores3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G5"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G9"]
       ]
     };
 
@@ -362,7 +388,7 @@
       const iliBtn = document.getElementById("btn-ili9341");
       const noIliNote = document.getElementById("no-ili-note");
 
-      if (state.board === "m5cardputer") {
+      if (state.board === "m5cardputer" || state.board === "m5atom_echo") {
         iliBtn.disabled = true;
         noIliNote.classList.remove("hidden");
         if (state.lcd === "ili9341") {

@@ -44,8 +44,14 @@
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickC+2)\n"
 #elif defined(ARDUINO_m5stack_stickc_plus)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5StickC+)\n"
+#elif defined(IJ_BOARD_CORES3) || defined(ARDUINO_m5stack_cores3)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 CoreS3)\n"
+#elif defined(IJ_BOARD_CORE2) || defined(ARDUINO_m5stack_core2)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Core2)\n"
 #elif defined(ARDUINO_m5stack_core)
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5 Core)\n"
+#elif defined(IJ_BOARD_ATOM_ECHO)
+#define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Atom Echo)\n"
 #else
 #define IJB_TITLE "IchigoJam BASIC " STRING2(IJB_VER_STR) " (M5Atom)\n"
 #endif

@@ -4,7 +4,7 @@
 
 #if IJ_IS_CARDPUTER
 #include <M5Cardputer.h>
-#elif IJ_HAS_LCD
+#elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
 #include <M5Unified.h>
 #endif
 
@@ -125,7 +125,7 @@ void setup() {
 #endif
   M5Cardputer.begin(cfg, true);
   ij_sound_get_vol();
-#elif IJ_HAS_LCD
+#elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
   auto cfg = M5.config();
 #ifdef ARDUINO_m5stack_atoms3
   cfg.fallback_board = m5::board_t::board_M5AtomS3;
@@ -135,6 +135,15 @@ void setup() {
 #endif
 #ifdef IJ_BOARD_STICK_S3
   cfg.fallback_board = m5::board_t::board_M5StickS3;
+#endif
+#if defined(IJ_BOARD_CORE2) || defined(ARDUINO_m5stack_core2)
+  cfg.fallback_board = m5::board_t::board_M5StackCore2;
+#endif
+#if defined(IJ_BOARD_CORES3) || defined(ARDUINO_m5stack_cores3)
+  cfg.fallback_board = m5::board_t::board_M5StackCoreS3;
+#endif
+#ifdef IJ_BOARD_ATOM_ECHO
+  cfg.fallback_board = m5::board_t::board_M5AtomEcho;
 #endif
 #ifdef ARDUINO_m5stack_core
   cfg.internal_spk = false; // Use direct LEDC PWM on GPIO 25 for crisp IchigoJam tone/MML
@@ -157,7 +166,9 @@ void setup() {
   g_canvas.setFont(&fonts::Font0);
   g_canvas.setTextSize(1);
 #endif
-  pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
+  if (IJ_BTN_PIN >= 0) {
+    pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
+  }
   ij_led_set(0);
   ij_micjack_init();
   Serial.begin(115200);
@@ -189,7 +200,7 @@ void loop() {
     if (status.enter) ij_push_key('\n');
     if (status.tab) ij_push_key('\t');
   }
-#elif IJ_HAS_LCD
+#elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
   M5.update();
 #endif
 #if IJ_USE_DISPLAY

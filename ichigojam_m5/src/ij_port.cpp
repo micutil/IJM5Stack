@@ -7,7 +7,7 @@
 #define IJ_4K_MODE 0
 #endif
 #include "ij_micjack.h"
-#if IJ_HAS_LCD
+#if IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
 #include <M5Unified.h>
 #endif
 
@@ -253,7 +253,11 @@ extern "C" {
   }
 
   int ij_btn_get(void) {
-    return (digitalRead(IJ_BTN_PIN) == LOW) ? 1 : 0;
+#if defined(IJ_USE_M5_TOUCH_BTN)
+    return M5.BtnA.isPressed() ? 1 : 0;
+#else
+    return (IJ_BTN_PIN >= 0 && digitalRead(IJ_BTN_PIN) == LOW) ? 1 : 0;
+#endif
   }
 
   void ij_io_init(void) {
@@ -268,7 +272,9 @@ extern "C" {
     for (int i = 0; i < 4; i++) {
       pinMode(kInPins[i], in_pin_mode(kInPins[i]));
     }
-    pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
+    if (IJ_BTN_PIN >= 0) {
+      pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
+    }
   }
 
   void ij_out_set(int port, int st) {
@@ -299,6 +305,16 @@ extern "C" {
   int ij_in_get(void) {
     int val = 0;
     for (int i = 0; i < 4; i++) {
+#if defined(IJ_USE_M5_TOUCH_BTN)
+      if (i == 0) {
+        if (!M5.BtnB.isPressed()) val |= (1 << 0);
+        continue;
+      }
+      if (i == 1) {
+        if (!M5.BtnC.isPressed()) val |= (1 << 1);
+        continue;
+      }
+#endif
       if ((i == 2 && g_out_active[3]) || (i == 3 && g_out_active[4])) {
         if (digitalRead(kInPins[i])) val |= (1 << i);
       } else {

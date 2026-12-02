@@ -32,18 +32,18 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 
 各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。
 
-### 1. M5Stack Core / Basic (`m5stack:esp32:core`) — [変換基板](../pcb/m5stack_core/index.html)
-| IchigoJam 機能 | 本家 IchigoJam ピン (IC2 / CN) | M5Stack Core ピン | 仕様・備考 |
-| :--- | :--- | :--- | :--- |
-| コンソール / LCD | `VIDEO1/2` (1,2) / `TXD,RXD` | **USB-UART** / **2.0" LCD (320×240)** | 32×24 を本家 8×8 フォントで 1:1（256×192）中央表示 |
-| `LED n` / `WS.LED` | `LED` (Pin 14 / CN4) | **仮想 LED** | LCD 右上の丸インジケータに表示 |
-| `BTN()` | `BTN` (Pin 13 / CN4 SW2) | **GPIO 39** (BtnA・左) | 押下=`1`、離す=`0` |
-| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..4`(9..12), `OUT5..6`(18,17) | **G2, G5, G13, G26, G16, G17** | G25 (スピーカー) は分離 |
-| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6 / CN4) | **G38(BtnB), G37(BtnC), G35, G36** | BtnB/C は押下=`0` (`!IN(1)` / `!IN(2)` で判定) |
-| `ANA(n)` | `IN2, IN3, BTN` 等 (`ANA()`) | **G35, G36, G35, G36, G26, G2** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | `SDA`(Pin 5/IN3), `SCL`(Pin 27) | **SDA=G21, SCL=G22** | Port A |
-| 外部 `UART` / `BPS` | `TXD`(Pin 16), `RXD`(Pin 15) | **TX=G17, RX=G16** | `Serial1` |
-| `BEEP` / `PLAY` | `SND` (Pin 25 / CN3) | **GPIO 25** (`M5.Speaker`) | 音量抑制済み (`setVolume(32)`) |
+### 1. M5Stack Core / Core2 / CoreS3 — [変換基板 (Core)](../pcb/m5stack_core/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン (IC2 / CN) | M5Stack Core (`core`) | M5Stack Core2 (`core2`) | M5Stack CoreS3 (`cores3`) |
+| :--- | :--- | :--- | :--- | :--- |
+| コンソール / LCD | `VIDEO1/2` (1,2) / `TXD,RXD` | **USB-UART** / **2.0" LCD (320×240)** | **USB-UART** / **2.0" LCD (320×240)** | **USB-C (CDC)** / **2.0" LCD (320×240)** |
+| `LED n` / `WS.LED` | `LED` (Pin 14 / CN4) | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) | **仮想 LED** (LCD 右上) |
+| `BTN()` | `BTN` (Pin 13 / CN4 SW2) | **GPIO 39** (BtnA・左) | **タッチ BtnA** (`M5.BtnA`) | **タッチ BtnA** (`M5.BtnA`) |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..4`(9..12), `OUT5..6`(18,17) | **G2, G5, G13, G26, G16, G17** | **G26, G25, G27, G19, G13, G14** | **G2, G1, G8, G9, G17, G18** |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6 / CN4) | **G38(BtnB), G37(BtnC), G35, G36** | **タッチ BtnB, BtnC, G35, G36** | **タッチ BtnB, BtnC, G8, G9** |
+| `ANA(n)` | `IN2, IN3, BTN` 等 (`ANA()`) | **G35, G36, G35, G36, G26, G2** | **G35, G36, G35, G36, G26, G25** | **G1, G2, G8, G9, G5, G6** |
+| `I2CR` / `I2CW` | `SDA`(Pin 5/IN3), `SCL`(Pin 27) | **SDA=G21, SCL=G22** (Port A) | **SDA=G32, SCL=G33** (Port A) | **SDA=G2, SCL=G1** (Port A) |
+| 外部 `UART` / `BPS` | `TXD`(Pin 16), `RXD`(Pin 15) | **TX=G17, RX=G16** | **TX=G14, RX=G13** (Port C) | **TX=G17, RX=G18** (Port C) |
+| `BEEP` / `PLAY` | `SND` (Pin 25 / CN3) | **GPIO 25** (`M5.Speaker` / PWM) | **NS4168 I2S** (`M5.Speaker`) | **AW88298 I2S** (`M5.Speaker`) |
 
 ### 2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: [Plus/Plus2 (L字)](../pcb/stickc_plus/index.html) / [StickS3 (L字)](../pcb/stick_s3/index.html)
 | IchigoJam 機能 | 本家 IchigoJam ピン | M5StickC Plus (`stickc_plus`) | M5StickC Plus2 (`stickc_plus2`) | M5StickS3 (`-DIJ_BOARD_STICK_S3`) |
@@ -58,18 +58,18 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G0, RX=G26** | **TX=G0, RX=G26** | **TX=G43, RX=G44** |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 2** (内蔵ブザー) | **GPIO 2** (内蔵ブザー) | **ES8311 + AW8737** (`M5.Speaker`) |
 
-### 3. M5Atom Lite / M5Atom Matrix (`m5stack:esp32:atom`) — [変換基板](../pcb/atom_lite/index.html)
-| IchigoJam 機能 | 本家 IchigoJam ピン | M5Atom ピン | 仕様・備考 |
+### 3. M5Atom Lite / M5Atom Matrix / M5Atom Echo (`m5stack:esp32:atom`) — [変換基板](../pcb/atom_lite/index.html)
+| IchigoJam 機能 | 本家 IchigoJam ピン | M5Atom Lite / Matrix ピン | M5Atom Echo (`-DIJ_BOARD_ATOM_ECHO`) |
 | :--- | :--- | :--- | :--- |
-| コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (`115200bps`) | `IJUtilities` の `Echo back` は OFF 推奨 |
-| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 27** (SK6812) | Lite=1個、Matrix=5×5（25個）制御可 |
-| `BTN()` | `BTN` (Pin 13) | **GPIO 39** | 本体ボタン（押下=`1`、離す=`0`） |
-| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G22, G19, G23, G33, G21, G25** | `OUT 1,1` / `OUT n` / `PWM` |
-| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G26, G32, G33, G25** | G26/G32 は Grove 端子 |
-| `ANA(n)` | `IN2, IN3, BTN` 等 | **G33, G32, G33, G33, G32, G25** | 10bit (`0..1023`) |
-| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G26, SCL=G32** | Grove 端子 I2C |
-| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G19** | `Serial1` |
-| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 23** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
+| コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (`115200bps`) | **USB-C** (`115200bps`) |
+| `LED n` / `WS.LED` | `LED` (Pin 14) | **GPIO 27** (Lite=1 / Matrix=25) | **GPIO 27** (SK6812 1個) |
+| `BTN()` | `BTN` (Pin 13) | **GPIO 39** | **GPIO 39** |
+| `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G22, G19, G23, G33, G21, G25** | **G26, G32, G21, G25, G21, G25** (I2S保護) |
+| `IN1` 〜 `IN4` | `IN1..4` (Pin 3..6) | **G26, G32, G33, G25** | **G26, G32, G21, G25** |
+| `ANA(n)` | `IN2, IN3, BTN` 等 | **G33, G32, G33, G33, G32, G25** | **G32, G32, G26, G25, G26, G32** |
+| `I2CR` / `I2CW` | `SDA`(5/IN3), `SCL`(27) | **SDA=G26, SCL=G32** (Grove) | **SDA=G26, SCL=G32** (Grove) |
+| 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G19** | **TX=G21, RX=G25** |
+| `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 23** (`OUT3` 兼用) | **内蔵 I2S スピーカー** (`M5.Speaker`) |
 
 ### 4. M5AtomS3 (`m5stack:esp32:atoms3`) — [変換基板](../pcb/atoms3/index.html)
 | IchigoJam 機能 | 本家 IchigoJam ピン | M5AtomS3 ピン | 仕様・備考 |

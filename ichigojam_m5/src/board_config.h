@@ -307,6 +307,60 @@
   #define IJ_ILI_CS   33
   #define IJ_ILI_RST  -1
 
+#elif defined(IJ_BOARD_CORES3) || defined(ARDUINO_m5stack_cores3)
+  // M5Stack CoreS3 (ESP32-S3, 2.0" 320x240 LCD, Touch BtnA/B/C, AW88298 Speaker)
+  #define IJ_BOARD_NAME      "M5Stack CoreS3"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         -1
+  #define IJ_BTN_PULLUP      0
+  #define IJ_USE_M5_TOUCH_BTN 1
+  #define IJ_I2C_SDA         2
+  #define IJ_I2C_SCL         1
+  #define IJ_UART_TX         17
+  #define IJ_UART_RX         18
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {2, 1, 8, 9, 17, 18}; // Port A/B/C
+  static const uint8_t kInPins[4]  = {8, 9, 8, 9};         // IN1/2=Touch BtnB/C, IN3/4=Port B
+  static const uint8_t kAnaPins[6] = {1, 2, 8, 9, 5, 6};
+  #define IJ_ILI_SCK  5
+  #define IJ_ILI_MOSI 6
+  #define IJ_ILI_DC   7
+  #define IJ_ILI_CS   8
+  #define IJ_ILI_RST  9
+
+#elif defined(IJ_BOARD_CORE2) || defined(ARDUINO_m5stack_core2)
+  // M5Stack Core2 (ESP32, 2.0" 320x240 LCD, Touch BtnA/B/C, NS4168 I2S Speaker)
+  #define IJ_BOARD_NAME      "M5Stack Core2"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_VIRTUAL
+  #define IJ_LED_PIN         -1
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         -1
+  #define IJ_BTN_PULLUP      0
+  #define IJ_USE_M5_TOUCH_BTN 1
+  #define IJ_I2C_SDA         32
+  #define IJ_I2C_SCL         33
+  #define IJ_UART_TX         14
+  #define IJ_UART_RX         13
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {26, 25, 27, 19, 13, 14}; // Avoid I2S(0,2,12) & LCD/SD(4,5,18,23,38)
+  static const uint8_t kInPins[4]  = {35, 36, 35, 36};         // IN1/2=Touch BtnB/C, IN3/4=G35/G36
+  static const uint8_t kAnaPins[6] = {35, 36, 35, 36, 26, 25};
+  #define IJ_ILI_SCK  19
+  #define IJ_ILI_MOSI 27
+  #define IJ_ILI_DC   25
+  #define IJ_ILI_CS   26
+  #define IJ_ILI_RST  13
+
 #elif defined(ARDUINO_m5stack_core)
   // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
   #define IJ_BOARD_NAME      "M5Stack Core"
@@ -331,6 +385,31 @@
   #define IJ_ILI_DC   26
   #define IJ_ILI_CS   5
   #define IJ_ILI_RST  13
+
+#elif defined(IJ_BOARD_ATOM_ECHO)
+  // M5Atom Echo (ESP32-PICO-D4, Built-in I2S Speaker G19/G22/G33, RGB LED G27, Btn G39)
+  #define IJ_BOARD_NAME      "M5Atom Echo"
+  #define IJ_HAS_LCD         0
+  #define IJ_LED_TYPE        IJ_LED_TYPE_RGB
+  #define IJ_LED_PIN         27
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  32
+  #define IJ_BTN_PIN         39
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         26
+  #define IJ_I2C_SCL         32
+  #define IJ_UART_TX         21
+  #define IJ_UART_RX         25
+  #define IJ_BUZZER_PIN      -1
+  #define IJ_USE_M5_SPEAKER  1
+  static const uint8_t kOutPins[6] = {26, 32, 21, 25, 21, 25}; // Protect I2S speaker G19/G22/G33
+  static const uint8_t kInPins[4]  = {26, 32, 21, 25};
+  static const uint8_t kAnaPins[6] = {32, 32, 26, 25, 26, 32};
+  #define IJ_ILI_SCK  26
+  #define IJ_ILI_MOSI 32
+  #define IJ_ILI_DC   21
+  #define IJ_ILI_CS   25
+  #define IJ_ILI_RST  -1
 
 #else
   // M5Atom Lite / M5Atom Matrix (ESP32-PICO-D4)

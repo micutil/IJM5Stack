@@ -35,17 +35,17 @@
 </div>
 <h2 id="対応ボードピン対応表">対応ボード＆ピン対応表</h2>
 <p>各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。</p>
-<h3 id="1-m5stack-core-basic-m5stackesp32core">1. M5Stack Core / Basic (<code>m5stack:esp32:core</code>) — <a href="docs/pcb/m5stack_core/index.html">変換基板</a></h3>
-<table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン (IC2 / CN)</th><th>M5Stack Core ピン</th><th>仕様・備考</th></tr></thead><tbody>
-<tr><td>コンソール / LCD</td><td><code>VIDEO1/2</code> (1,2) / <code>TXD,RXD</code></td><td><strong>USB-UART</strong> / <strong>2.0&quot; LCD (320×240)</strong></td><td>32×24 を本家 8×8 フォントで 1:1（256×192）中央表示</td></tr>
-<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><code>LED</code> (Pin 14 / CN4)</td><td><strong>仮想 LED</strong></td><td>LCD 右上の丸インジケータに表示</td></tr>
-<tr><td><code>BTN()</code></td><td><code>BTN</code> (Pin 13 / CN4 SW2)</td><td><strong>GPIO 39</strong> (BtnA・左)</td><td>押下=<code>1</code>、離す=<code>0</code></td></tr>
-<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><code>OUT1..4</code>(9..12), <code>OUT5..6</code>(18,17)</td><td><strong>G2, G5, G13, G26, G16, G17</strong></td><td>G25 (スピーカー) は分離</td></tr>
-<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><code>IN1..4</code> (Pin 3..6 / CN4)</td><td><strong>G38(BtnB), G37(BtnC), G35, G36</strong></td><td>BtnB/C は押下=<code>0</code> (<code>!IN(1)</code> / <code>!IN(2)</code> で判定)</td></tr>
-<tr><td><code>ANA(n)</code></td><td><code>IN2, IN3, BTN</code> 等 (<code>ANA()</code>)</td><td><strong>G35, G36, G35, G36, G26, G2</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
-<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><code>SDA</code>(Pin 5/IN3), <code>SCL</code>(Pin 27)</td><td><strong>SDA=G21, SCL=G22</strong></td><td>Port A</td></tr>
-<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(Pin 16), <code>RXD</code>(Pin 15)</td><td><strong>TX=G17, RX=G16</strong></td><td><code>Serial1</code></td></tr>
-<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25 / CN3)</td><td><strong>GPIO 25</strong> (<code>M5.Speaker</code>)</td><td>音量抑制済み (<code>setVolume(32)</code>)</td></tr>
+<h3 id="1-m5stack-core-core2-cores3">1. M5Stack Core / Core2 / CoreS3 — <a href="docs/pcb/m5stack_core/index.html">変換基板 (Core)</a></h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン (IC2 / CN)</th><th>M5Stack Core (<code>core</code>)</th><th>M5Stack Core2 (<code>core2</code>)</th><th>M5Stack CoreS3 (<code>cores3</code>)</th></tr></thead><tbody>
+<tr><td>コンソール / LCD</td><td><code>VIDEO1/2</code> (1,2) / <code>TXD,RXD</code></td><td><strong>USB-UART</strong> / <strong>2.0&quot; LCD (320×240)</strong></td><td><strong>USB-UART</strong> / <strong>2.0&quot; LCD (320×240)</strong></td><td><strong>USB-C (CDC)</strong> / <strong>2.0&quot; LCD (320×240)</strong></td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><code>LED</code> (Pin 14 / CN4)</td><td><strong>仮想 LED</strong> (LCD 右上)</td><td><strong>仮想 LED</strong> (LCD 右上)</td><td><strong>仮想 LED</strong> (LCD 右上)</td></tr>
+<tr><td><code>BTN()</code></td><td><code>BTN</code> (Pin 13 / CN4 SW2)</td><td><strong>GPIO 39</strong> (BtnA・左)</td><td><strong>タッチ BtnA</strong> (<code>M5.BtnA</code>)</td><td><strong>タッチ BtnA</strong> (<code>M5.BtnA</code>)</td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><code>OUT1..4</code>(9..12), <code>OUT5..6</code>(18,17)</td><td><strong>G2, G5, G13, G26, G16, G17</strong></td><td><strong>G26, G25, G27, G19, G13, G14</strong></td><td><strong>G2, G1, G8, G9, G17, G18</strong></td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><code>IN1..4</code> (Pin 3..6 / CN4)</td><td><strong>G38(BtnB), G37(BtnC), G35, G36</strong></td><td><strong>タッチ BtnB, BtnC, G35, G36</strong></td><td><strong>タッチ BtnB, BtnC, G8, G9</strong></td></tr>
+<tr><td><code>ANA(n)</code></td><td><code>IN2, IN3, BTN</code> 等 (<code>ANA()</code>)</td><td><strong>G35, G36, G35, G36, G26, G2</strong></td><td><strong>G35, G36, G35, G36, G26, G25</strong></td><td><strong>G1, G2, G8, G9, G5, G6</strong></td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><code>SDA</code>(Pin 5/IN3), <code>SCL</code>(Pin 27)</td><td><strong>SDA=G21, SCL=G22</strong> (Port A)</td><td><strong>SDA=G32, SCL=G33</strong> (Port A)</td><td><strong>SDA=G2, SCL=G1</strong> (Port A)</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(Pin 16), <code>RXD</code>(Pin 15)</td><td><strong>TX=G17, RX=G16</strong></td><td><strong>TX=G14, RX=G13</strong> (Port C)</td><td><strong>TX=G17, RX=G18</strong> (Port C)</td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25 / CN3)</td><td><strong>GPIO 25</strong> (<code>M5.Speaker</code> / PWM)</td><td><strong>NS4168 I2S</strong> (<code>M5.Speaker</code>)</td><td><strong>AW88298 I2S</strong> (<code>M5.Speaker</code>)</td></tr>
 </tbody></table>
 <h3 id="2-m5stickc-plus-plus2-m5sticks3">2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: <a href="docs/pcb/stickc_plus/index.html">Plus/Plus2 (L字)</a> / <a href="docs/pcb/stick_s3/index.html">StickS3 (L字)</a></h3>
 <table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>M5StickC Plus (<code>stickc_plus</code>)</th><th>M5StickC Plus2 (<code>stickc_plus2</code>)</th><th>M5StickS3 (<code>-DIJ_BOARD_STICK_S3</code>)</th></tr></thead><tbody>
@@ -59,17 +59,17 @@
 <tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>TX=G0, RX=G26</strong></td><td><strong>TX=G0, RX=G26</strong></td><td><strong>TX=G43, RX=G44</strong></td></tr>
 <tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25)</td><td><strong>GPIO 2</strong> (内蔵ブザー)</td><td><strong>GPIO 2</strong> (内蔵ブザー)</td><td><strong>ES8311 + AW8737</strong> (<code>M5.Speaker</code>)</td></tr>
 </tbody></table>
-<h3 id="3-m5atom-lite-m5atom-matrix-m5stackesp32atom">3. M5Atom Lite / M5Atom Matrix (<code>m5stack:esp32:atom</code>) — <a href="docs/pcb/atom_lite/index.html">変換基板</a></h3>
-<table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>M5Atom ピン</th><th>仕様・備考</th></tr></thead><tbody>
-<tr><td>コンソール入出力</td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>USB-C</strong> (<code>115200bps</code>)</td><td><code>IJUtilities</code> の <code>Echo back</code> は OFF 推奨</td></tr>
-<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><code>LED</code> (Pin 14)</td><td><strong>GPIO 27</strong> (SK6812)</td><td>Lite=1個、Matrix=5×5（25個）制御可</td></tr>
-<tr><td><code>BTN()</code></td><td><code>BTN</code> (Pin 13)</td><td><strong>GPIO 39</strong></td><td>本体ボタン（押下=<code>1</code>、離す=<code>0</code>）</td></tr>
-<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><code>OUT1..6</code> (9..12,18,17)</td><td><strong>G22, G19, G23, G33, G21, G25</strong></td><td><code>OUT 1,1</code> / <code>OUT n</code> / <code>PWM</code></td></tr>
-<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><code>IN1..4</code> (Pin 3..6)</td><td><strong>G26, G32, G33, G25</strong></td><td>G26/G32 は Grove 端子</td></tr>
-<tr><td><code>ANA(n)</code></td><td><code>IN2, IN3, BTN</code> 等</td><td><strong>G33, G32, G33, G33, G32, G25</strong></td><td>10bit (<code>0..1023</code>)</td></tr>
-<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><code>SDA</code>(5/IN3), <code>SCL</code>(27)</td><td><strong>SDA=G26, SCL=G32</strong></td><td>Grove 端子 I2C</td></tr>
-<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>TX=G22, RX=G19</strong></td><td><code>Serial1</code></td></tr>
-<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25)</td><td><strong>GPIO 23</strong> (<code>OUT3</code> 兼用)</td><td><code>ledcWriteTone</code> 出力</td></tr>
+<h3 id="3-m5atom-lite-m5atom-matrix-m5atom-echo">3. M5Atom Lite / M5Atom Matrix / M5Atom Echo (<code>m5stack:esp32:atom</code>) — <a href="docs/pcb/atom_lite/index.html">変換基板</a></h3>
+<table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>M5Atom Lite / Matrix ピン</th><th>M5Atom Echo (<code>-DIJ_BOARD_ATOM_ECHO</code>)</th></tr></thead><tbody>
+<tr><td>コンソール入出力</td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>USB-C</strong> (<code>115200bps</code>)</td><td><strong>USB-C</strong> (<code>115200bps</code>)</td></tr>
+<tr><td><code>LED n</code> / <code>WS.LED</code></td><td><code>LED</code> (Pin 14)</td><td><strong>GPIO 27</strong> (Lite=1 / Matrix=25)</td><td><strong>GPIO 27</strong> (SK6812 1個)</td></tr>
+<tr><td><code>BTN()</code></td><td><code>BTN</code> (Pin 13)</td><td><strong>GPIO 39</strong></td><td><strong>GPIO 39</strong></td></tr>
+<tr><td><code>OUT1</code> 〜 <code>OUT6</code> / <code>PWM</code></td><td><code>OUT1..6</code> (9..12,18,17)</td><td><strong>G22, G19, G23, G33, G21, G25</strong></td><td><strong>G26, G32, G21, G25, G21, G25</strong> (I2S保護)</td></tr>
+<tr><td><code>IN1</code> 〜 <code>IN4</code></td><td><code>IN1..4</code> (Pin 3..6)</td><td><strong>G26, G32, G33, G25</strong></td><td><strong>G26, G32, G21, G25</strong></td></tr>
+<tr><td><code>ANA(n)</code></td><td><code>IN2, IN3, BTN</code> 等</td><td><strong>G33, G32, G33, G33, G32, G25</strong></td><td><strong>G32, G32, G26, G25, G26, G32</strong></td></tr>
+<tr><td><code>I2CR</code> / <code>I2CW</code></td><td><code>SDA</code>(5/IN3), <code>SCL</code>(27)</td><td><strong>SDA=G26, SCL=G32</strong> (Grove)</td><td><strong>SDA=G26, SCL=G32</strong> (Grove)</td></tr>
+<tr><td>外部 <code>UART</code> / <code>BPS</code></td><td><code>TXD</code>(16), <code>RXD</code>(15)</td><td><strong>TX=G22, RX=G19</strong></td><td><strong>TX=G21, RX=G25</strong></td></tr>
+<tr><td><code>BEEP</code> / <code>PLAY</code></td><td><code>SND</code> (Pin 25)</td><td><strong>GPIO 23</strong> (<code>OUT3</code> 兼用)</td><td><strong>内蔵 I2S スピーカー</strong> (<code>M5.Speaker</code>)</td></tr>
 </tbody></table>
 <h3 id="4-m5atoms3-m5stackesp32atoms3">4. M5AtomS3 (<code>m5stack:esp32:atoms3</code>) — <a href="docs/pcb/atoms3/index.html">変換基板</a></h3>
 <table><thead><tr><th>IchigoJam 機能</th><th>本家 IchigoJam ピン</th><th>M5AtomS3 ピン</th><th>仕様・備考</th></tr></thead><tbody>
