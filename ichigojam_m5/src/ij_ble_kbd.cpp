@@ -20,6 +20,7 @@ static bool g_bt_auto_reconnect = false;
 static String g_saved_addr = "";
 static uint8_t g_saved_type = 0; // BLE_ADDR_TYPE_PUBLIC=0, RANDOM=1
 static String g_connected_name = "";
+static bool g_jis_mode = false; // false=US, true=JIS
 
 static BLEClient* g_pClient = nullptr;
 
@@ -73,9 +74,29 @@ static uint8_t hid_to_ij_key(uint8_t mod, uint8_t usage) {
   }
   if (usage >= 0x1E && usage <= 0x27) {
     static const char* kNumNormal = "1234567890";
-    static const char* kNumShift  = "!@#$%^&*()";
+    static const char* kNumShiftUS  = "!@#$%^&*()";
+    static const char* kNumShiftJIS = "!\"#$%&'()\0";
     int idx = usage - 0x1E;
-    return (uint8_t)(shift ? kNumShift[idx] : kNumNormal[idx]);
+    if (shift) {
+      return g_jis_mode ? (uint8_t)kNumShiftJIS[idx] : (uint8_t)kNumShiftUS[idx];
+    }
+    return (uint8_t)kNumNormal[idx];
+  }
+  if (g_jis_mode) {
+    switch (usage) {
+      case 0x2D: return shift ? '=' : '-';
+      case 0x2E: return shift ? '~' : '^';
+      case 0x2F: return shift ? '`' : '@';
+      case 0x30: return shift ? '{' : '[';
+      case 0x31:
+      case 0x32: return shift ? '}' : ']';
+      case 0x33: return shift ? '+' : ';';
+      case 0x34: return shift ? '*' : ':';
+      case 0x35: return 0; // Hankaku/Zenkaku
+      case 0x87: return shift ? '_' : '\\'; // Ro (\_)
+      case 0x89: return shift ? '|' : '\\'; // Yen (\|)
+      default: break;
+    }
   }
   switch (usage) {
     case 0x28: return '\n'; // Enter
@@ -305,6 +326,7 @@ void ij_ble_kbd_init(void) {
   if (g_bt_prefs.begin("ij_bt", true)) {
     g_saved_addr = g_bt_prefs.getString("addr", "");
     g_saved_type = g_bt_prefs.getUChar("type", 0);
+    g_jis_mode = g_bt_prefs.getBool("jis", false);
     g_bt_prefs.end();
   }
   if (g_saved_addr.length() > 0) {
@@ -353,7 +375,22 @@ void ij_ble_kbd_handle_cmd(const String& rawSub) {
   if (subU.length() == 0 || subU == "STAT" || subU == "STATUS" || subU == "L") {
     String st = g_bt_connected ? "CONNECTED" : "DISCONNECTED";
     String saved = (g_saved_addr.length() > 0) ? g_saved_addr : "(NONE)";
-    reply_comment("BT: " + st + " SAVED: " + saved);
+    String kbd = g_jis_mode ? "JIS" : "US";
+    reply_comment("BT: " + st + " KBD:" + kbd + " SAVED: " + saved);
+  } else if (subU == "JIS" || subU == "JP" || subU == "KBD 1") {
+    g_jis_mode = true;
+    if (g_bt_prefs.begin("ij_bt", false)) {
+      g_bt_prefs.putBool("jis", true);
+      g_bt_prefs.end();
+    }
+    reply_comment("BT KBD: JIS");
+  } else if (subU == "US" || subU == "EN" || subU == "KBD 0") {
+    g_jis_mode = false;
+    if (g_bt_prefs.begin("ij_bt", false)) {
+      g_bt_prefs.putBool("jis", false);
+      g_bt_prefs.end();
+    }
+    reply_comment("BT KBD: US");
   } else if (subU == "SCAN" || subU == "S") {
     ble_do_scan();
   } else if (subU == "DISC" || subU == "D") {
@@ -400,6 +437,6 @@ void ij_ble_kbd_handle_cmd(const String& rawSub) {
       }
     }
   } else {
-    reply_comment("ERR: UNKNOWN BJ CMD (SCAN/CONN/DISC/FORGET/STAT)");
+    reply_comment("ERR: UNKNOWN BJ CMD (SCAN/CONN/DISC/FORGET/STAT/JIS/US)");
   }
 }

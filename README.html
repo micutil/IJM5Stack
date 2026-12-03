@@ -157,7 +157,7 @@
 </ul>
 <h2 id="サウンドスピーカーの接続方法beep-play-tempo">サウンド・スピーカーの接続方法（<code>BEEP</code> / <code>PLAY</code> / <code>TEMPO</code>）</h2>
 <h3 id="1-本体内蔵スピーカーブザーがある機種配線不要">1. 本体内蔵スピーカー／ブザーがある機種（配線不要）</h3>
-<p>以下の機種は追加配線なしで <code>BEEP</code>、<code>PLAY &quot;CDEFGAB&gt;C&quot;</code>、<code>TEMPO</code> がそのまま鳴ります：</p>
+<p>以下の機種は追加配線なしで <code>BEEP</code>、<code>PLAY &quot;CDEFGAB&lt;C&quot;</code>、<code>TEMPO</code> がそのまま鳴ります：</p>
 <ul>
 <li><strong>M5Stack Core / Basic</strong>: 内蔵スピーカー (GPIO 25, <code>M5.Speaker</code> で音量抑制済み)</li>
 <li><strong>M5StickC Plus</strong>: 内蔵パッシブブザー (GPIO 2)</li>
@@ -200,7 +200,15 @@
 <li><strong>読込</strong>: <code>?&quot;MJ LOAD 10&quot;</code> / <code>?&quot;MJ LOAD game1&quot;</code></li>
 <li><strong>一覧 / 削除</strong>: <code>?&quot;MJ FILES&quot;</code> / <code>?&quot;MJ DELETE game1&quot;</code></li>
 </ul>
-<h3 id="3-外付けメモリsave-100-の-i2c-eepromについて">3. 外付けメモリ（<code>SAVE 100〜</code> の I2C EEPROM）について</h3>
+<h3 id="3-microsd-カードへの保存読込sd-スロット搭載機種">3. microSD カードへの保存・読込（SD スロット搭載機種）</h3>
+<ul>
+<li><strong>対応機種</strong>: <strong>M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv</strong>（microSD カードスロット内蔵機、FAT32 推奨）</li>
+<li><strong>初期化 / 確認</strong>: <code>?"MJ SDINIT"</code>（認識と容量を確認）</li>
+<li><strong>保存</strong>: <code>?"MJ SDSAVE game1"</code>（例: <code>/game1.txt</code> として保存。番号だけでも可）</li>
+<li><strong>読込</strong>: <code>?"MJ SDLOAD game1"</code>（現在のプログラムを消去して読込。<code>/</code> または <code>/files/</code> から検索）</li>
+<li><strong>一覧 / 削除</strong>: <code>?"MJ SDDIR"</code>（または <code>?"MJ SDFILES"</code>）/ <code>?"MJ SDDEL game1"</code>（<code>SDDELETE</code> も可）</li>
+</ul>
+<h3 id="4-外付けメモリsave-100-の-i2c-eepromについて">4. 外付けメモリ（<code>SAVE 100〜</code> の I2C EEPROM）について</h3>
 <ul>
 <li><strong>接続方法</strong>: 各機種とも <code>I2C</code> 端子（<code>SDA</code> / <code>SCL</code>、<code>3.3V</code>、<code>GND</code>）を持っており、I2C EEPROM（24LC256 等、<code>3.3V</code> 電源）を <code>SDA</code>・<code>SCL</code>・<code>3.3V</code>・<code>GND</code> に接続できます（M5Stack / Grove 端子なら <code>I2C</code> 信号線そのまま、汎用ボードは 4.7kΩ 程度で <code>3.3V</code> へプルアップ推奨）。</li>
 <li><strong>現在の対応状況</strong>: 現行ファームウェアの <a href="ichigojam_m5/src/flashstorage.h">flashstorage.h</a> は内蔵 NVS の <strong><code>0〜9</code> のみ対応</strong> しており、<code>SAVE 100〜</code> による自動 EEPROM 保存は未実装です（<code>I2CR</code> / <code>I2CW</code> を使った直接アクセスは可能で、将来的に <code>n &gt;= 100</code> で I2C EEPROM 保存へ分岐追加することも可能です）。</li>
@@ -240,8 +248,8 @@
 <h3>外付けキーボードを接続する 4 つの方法</h3>
 <p>用途や機種に合わせて、以下の 4 通りの接続方式があります。</p>
 <table><thead><tr><th>方式</th><th>対応状況</th><th>対象機種</th><th>必要な配線・部品</th><th>特徴</th></tr></thead><tbody>
-<tr><td><strong>① Bluetooth (BLE) キーボード</strong></td><td><strong>✅ 対応済み</strong></td><td><strong>全機種</strong></td><td><strong>配線・追加部品なし</strong></td><td>市販のワイヤレス BLE キーボードをそのまま接続可能</td></tr>
-<tr><td><strong>② M5Stack CardKB（I2C）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>Grove ケーブル 1 本 (<code>0x5F</code>)</td><td>Port.A 等にポン付け可能。親指サイズの小型キーボード</td></tr>
+<tr><td><strong>① Bluetooth (BLE) キーボード</strong></td><td><strong>✅ 対応済み</strong></td><td><strong>全機種</strong></td><td><strong>配線・追加部品なし</strong></td><td>市販のワイヤレス BLE キーボードをそのまま接続可能（JIS/US 切替対応）</td></tr>
+<tr><td><strong>② M5Stack CardKB（I2C）</strong></td><td><strong>✅ 対応済み</strong></td><td><strong>全機種</strong></td><td>Grove ケーブル 1 本 (<code>0x5F</code>)</td><td>Port.A 等にポン付け可能。起動時に自動認識（未接続時は GPIO を占有しません）</td></tr>
 <tr><td><strong>③ USB キーボード直結（OTG）</strong></td><td>🔜 拡張予定</td><td><strong>ESP32-S3 機のみ</strong></td><td>USB-C OTG 変換（＋必要に応じ外部 5V 給電）</td><td>市販の USB キーボードを直結（無印 ESP32 / C3 は非対応）</td></tr>
 <tr><td><strong>④ PS/2 キーボード（GPIO 2本）</strong></td><td>🔜 拡張予定</td><td><strong>全機種</strong></td><td>CLK / DATA の 2 本＋<strong>5V→3.3V レベル変換</strong></td><td>初代 IchigoJam 風（5V 信号の直結は ESP32 破損の原因になるため変換必須）</td></tr>
 </tbody></table>
@@ -268,8 +276,9 @@
 <tr><td><code>?"BJ STAT"</code> / <code>?"BJ"</code></td><td><code>?"MJ BTL"</code></td><td>現在の接続状態と保存済みアドレスを表示</td></tr>
 <tr><td><code>?"BJ DISC"</code></td><td><code>?"MJ BTD"</code></td><td>BLE キーボードを一時切断（保存情報は維持）</td></tr>
 <tr><td><code>?"BJ FORGET"</code></td><td><code>?"MJ BTF"</code></td><td>保存済みのペアリング情報を消去＆切断</td></tr>
+<tr><td><code>?"BJ JIS"</code> / <code>?"BJ US"</code></td><td>—</td><td>キー配列を <strong>JIS（日本語）</strong> / <strong>US（英語）</strong> に切り替え＆NVS 保存（<code>BJ KBD 1</code> / <code>BJ KBD 0</code> も可）</td></tr>
 </tbody></table>
-<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています（US HID 配列ベース）。</p></blockquote>
+<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています。<br />※ BLE HID 規格上、多くの市販キーボードが国別コード（JIS/US）を通知しないため自動判別はできません。日本語配列キーボード（例：Buffalo <code>BSKBB345BK</code> 等）を使う場合は、初回接続後に <strong><code>?"BJ JIS"</code></strong> を 1 回実行してください（NVS に保存され、次回起動時も維持されます）。</p></blockquote>
 <p><strong>Bluetooth (BLE) のキーボード以外の活用例（拡張アイデア）</strong>：ESP32 は BLE セントラル（GATT Client）として動作するため、キーボード以外にも以下のような用途へ応用できます：</p>
 <ul>
 <li><strong>BLE ビーコンスキャン / 距離測定</strong>：周囲の iBeacon や紛失防止タグ（Tile 等）の電波強度（RSSI）を測って近づき検知。</li>
@@ -279,19 +288,28 @@
 <li><strong>BLE ロボット・ガジェット制御</strong>：toio、LEGO、micro:bit などの BLE 対応機器を IchigoJam BASIC からコントロール。</li>
 </ul>
 <p>（※ 実装済みの <code>?"BJ SCAN"</code> を使って周囲の BLE デバイスをスキャンするサンプルは <a href="SAMPLES.html">SAMPLES.html</a> に掲載しています）</p>
-<h4>② M5Stack CardKB（I2C キーボード）の接続方法（※ 拡張予定）</h4>
+<h4>② M5Stack CardKB（I2C キーボード）の接続方法（対応済み）</h4>
 <ul>
-<li>M5Stack 純正の CardKB Unit（I2C アドレス <code>0x5F</code>）を各機種の <strong>I2C（Grove Port.A 等）</strong> に接続します（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。</li>
-<li>各機種のデフォルト I2C ピン（<code>board_config.h</code> 準拠）：
-  <ul>
-    <li><strong>Core / 汎用 ESP32</strong>: SDA <code>G21</code> / SCL <code>G22</code></li>
-    <li><strong>StickC Plus / Stamp Pico</strong>: SDA <code>G32</code> / SCL <code>G33</code></li>
-    <li><strong>Atom Lite / Matrix</strong>: SDA <code>G26</code> / SCL <code>G32</code></li>
-    <li><strong>AtomS3 / Cardputer / Cardputer-Adv</strong>: SDA <code>G2</code> / SCL <code>G1</code></li>
-    <li><strong>Stamp C3U</strong>: SDA <code>G8</code> / SCL <code>G10</code> / <strong>Stamp S3</strong>: SDA <code>G13</code> / SCL <code>G15</code></li>
-  </ul>
-</li>
+<li>M5Stack 純正の CardKB Unit（I2C アドレス <code>0x5F</code>）を各機種の <strong>I2C（Grove Port.A 等）</strong> に接続してから電源を入れます（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。</li>
+<li><strong>起動時（および <code>RESET</code> 時）に自動認識</strong>して有効化されます（CardKB が繋がっていない場合は I2C バスを開放するため、<code>OUT</code>/<code>IN</code> への影響はありません）。</li>
+<li><strong>対応キー</strong>：英数字・記号、<code>Enter</code>、<code>BS</code>、<code>Tab</code>、<code>ESC</code>、矢印キー（上下左右）。</li>
 </ul>
+<p><strong>⚠️ CardKB 接続時に使えなくなるピン（I2C と重複する <code>OUT</code> / <code>IN</code> / <code>ANA</code>）</strong>：<br />CardKB を繋いでいる間は、各機種の I2C ピン（SDA/SCL）が I2C 通信に占有されるため、同じ GPIO に割り当てられている以下の IchigoJam ピンは使用できません（<code>OUT</code>/<code>RESET</code> 等で上書きしないようご注意ください）。</p>
+<table><thead><tr><th>機種</th><th>I2C ピン (SDA / SCL)</th><th>CardKB 接続時に使えなくなるピン</th><th>外付け ILI9341 併用</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>G21 / G22</td><td><strong>なし</strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Stack Core2</strong></td><td>G32 / G33</td><td><strong><code>OUT4</code></strong> (G32)</td><td>❌ 不可（SCK=33 と衝突）</td></tr>
+<tr><td><strong>M5Stack CoreS3</strong></td><td>G2 / G1</td><td><strong><code>OUT1</code></strong>, <strong><code>OUT2</code></strong>, <strong><code>ANA(0)</code></strong>, <strong><code>ANA(1)</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5StickC Plus / Plus2</strong></td><td>G32 / G33</td><td><strong><code>OUT4</code></strong>, <strong><code>OUT5</code></strong>, <strong><code>IN3</code></strong>, <strong><code>IN4</code></strong>, <strong><code>ANA(1)</code></strong>, <strong><code>ANA(3)</code></strong></td><td>❌ 不可（DC/CS と衝突）</td></tr>
+<tr><td><strong>M5StickS3</strong></td><td>G9 / G10</td><td><strong><code>IN3</code></strong>, <strong><code>IN4</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>G26 / G32</td><td><strong><code>IN1</code></strong>, <strong><code>IN2</code></strong>, <strong><code>ANA(1)</code></strong>, <strong><code>ANA(4)</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Atom Echo</strong></td><td>G26 / G32</td><td><strong><code>OUT1</code></strong>, <strong><code>OUT2</code></strong>, <strong><code>IN1</code></strong>, <strong><code>IN2</code></strong>, <strong><code>ANA(0..2,4,5)</code></strong></td><td>❌ 不可（SCK/MOSI と衝突）</td></tr>
+<tr><td><strong>M5AtomS3</strong></td><td>G2 / G1</td><td><strong><code>IN1</code></strong>, <strong><code>IN2</code></strong>, <strong><code>ANA(5)</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Stamp C3U</strong></td><td>G8 / G10</td><td><strong><code>IN2</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>G13 / G15</td><td><strong><code>IN1</code></strong>, <strong><code>IN2</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Stamp Pico</strong></td><td>G32 / G33</td><td><strong><code>IN1</code></strong>, <strong><code>IN2</code></strong>, <strong><code>ANA(0..2)</code></strong></td><td>✅ 可</td></tr>
+<tr><td><strong>M5Cardputer</strong></td><td>G2 / G1</td><td><strong><code>OUT1..6</code></strong>, <strong><code>IN1..2</code></strong>, <strong><code>ANA(0..5)</code></strong></td><td>❌ 不可</td></tr>
+<tr><td><strong>M5Cardputer-Adv</strong></td><td>G2 / G1</td><td><strong><code>OUT1</code></strong>, <strong><code>OUT2</code></strong>, <strong><code>IN3</code></strong>, <strong><code>IN4</code></strong>, <strong><code>ANA(0)</code></strong>, <strong><code>ANA(1)</code></strong></td><td>✅ 可</td></tr>
+</tbody></table>
 <h4>③ USB キーボード直結（USB Host / OTG：ESP32-S3 機のみ）（※ 拡張予定）</h4>
 <ul>
 <li><strong>対象機種</strong>: <strong>M5AtomS3 / M5Cardputer / M5Cardputer-Adv / M5Stamp S3 / 汎用 ESP32-S3</strong>（USB OTG ハードウェア内蔵機）。無印 ESP32 や ESP32-C3 には USB Host 機能がないため直接接続できません。</li>
@@ -303,17 +321,30 @@
 <li>空いている GPIO 2 本を <code>CLK</code>（割り込み入力）と <code>DATA</code> に割り当てて接続します。</li>
 <li><strong>重要な注意点（電圧変換必須）</strong>: 市販の PS/2 キーボードは <strong>5V 電源・5V ロジック</strong> で動作します。ESP32 の GPIO は <strong>3.3V 耐圧</strong> であり 5V トレラントではないため、<strong>直結すると ESP32 を破損する恐れ</strong>があります。必ず双方向ロジックレベル変換モジュール（5V ↔ 3.3V）または適切な分圧・保護回路を挟み、キーボード電源は 5V（VBUS / 5V ピン）から供給してください。</li>
 </ul>
-<h4>⑤ スマホ / PC Web キーボード（<code>?"MJ SVR"</code>）（対応済み）</h4>
+<h4>⑤ スマホ / PC Web キーボード（<code>BtnA</code> 長押し / <code>?"MJ SVR"</code>）（対応済み）</h4>
 <ul>
-<li>ダイレクトコマンドで <code>?"MJ SVR"</code>（または <code>?"MJ SERVER"</code>）を実行すると、ポート 80 で <strong>スマホ対応 Web キーボード＆画面プレビューサーバー</strong> が起動します（<code>'SVR STARTED &lt;IPアドレス&gt;</code>）。Wi-Fi に未接続の場合は自動でアクセスポイント <strong><code>IchigoJam-M5</code></strong>（<code>192.168.4.1</code>、パスワードなし）が立ち上がります。</li>
-<li>同じ Wi-Fi（または <code>IchigoJam-M5</code>）に接続した iPhone / Android / PC ブラウザから <code>http://&lt;表示されたIPアドレス&gt;/</code> を開くと、画面上部のボタンで 2 つのキーボードを切り替えて使えます：
+<li><strong>キーボード不要の起動方法（本体ボタン長押し）</strong>：
+  <ol>
+    <li>本体の <strong><code>BtnA</code>（ボタン）を 1.5 秒長押し</strong>すると、Web サーバー（未接続時は SoftAP <strong><code>IchigoJam-M5</code></strong>）が起動し、内蔵 LCD / 外付け ILI9341 に <strong>QR コード</strong> が表示されます。</li>
+    <li><strong>1/2 画面（SoftAP 時）</strong>：Wi-Fi 接続用 QR。iPhone 等のカメラでかざすか、Wi-Fi メニューから <code>IchigoJam-M5</code>（パスワードなし）に接続します。</li>
+    <li><strong><code>BtnA</code> を短く押す → 2/2 画面</strong>：Web キーボード URL 用 QR（<code>http://192.168.4.1/</code> またはローカル IP）。カメラでかざすか、ブラウザで <strong><code>http://micjack.local/</code></strong>（mDNS 対応）を開きます。</li>
+    <li><strong>もう一度 <code>BtnA</code> を短く押す</strong>：IchigoJam の通常画面に戻ります（Web サーバーは裏で動作を継続）。</li>
+  </ol>
+</li>
+<li>コマンドからも起動・停止できます：<code>?"MJ SVR"</code>（または <code>?"MJ SERVER"</code>）で起動、<code>?"MJ SVR STOP"</code> で停止。</li>
+<li>ブラウザで開くと、画面上部のボタンで 2 つの画面を切り替えて使えます：
   <ul>
-    <li><strong>画面プレビュー＋リアルタイム入力（<code>/</code>）</strong>：画面（32×24）を確認しながら、1文字即時送信（<code>Live:ON</code>）または 1行送信（<code>Line</code>）ができます。</li>
+    <li><strong>フルドット画面ミラーリング＋リアルタイム入力（<code>/</code>）</strong>：本家と同じ <strong>8×8 ドットのフル画面（PCG キャラ・セミグラ・カーソル点滅・画面反転対応）</strong> をリアルタイム描画しながら入力できます（<code>DOT</code> / <code>TXT</code> ボタンでテキスト表示にも切替可）。
+      <ul>
+        <li><strong>Mac / PC の場合</strong>：入力欄にカーソルを入れず（入っている場合は上の黒い画面をクリック）、そのまま物理キーボードで打つと <code>BS</code>・<code>矢印</code>・<code>Enter</code>・<code>ESC</code>・<code>Ctrl+C</code> を含め 1 打鍵ごとに即送信されます。</li>
+        <li><strong>iPhone / Android の場合</strong>：入力欄をタップしてソフトキーボードから入力できます（<code>Live:ON</code> で即時送信 / <code>Line</code> で 1行送信）。</li>
+      </ul>
+    </li>
     <li><strong>IchigoJam フルキーボード（<code>IchigoJam KB</code> → <code>/ijkbl.html</code>）</strong>：本家 MicJack の横向き専用バーチャルキーボード（IchigoJam フォント内蔵、カタカナ・特殊キャラ <code>C1</code>/<code>C2</code>・ゲームモード対応、<code>🏠</code> ボタンで戻ります）。</li>
   </ul>
-  終了するときは <code>?"MJ SVR STOP"</code> を実行します。</li>
+</li>
 </ul>
-<p><img src="その他/vkb.png" alt="IchigoJam バーチャルキーボード" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
+<p><img src="images/vkb.png" alt="IchigoJam バーチャルキーボード" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
 <li>M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。</li>

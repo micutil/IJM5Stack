@@ -4,6 +4,7 @@
 #include "board_config.h"
 #include <Arduino.h>
 #include <WiFi.h>
+#include <ESPmDNS.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <WiFiUdp.h>
@@ -26,6 +27,13 @@ extern "C" {
   const uint8_t* ij_get_vram(void);
   int ij_get_screen_w(void);
   int ij_get_screen_h(void);
+  int ij_get_cursor_x(void);
+  int ij_get_cursor_y(void);
+  int ij_get_cursor_flg(void);
+  int ij_get_screen_invert(void);
+  const uint8_t* ij_get_font_rom(void);
+  const uint8_t* ij_get_pcg_ram(void);
+  int ij_get_pcg_start(void);
   void ij_sound_set_vol(int vol);
   int ij_sound_get_vol(void);
 }
@@ -411,7 +419,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#111827;colo
 #app{display:flex;flex-direction:column;height:100dvh;padding:8px;gap:6px;}
 .hdr{display:flex;justify-content:space-between;align-items:center;flex:none;}
 h2{margin:0;font-size:14px;color:#60a5fa;}
-pre#scr{flex:1;min-height:60px;background:#000;color:#4ade80;border:1px solid #374151;border-radius:8px;padding:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.08;overflow:auto;margin:0;}
+.scrw{flex:1;min-height:60px;display:flex;align-items:center;justify-content:center;background:#000;border:1px solid #374151;border-radius:8px;overflow:hidden;}
+canvas#scrCvs{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;}
+pre#scr{width:100%;height:100%;background:#000;color:#4ade80;padding:6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.08;overflow:auto;margin:0;display:none;}
 .ctl{flex:none;display:flex;flex-direction:column;gap:6px;}
 .row{display:flex;gap:5px;flex-wrap:nowrap;}
 input#cmd{flex:1;min-width:120px;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #4b5563;background:#1f2937;color:#fff;font-family:ui-monospace,Menlo,monospace;}
@@ -426,12 +436,16 @@ button.run{background:#059669;}
   <div class="hdr">
     <h2>IchigoJam-M5 Web</h2>
     <div style="display:flex;gap:5px;">
+      <button id="viewBtn" type="button" onclick="toggleView()">DOT</button>
       <button id="modeBtn" type="button" class="run" onclick="toggleLive()">Live:ON</button>
       <button type="button" class="pri" onclick="location.href='/ijkbl.html'">IchigoJam KB</button>
       <button type="button" onclick="document.getElementById('cmd').blur()">KB Close</button>
     </div>
   </div>
-  <pre id="scr">Loading...</pre>
+  <div class="scrw" onclick="cmdEl.blur()">
+    <canvas id="scrCvs" width="256" height="192"></canvas>
+    <pre id="scr">Loading...</pre>
+  </div>
   <div class="ctl">
     <form class="row" onsubmit="sendLine();return false;">
       <input id="cmd" type="text" placeholder='Type here (Live)...' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
@@ -484,15 +498,36 @@ function ins(c){
   if(liveMode){sendStr(c);return;}
   cmdEl.value+=c;cmdEl.focus();
 }
+function handleNavKey(e){
+  if(e.key==='Backspace'){e.preventDefault();sendKey(8);return true;}
+  if(e.key==='Enter'){e.preventDefault();sendKey(10);return true;}
+  if(e.key==='Escape'){e.preventDefault();sendKey(27);return true;}
+  if(e.key==='Tab'){e.preventDefault();sendKey(9);return true;}
+  if(e.key==='ArrowLeft'){e.preventDefault();sendKey(28);return true;}
+  if(e.key==='ArrowRight'){e.preventDefault();sendKey(29);return true;}
+  if(e.key==='ArrowUp'){e.preventDefault();sendKey(30);return true;}
+  if(e.key==='ArrowDown'){e.preventDefault();sendKey(31);return true;}
+  return false;
+}
+document.addEventListener('keydown',function(e){
+  if(!liveMode||document.activeElement===cmdEl)return;
+  if(e.metaKey||e.altKey)return;
+  if(e.ctrlKey){
+    if(e.key==='c'||e.key==='C'){e.preventDefault();sendKey(27);}
+    return;
+  }
+  if(handleNavKey(e))return;
+  if(e.key&&e.key.length===1){
+    e.preventDefault();
+    sendStr(norm(e.key));
+  }
+});
 cmdEl.addEventListener('keydown',function(e){
-  if(!liveMode||e.isComposing)return;
-  if(e.key==='Backspace'&&cmdEl.value===''){e.preventDefault();sendKey(8);}
-  else if(e.key==='Enter'){e.preventDefault();sendKey(10);}
-  else if(e.key==='Escape'){e.preventDefault();sendKey(27);}
-  else if(e.key==='ArrowLeft'){e.preventDefault();sendKey(28);}
-  else if(e.key==='ArrowRight'){e.preventDefault();sendKey(29);}
-  else if(e.key==='ArrowUp'){e.preventDefault();sendKey(30);}
-  else if(e.key==='ArrowDown'){e.preventDefault();sendKey(31);}
+  if(!liveMode)return;
+  if(e.key==='Backspace'&&cmdEl.value===''){e.preventDefault();sendKey(8);return;}
+  if(e.isComposing)return;
+  if(e.ctrlKey&&(e.key==='c'||e.key==='C')){e.preventDefault();sendKey(27);return;}
+  handleNavKey(e);
 });
 cmdEl.addEventListener('input',function(e){
   if(!liveMode||e.isComposing)return;
@@ -519,26 +554,99 @@ async function sendKey(k){
   await fetch('/key?c='+k);
   setTimeout(loadScr,120);
 }
+let dotMode=true;
+let fontRom=null;
+const cvs=document.getElementById('scrCvs');
+const ctx=cvs.getContext('2d');
+const preEl=document.getElementById('scr');
+function toggleView(){
+  dotMode=!dotMode;
+  document.getElementById('viewBtn').textContent=dotMode?'DOT':'TXT';
+  cvs.style.display=dotMode?'block':'none';
+  preEl.style.display=dotMode?'none':'block';
+  loadScr();
+}
+async function ensureFont(){
+  if(fontRom)return true;
+  try{
+    const r=await fetch('/font.bin');
+    if(!r.ok)return false;
+    fontRom=new Uint8Array(await r.arrayBuffer());
+    return fontRom.length>=2048;
+  }catch(e){return false;}
+}
 async function loadScr(){
   try{
+    if(dotMode && await ensureFont()){
+      const r=await fetch('/frame.bin');
+      if(!r.ok)return;
+      const b=new Uint8Array(await r.arrayBuffer());
+      if(b.length<8)return;
+      const sw=b[0],sh=b[1],cx=b[2],cy=b[3],flg=b[4],pcgS=b[5],pcgC=b[6];
+      const W=sw*8,H=sh*8;
+      if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H;}
+      const img=ctx.createImageData(W,H);
+      const d=img.data;
+      const inv=(flg&2)!==0;
+      const blk=(flg&1)!==0 && (((Date.now()/400)|0)%2===0);
+      const pcgOff=8+sw*sh;
+      for(let y=0;y<sh;y++){
+        for(let x=0;x<sw;x++){
+          const ch=b[8+y*sw+x];
+          const cur=blk && x===cx && y===cy;
+          const isPcg=(ch>=pcgS && (ch-pcgS)<pcgC);
+          const gOff=isPcg?(pcgOff+(ch-pcgS)*8):(ch*8);
+          const gSrc=isPcg?b:fontRom;
+          for(let row=0;row<8;row++){
+            const bits=gSrc[gOff+row];
+            const py=y*8+row;
+            for(let col=0;col<8;col++){
+              const on=(((bits&(0x80>>col))!==0) !== inv) !== cur;
+              const p=(py*W+x*8+col)*4;
+              const v=on?255:0;
+              d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;
+            }
+          }
+        }
+      }
+      ctx.putImageData(img,0,0);
+      return;
+    }
     const r=await fetch('/screen');
     if(r.ok){
-      const el=document.getElementById('scr');
-      el.textContent=await r.text();
-      el.scrollTop=el.scrollHeight;
+      preEl.textContent=await r.text();
+      preEl.scrollTop=preEl.scrollHeight;
     }
   }catch(e){}
 }
 loadScr();
-setInterval(loadScr,1000);
+setInterval(loadScr,250);
 </script></body></html>)rawliteral";
 
 static bool g_svr_started_ap = false;
+static bool g_softap_active = false;
+static bool g_mdns_started = false;
 
-static void mj_start_web_server(void) {
+static void mj_start_mdns(void) {
+  if (g_mdns_started) {
+    MDNS.end();
+    g_mdns_started = false;
+  }
+  if (MDNS.begin("micjack")) {
+    MDNS.addService("http", "tcp", 80);
+    g_mdns_started = true;
+  }
+}
+
+static void mj_start_web_server(bool silent = false) {
   if (WiFi.status() != WL_CONNECTED) {
-    WiFi.mode(WIFI_AP);
-    WiFi.softAP("IchigoJam-M5");
+    if (WiFi.getMode() != WIFI_AP && WiFi.getMode() != WIFI_AP_STA) {
+      WiFi.mode(WIFI_AP);
+    }
+    if (!g_softap_active) {
+      WiFi.softAP("IchigoJam-M5");
+      g_softap_active = true;
+    }
     g_svr_started_ap = true;
     delay(150);
   } else {
@@ -584,6 +692,50 @@ static void mj_start_web_server(void) {
       }
       g_web_svr->send(200, "text/plain", "OK");
     });
+    g_web_svr->on("/font.bin", []() {
+      const uint8_t* f = ij_get_font_rom();
+      if (!f) {
+        g_web_svr->send(404, "text/plain", "NO FONT");
+        return;
+      }
+      g_web_svr->sendHeader("Cache-Control", "public, max-age=86400");
+      g_web_svr->send_P(200, "application/octet-stream", (const char*)f, 2048);
+    });
+    g_web_svr->on("/frame.bin", []() {
+      const uint8_t* v = ij_get_vram();
+      int sw = ij_get_screen_w();
+      int sh = ij_get_screen_h();
+      if (!v || sw <= 0 || sw > 32 || sh <= 0 || sh > 24) {
+        g_web_svr->send(200, "application/octet-stream", "");
+        return;
+      }
+      int cx = ij_get_cursor_x();
+      int cy = ij_get_cursor_y();
+      uint8_t flags = (ij_get_cursor_flg() ? 1 : 0) | (ij_get_screen_invert() ? 2 : 0);
+      int pcg_start = ij_get_pcg_start();
+      if (pcg_start < 0) pcg_start = 0;
+      if (pcg_start > 256) pcg_start = 256;
+      int pcg_cnt = 256 - pcg_start;
+      if (pcg_cnt > 64) pcg_cnt = 64;
+      uint8_t buf[8 + 32 * 24 + 64 * 8];
+      buf[0] = (uint8_t)sw;
+      buf[1] = (uint8_t)sh;
+      buf[2] = (cx >= 0 && cx < 255) ? (uint8_t)cx : 255;
+      buf[3] = (cy >= 0 && cy < 255) ? (uint8_t)cy : 255;
+      buf[4] = flags;
+      buf[5] = (uint8_t)pcg_start;
+      buf[6] = (uint8_t)pcg_cnt;
+      buf[7] = 0;
+      int vram_bytes = sw * sh;
+      memcpy(&buf[8], v, (size_t)vram_bytes);
+      const uint8_t* pcg = ij_get_pcg_ram();
+      if (pcg && pcg_cnt > 0) {
+        memcpy(&buf[8 + vram_bytes], pcg, (size_t)(pcg_cnt * 8));
+      } else if (pcg_cnt > 0) {
+        memset(&buf[8 + vram_bytes], 0, (size_t)(pcg_cnt * 8));
+      }
+      g_web_svr->send_P(200, "application/octet-stream", (const char*)buf, (size_t)(8 + vram_bytes + pcg_cnt * 8));
+    });
     g_web_svr->on("/screen", []() {
       const uint8_t* v = ij_get_vram();
       int sw = ij_get_screen_w();
@@ -627,8 +779,11 @@ static void mj_start_web_server(void) {
     });
   }
   g_web_svr->begin();
-  IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
-  mj_reply_comment("SVR STARTED " + ip.toString());
+  mj_start_mdns();
+  if (!silent) {
+    IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
+    mj_reply_comment("SVR STARTED " + ip.toString() + " (http://micjack.local/)");
+  }
 }
 
 static void mj_handle_command(const String& cmd_raw) {
@@ -803,6 +958,7 @@ static void mj_handle_command(const String& cmd_raw) {
       ? WiFi.softAP(ap_ssid.c_str(), ap_pass.c_str())
       : WiFi.softAP(ap_ssid.c_str());
     if (ok) {
+      g_softap_active = true;
       mj_reply_comment("AP:" + ap_ssid + " IP:" + WiFi.softAPIP().toString());
     } else {
       mj_reply_comment("ERR: SOFTAP FAIL");
@@ -991,9 +1147,14 @@ static void mj_handle_command(const String& cmd_raw) {
     if (g_web_svr) {
       g_web_svr->stop();
     }
+    if (g_mdns_started) {
+      MDNS.end();
+      g_mdns_started = false;
+    }
     if (g_svr_started_ap) {
       WiFi.softAPdisconnect(true);
       g_svr_started_ap = false;
+      g_softap_active = false;
     }
     mj_reply_comment("SVR STOP");
   } else if (argU == "VOL" || argU.startsWith("VOL ")) {
@@ -1365,6 +1526,24 @@ void ij_micjack_loop(void) {
       mj_reply_raw(msg.c_str());
       if (!msg.endsWith("\n")) ij_push_key('\n');
     }
+  }
+}
+
+void ij_micjack_start_web_ap(void) {
+  mj_start_web_server(true);
+}
+
+void ij_micjack_get_qr_info(bool* is_ap, char* ap_ssid, int ssid_len, char* url, int url_len) {
+  bool ap = (WiFi.status() != WL_CONNECTED);
+  if (is_ap) *is_ap = ap;
+  if (ap_ssid && ssid_len > 0) {
+    String s = WiFi.softAPSSID();
+    if (s.length() == 0) s = "IchigoJam-M5";
+    snprintf(ap_ssid, ssid_len, "%s", s.c_str());
+  }
+  if (url && url_len > 0) {
+    IPAddress ip = ap ? WiFi.softAPIP() : WiFi.localIP();
+    snprintf(url, url_len, "http://%s/", ip.toString().c_str());
   }
 }
 

@@ -82,12 +82,20 @@ static int g_view_x = 0;
 static int g_view_y = 0;
 static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
+static int g_qr_mode = 0; // 0=normal, 1=Wi-Fi QR, 2=WebKbd URL QR
+static bool g_qr_dirty = false;
 #endif
+
+static bool g_btn_prev = false;
+static uint32_t g_btn_down_ms = 0;
+static bool g_btn_long_handled = false;
 
 extern "C" {
   void ichigojam_main(void);
   void ij_led_set(int st);
   void ij_push_key(unsigned char ch);
+  int ij_btn_get(void);
+  void ij_cardkb_loop(void);
   const uint8_t* ij_get_vram(void);
   int ij_get_cursor_x(void);
   int ij_get_cursor_y(void);
@@ -183,8 +191,65 @@ void setup() {
   xTaskCreate(ij_task, "ij_task", 24576, NULL, 1, NULL);
 }
 
+#if IJ_USE_DISPLAY
+static void draw_qr_screen(int mode) {
+  bool is_ap = true;
+  char ssid[48] = {0};
+  char url[64] = {0};
+  ij_micjack_get_qr_info(&is_ap, ssid, sizeof(ssid), url, sizeof(url));
+
+  char qr_data[96] = {0};
+  const char* title = "";
+  const char* line1 = "";
+  const char* line2 = "";
+  if (mode == 1) {
+    snprintf(qr_data, sizeof(qr_data), "WIFI:T:nopass;S:%s;;", ssid);
+    title = "1/2 Wi-Fi AP";
+    line1 = ssid;
+    line2 = "BTN: Next URL";
+  } else {
+    snprintf(qr_data, sizeof(qr_data), "%s", url);
+    title = is_ap ? "2/2 WebKbd" : "WebKbd URL";
+    line1 = url;
+    line2 = "micjack.local";
+  }
+
+  int w = IJ_DISPLAY.width();
+  int h = IJ_DISPLAY.height();
+  IJ_DISPLAY.fillScreen(TFT_BLACK);
+  IJ_DISPLAY.setTextDatum(top_center);
+  IJ_DISPLAY.setFont(&fonts::Font0);
+  IJ_DISPLAY.setTextSize((w >= 200 && h >= 200) ? 2 : 1);
+  IJ_DISPLAY.setTextColor(TFT_CYAN, TFT_BLACK);
+  int header_h = (w >= 200 && h >= 200) ? 22 : 12;
+  int footer_h = (w >= 200 && h >= 200) ? 38 : 22;
+  IJ_DISPLAY.drawString(title, w / 2, 2);
+
+  int avail_w = w - 12;
+  int avail_h = h - header_h - footer_h - 8;
+  int qr_size = (avail_w < avail_h) ? avail_w : avail_h;
+  if (qr_size < 58) qr_size = 58;
+  int qx = (w - qr_size) / 2;
+  int qy = header_h + (avail_h - qr_size) / 2;
+  if (qy < header_h + 2) qy = header_h + 2;
+
+  IJ_DISPLAY.fillRect(qx - 4, qy - 4, qr_size + 8, qr_size + 8, TFT_WHITE);
+  uint8_t ver = (strlen(qr_data) > 48) ? 4 : 3;
+  IJ_DISPLAY.qrcode(qr_data, qx, qy, qr_size, ver);
+
+  IJ_DISPLAY.setTextSize(1);
+  IJ_DISPLAY.setTextColor(TFT_WHITE, TFT_BLACK);
+  int fy = qy + qr_size + 6;
+  if (fy + 8 <= h) IJ_DISPLAY.drawString(line1, w / 2, fy);
+  IJ_DISPLAY.setTextColor(TFT_YELLOW, TFT_BLACK);
+  if (fy + 18 <= h) IJ_DISPLAY.drawString(line2, w / 2, fy + 10);
+  IJ_DISPLAY.setTextDatum(top_left);
+}
+#endif
+
 void loop() {
   ij_micjack_loop();
+  ij_cardkb_loop();
 #if IJ_IS_CARDPUTER
   M5Cardputer.update();
   if (M5Cardputer.Keyboard.isChange() && M5Cardputer.Keyboard.isPressed()) {
@@ -210,7 +275,45 @@ void loop() {
 #elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
   M5.update();
 #endif
+  {
+    bool btn_now = (ij_btn_get() != 0);
+    uint32_t now_ms = millis();
+    if (btn_now && !g_btn_prev) {
+      g_btn_down_ms = now_ms;
+      g_btn_long_handled = false;
+    } else if (btn_now && !g_btn_long_handled && (now_ms - g_btn_down_ms >= 1500)) {
+      g_btn_long_handled = true;
+      ij_micjack_start_web_ap();
 #if IJ_USE_DISPLAY
+      bool is_ap = true;
+      ij_micjack_get_qr_info(&is_ap, NULL, 0, NULL, 0);
+      g_qr_mode = is_ap ? 1 : 2;
+      g_qr_dirty = true;
+#endif
+    } else if (!btn_now && g_btn_prev) {
+#if IJ_USE_DISPLAY
+      if (!g_btn_long_handled && g_qr_mode > 0 && (now_ms - g_btn_down_ms >= 40)) {
+        if (g_qr_mode == 1) {
+          g_qr_mode = 2;
+          g_qr_dirty = true;
+        } else {
+          g_qr_mode = 0;
+          g_prev_sw = -1;
+        }
+      }
+#endif
+    }
+    g_btn_prev = btn_now;
+  }
+#if IJ_USE_DISPLAY
+  if (g_qr_mode > 0) {
+    if (g_qr_dirty) {
+      draw_qr_screen(g_qr_mode);
+      g_qr_dirty = false;
+    }
+    delay(33);
+    return;
+  }
   const uint8_t* v = ij_get_vram();
   if (v) {
     int sw = ij_get_screen_w();

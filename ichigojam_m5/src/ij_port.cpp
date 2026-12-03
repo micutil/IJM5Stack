@@ -22,6 +22,24 @@ static const uint8_t kBuzzerChannel = 6; // Avoid LEDC ch 7 used by M5GFX Light_
 static bool g_pwm_active[6] = {false};
 static bool g_out_active[6] = {false};
 static bool g_wire_begun = false;
+static bool g_cardkb_present = false;
+static uint32_t g_cardkb_last_ms = 0;
+static SemaphoreHandle_t g_wire_mutex = NULL;
+
+static void ensure_wire_mutex(void) {
+  if (!g_wire_mutex) {
+    g_wire_mutex = xSemaphoreCreateMutex();
+  }
+}
+
+static void wire_lock(void) {
+  ensure_wire_mutex();
+  if (g_wire_mutex) xSemaphoreTake(g_wire_mutex, portMAX_DELAY);
+}
+
+static void wire_unlock(void) {
+  if (g_wire_mutex) xSemaphoreGive(g_wire_mutex);
+}
 static bool g_uart1_begun = false;
 static bool g_uart1_tx_en = false;
 static bool g_uart1_rx_en = false;
@@ -275,6 +293,8 @@ extern "C" {
     if (IJ_BTN_PIN >= 0) {
       pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
     }
+    extern void ij_cardkb_init(void);
+    ij_cardkb_init();
   }
 
   void ij_out_set(int port, int st) {
@@ -356,10 +376,6 @@ extern "C" {
 
   int ij_i2c_xfer(uint8_t writemode, uint16_t* param, uint8_t* ram_area, int offset_ramrom) {
     if (!param || !ram_area) return 2;
-    if (!g_wire_begun) {
-      Wire.begin(IJ_I2C_SDA, IJ_I2C_SCL);
-      g_wire_begun = true;
-    }
     uint8_t addr = (uint8_t)(param[0] & 0x7F);
     int cmd_off = (int)param[1] - offset_ramrom;
     int cmd_len = (int)param[2];
@@ -368,6 +384,13 @@ extern "C" {
 
     if (cmd_len < 0 || dat_len < 0) return 2;
 
+    wire_lock();
+    if (!g_wire_begun) {
+      Wire.begin(IJ_I2C_SDA, IJ_I2C_SCL);
+      g_wire_begun = true;
+    }
+
+    int ret = 1;
     if (writemode) {
       Wire.beginTransmission(addr);
       for (int i = 0; i < cmd_len; i++) {
@@ -376,7 +399,7 @@ extern "C" {
       for (int i = 0; i < dat_len; i++) {
         Wire.write(ram_area[dat_off + i]);
       }
-      return (Wire.endTransmission() == 0) ? 1 : 0;
+      ret = (Wire.endTransmission() == 0) ? 1 : 0;
     } else {
       if (cmd_len > 0) {
         Wire.beginTransmission(addr);
@@ -384,18 +407,23 @@ extern "C" {
           Wire.write(ram_area[cmd_off + i]);
         }
         if (Wire.endTransmission(false) != 0) {
+          wire_unlock();
           return 0;
         }
       }
       if (dat_len > 0) {
         int got = Wire.requestFrom((int)addr, dat_len);
-        if (got != dat_len) return 0;
+        if (got != dat_len) {
+          wire_unlock();
+          return 0;
+        }
         for (int i = 0; i < dat_len && Wire.available(); i++) {
           ram_area[dat_off + i] = (uint8_t)Wire.read();
         }
       }
-      return 1;
     }
+    wire_unlock();
+    return ret;
   }
 
   void ij_sound_init(void) {
@@ -521,5 +549,55 @@ extern "C" {
     size_t read_len = g_prefs.getBytes(key, list, (size_t)max_size);
     g_prefs.end();
     return (int)read_len;
+  }
+
+  void ij_cardkb_init(void) {
+    wire_lock();
+    if (!g_wire_begun) {
+      Wire.begin(IJ_I2C_SDA, IJ_I2C_SCL);
+    }
+    Wire.beginTransmission(0x5F);
+    bool found = (Wire.endTransmission() == 0);
+    if (found) {
+      g_wire_begun = true;
+      g_cardkb_present = true;
+    } else {
+      if (!g_wire_begun) {
+        Wire.end();
+      }
+      g_cardkb_present = false;
+    }
+    wire_unlock();
+  }
+
+  void ij_cardkb_loop(void) {
+    if (!g_cardkb_present) return;
+    uint32_t now = millis();
+    if (now - g_cardkb_last_ms < 25) return;
+    g_cardkb_last_ms = now;
+
+    uint8_t c = 0;
+    wire_lock();
+    if (g_wire_begun && Wire.requestFrom(0x5F, 1) == 1 && Wire.available()) {
+      c = (uint8_t)Wire.read();
+    }
+    wire_unlock();
+    if (c == 0) return;
+
+    switch (c) {
+      case 0x0D: ij_push_key('\n'); break; // Enter
+      case 0x08: ij_push_key(0x08); break; // Backspace
+      case 0x09: ij_push_key('\t'); break; // Tab
+      case 0x1B: ij_push_key(27);   break; // ESC
+      case 0xB4: ij_push_key(28);   break; // Left
+      case 0xB5: ij_push_key(30);   break; // Up
+      case 0xB6: ij_push_key(31);   break; // Down
+      case 0xB7: ij_push_key(29);   break; // Right
+      default:
+        if (c >= 0x20 && c <= 0x7E) {
+          ij_push_key(c);
+        }
+        break;
+    }
   }
 }
