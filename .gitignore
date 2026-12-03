@@ -6,3 +6,4 @@ ijutilities_app/IchigoJam_App.exe
 *.o
 *.elf
 *.map
+release/ichigojam_m5_web_installer.zip
