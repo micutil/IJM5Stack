@@ -317,6 +317,31 @@
   #define IJ_ILI_CS   33
   #define IJ_ILI_RST  -1
 
+#elif defined(IJ_BOARD_STICKC) || defined(ARDUINO_m5stack_stickc)
+  // M5StickC (ESP32-PICO-D4, 0.96" 80x160 LCD, Red LED G10, No Built-in Buzzer)
+  #define IJ_BOARD_NAME      "M5StickC"
+  #define IJ_HAS_LCD         1
+  #define IJ_LCD_ROTATION    1
+  #define IJ_LED_TYPE        IJ_LED_TYPE_GPIO_LOW
+  #define IJ_LED_PIN         10
+  #define IJ_LED_COUNT       1
+  #define IJ_LED_BRIGHTNESS  48
+  #define IJ_BTN_PIN         37
+  #define IJ_BTN_PULLUP      0
+  #define IJ_I2C_SDA         32
+  #define IJ_I2C_SCL         33
+  #define IJ_UART_TX         0
+  #define IJ_UART_RX         26
+  #define IJ_BUZZER_PIN      -1
+  static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36};
+  static const uint8_t kInPins[4]  = {39, 36, 32, 33};
+  static const uint8_t kAnaPins[6] = {36, 32, 36, 33, 25, 26};
+  #define IJ_ILI_SCK  26
+  #define IJ_ILI_MOSI 25
+  #define IJ_ILI_DC   32
+  #define IJ_ILI_CS   33
+  #define IJ_ILI_RST  -1
+
 #elif defined(IJ_BOARD_CORES3) || defined(ARDUINO_m5stack_cores3)
   // M5Stack CoreS3 (ESP32-S3, 2.0" 320x240 LCD, Touch BtnA/B/C, AW88298 Speaker)
   #define IJ_BOARD_NAME      "M5Stack CoreS3"
@@ -454,6 +479,14 @@
 
 #ifndef IJ_EXT_ILI9341
 #define IJ_EXT_ILI9341 0
+#endif
+
+#if !IJ_EXT_ILI9341 && (defined(IJ_BOARD_STICKC) || defined(ARDUINO_m5stack_stickc) || defined(ARDUINO_m5stack_stickc_plus) || defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2))
+#define IJ_HAS_HAT_I2C 1
+#define IJ_HAT_I2C_SDA 0
+#define IJ_HAT_I2C_SCL 26
+#else
+#define IJ_HAS_HAT_I2C 0
 #endif
 
 #define IJ_USE_DISPLAY (IJ_HAS_LCD || IJ_EXT_ILI9341)

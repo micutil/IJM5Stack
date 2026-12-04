@@ -228,6 +228,9 @@ void setup() {
 #ifdef ARDUINO_m5stack_atoms3
   cfg.fallback_board = m5::board_t::board_M5AtomS3;
 #endif
+#if defined(IJ_BOARD_STICKC) || defined(ARDUINO_m5stack_stickc)
+  cfg.fallback_board = m5::board_t::board_M5StickC;
+#endif
 #if defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2)
   cfg.fallback_board = m5::board_t::board_M5StickCPlus2;
 #endif
@@ -322,6 +325,25 @@ static void draw_qr_screen(int mode) {
   int avail_w = w - 12;
   int avail_h = h - header_h - footer_h - 8;
   int qr_size = (avail_w < avail_h) ? avail_w : avail_h;
+  if (h < 100) {
+    // Compact landscape (e.g. M5StickC 160x80): fit QR cleanly without clipping
+    header_h = 10;
+    qr_size = h - header_h - 6;
+    if (qr_size > 60) qr_size = 60;
+    int qx = 4;
+    int qy = header_h + (h - header_h - qr_size) / 2;
+    IJ_DISPLAY.fillRect(qx - 2, qy - 2, qr_size + 4, qr_size + 4, TFT_WHITE);
+    uint8_t ver = (strlen(qr_data) > 48) ? 4 : 3;
+    IJ_DISPLAY.qrcode(qr_data, qx, qy, qr_size, ver);
+    IJ_DISPLAY.setTextDatum(top_left);
+    IJ_DISPLAY.setTextSize(1);
+    int tx = qx + qr_size + 6;
+    IJ_DISPLAY.setTextColor(TFT_WHITE, TFT_BLACK);
+    IJ_DISPLAY.drawString(line1, tx, qy + 4);
+    IJ_DISPLAY.setTextColor(TFT_YELLOW, TFT_BLACK);
+    IJ_DISPLAY.drawString(line2, tx, qy + 18);
+    return;
+  }
   if (qr_size < 58) qr_size = 58;
   int qx = (w - qr_size) / 2;
   int qy = header_h + (avail_h - qr_size) / 2;

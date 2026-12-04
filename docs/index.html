@@ -234,6 +234,10 @@
           <span class="opt-name">M5StickC Plus</span>
           <span class="opt-desc">ESP32 / 1.14" LCD / ブザー / 赤LED</span>
         </button>
+        <button class="opt-btn" data-board="m5stickc">
+          <span class="opt-name">M5StickC (無印)</span>
+          <span class="opt-desc">ESP32 / 0.96" LCD / 赤LED / HAT対応</span>
+        </button>
         <button class="opt-btn" data-board="m5atom">
           <span class="opt-name">M5Atom Lite / Matrix</span>
           <span class="opt-desc">ESP32 / SK6812 (1個 / 5×5) / USB-C</span>
@@ -371,6 +375,7 @@
       m5stack_cores3: "M5Stack CoreS3",
       m5atom_echo: "M5Atom Echo",
       m5stickc_plus: "M5StickC Plus",
+      m5stickc: "M5StickC (無印)",
       m5atom: "M5Atom Lite / Matrix",
       m5atoms3: "M5AtomS3",
       m5stamp_c3u: "M5Stamp C3U",
@@ -389,6 +394,7 @@
       m5stack_cores3: "M5Stack CoreS3 で接続できない場合は、リセットボタンを長押し（緑LED点灯＝ダウンロードモード）してから USB-C 接続して実行してください。",
       m5atom_echo: "M5Atom Echo は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
       m5stickc_plus: "M5StickC Plus は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
+      m5stickc: "M5StickC（無印）は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
       m5atom: "M5Atom Lite / Matrix は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
       m5atoms3: "M5AtomS3 で接続できない場合は、側面リセットボタンを長押し（緑LED点灯）してから USB-C 接続して実行してください。",
       m5stamp_c3u: "M5Stamp C3U で接続できない場合は、中央ボタン（G9）を押しながら USB-C を挿してダウンロードモードにして実行してください。",
@@ -426,6 +432,10 @@
         ["MOSI (SDI)", "G6"], ["DC (RS)", "G7"], ["CS", "G8"], ["RST", "G9"]
       ],
       m5stickc_plus: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
+        ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
+      ],
+      m5stickc: [
         ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G26"],
         ["MOSI (SDI)", "G25"], ["DC (RS)", "G32"], ["CS", "G33"], ["RST", "3.3V"]
       ],

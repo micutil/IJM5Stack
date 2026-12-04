@@ -24,6 +24,106 @@ static bool g_out_active[6] = {false};
 static bool g_wire_begun = false;
 static bool g_cardkb_present = false;
 static uint32_t g_cardkb_last_ms = 0;
+#if IJ_HAS_HAT_I2C
+static bool g_hat_cardkb_present = false;
+static bool g_hat_joyc_present = false;
+static uint8_t g_joyc_adc[5] = {100, 100, 100, 100, 0};
+static uint32_t g_hat_probe_start_ms = 0;
+static uint32_t g_hat_last_probe_ms = 0;
+
+static inline void hat_sda_high(void) { pinMode(IJ_HAT_I2C_SDA, INPUT_PULLUP); }
+static inline void hat_sda_low(void)  { digitalWrite(IJ_HAT_I2C_SDA, LOW); pinMode(IJ_HAT_I2C_SDA, OUTPUT); }
+static inline void hat_scl_low(void)  { digitalWrite(IJ_HAT_I2C_SCL, LOW); pinMode(IJ_HAT_I2C_SCL, OUTPUT); }
+static inline void hat_delay(void)    { delayMicroseconds(5); }
+
+static void hat_scl_high(void) {
+  pinMode(IJ_HAT_I2C_SCL, INPUT_PULLUP);
+  uint32_t t0 = micros();
+  while (digitalRead(IJ_HAT_I2C_SCL) == LOW && (micros() - t0) < 500) {}
+}
+
+static void hat_i2c_start(void) {
+  hat_sda_high(); hat_scl_high(); hat_delay();
+  hat_sda_low(); hat_delay();
+  hat_scl_low(); hat_delay();
+}
+
+static void hat_i2c_stop(void) {
+  hat_sda_low(); hat_delay();
+  hat_scl_high(); hat_delay();
+  hat_sda_high(); hat_delay();
+}
+
+static bool hat_i2c_write_byte(uint8_t b) {
+  for (int i = 0; i < 8; i++) {
+    if (b & 0x80) hat_sda_high(); else hat_sda_low();
+    hat_delay();
+    hat_scl_high(); hat_delay();
+    hat_scl_low();
+    b <<= 1;
+  }
+  hat_sda_high(); hat_delay();
+  hat_scl_high(); hat_delay();
+  bool ack = (digitalRead(IJ_HAT_I2C_SDA) == LOW);
+  hat_scl_low(); hat_delay();
+  return ack;
+}
+
+static uint8_t hat_i2c_read_byte(bool ack) {
+  uint8_t b = 0;
+  hat_sda_high();
+  for (int i = 0; i < 8; i++) {
+    hat_delay();
+    hat_scl_high(); hat_delay();
+    b = (uint8_t)((b << 1) | (digitalRead(IJ_HAT_I2C_SDA) ? 1 : 0));
+    hat_scl_low();
+  }
+  if (ack) hat_sda_low(); else hat_sda_high();
+  hat_delay();
+  hat_scl_high(); hat_delay();
+  hat_scl_low(); hat_sda_high();
+  return b;
+}
+
+static bool hat_i2c_probe(uint8_t addr) {
+  hat_i2c_start();
+  bool ack = hat_i2c_write_byte((uint8_t)(addr << 1));
+  hat_i2c_stop();
+  return ack;
+}
+
+static bool hat_i2c_read_reg(uint8_t addr, uint8_t reg, uint8_t* buf, int len) {
+  hat_i2c_start();
+  if (!hat_i2c_write_byte((uint8_t)(addr << 1))) { hat_i2c_stop(); return false; }
+  if (!hat_i2c_write_byte(reg)) { hat_i2c_stop(); return false; }
+  hat_i2c_start();
+  if (!hat_i2c_write_byte((uint8_t)((addr << 1) | 1))) { hat_i2c_stop(); return false; }
+  for (int i = 0; i < len; i++) {
+    buf[i] = hat_i2c_read_byte(i < len - 1);
+  }
+  hat_i2c_stop();
+  return true;
+}
+
+static bool hat_i2c_read_raw(uint8_t addr, uint8_t* buf, int len) {
+  hat_i2c_start();
+  if (!hat_i2c_write_byte((uint8_t)((addr << 1) | 1))) { hat_i2c_stop(); return false; }
+  for (int i = 0; i < len; i++) {
+    buf[i] = hat_i2c_read_byte(i < len - 1);
+  }
+  hat_i2c_stop();
+  return true;
+}
+
+static void hat_i2c_scan_devices(void) {
+  g_hat_cardkb_present = hat_i2c_probe(0x5F);
+  g_hat_joyc_present = hat_i2c_probe(0x38);
+  if (!g_hat_cardkb_present && !g_hat_joyc_present) {
+    pinMode(IJ_HAT_I2C_SDA, INPUT);
+    pinMode(IJ_HAT_I2C_SCL, INPUT);
+  }
+}
+#endif
 static SemaphoreHandle_t g_wire_mutex = NULL;
 
 static void ensure_wire_mutex(void) {
@@ -274,7 +374,11 @@ extern "C" {
 #if defined(IJ_USE_M5_TOUCH_BTN)
     return M5.BtnA.isPressed() ? 1 : 0;
 #else
-    return (IJ_BTN_PIN >= 0 && digitalRead(IJ_BTN_PIN) == LOW) ? 1 : 0;
+    int b = (IJ_BTN_PIN >= 0 && digitalRead(IJ_BTN_PIN) == LOW) ? 1 : 0;
+#if IJ_HAS_HAT_I2C
+    if (g_hat_joyc_present && (g_joyc_adc[4] & 0x10)) b = 1;
+#endif
+    return b;
 #endif
   }
 
@@ -342,11 +446,23 @@ extern "C" {
         if (digitalRead(kInPins[i])) val |= (1 << i);
       }
     }
+#if IJ_HAS_HAT_I2C
+    if (g_hat_joyc_present) {
+      if (g_joyc_adc[4] & 0x10) val &= ~(1 << 1); else val |= (1 << 1); // IN(2): Left stick press (active-low)
+      if (g_joyc_adc[4] & 0x01) val &= ~(1 << 2); else val |= (1 << 2); // IN(3): Right stick press (active-low)
+    }
+#endif
     return val;
   }
 
   int ij_ana_get(int n) {
     if (n < 0 || n >= 6) return 0;
+#if IJ_HAS_HAT_I2C
+    if (g_hat_joyc_present && n < 4) {
+      int v = ((int)g_joyc_adc[n] * 1023) / 200;
+      return constrain(v, 0, 1023);
+    }
+#endif
     return analogRead(kAnaPins[n]) >> 2;
   }
 
@@ -551,6 +667,25 @@ extern "C" {
     return (int)read_len;
   }
 
+  static void cardkb_push_code(uint8_t c) {
+    if (c == 0) return;
+    switch (c) {
+      case 0x0D: ij_push_key('\n'); break; // Enter
+      case 0x08: ij_push_key(0x08); break; // Backspace
+      case 0x09: ij_push_key('\t'); break; // Tab
+      case 0x1B: ij_push_key(27);   break; // ESC
+      case 0xB4: ij_push_key(28);   break; // Left
+      case 0xB5: ij_push_key(30);   break; // Up
+      case 0xB6: ij_push_key(31);   break; // Down
+      case 0xB7: ij_push_key(29);   break; // Right
+      default:
+        if (c >= 0x20 && c <= 0x7E) {
+          ij_push_key(c);
+        }
+        break;
+    }
+  }
+
   void ij_cardkb_init(void) {
     wire_lock();
     if (!g_wire_begun) {
@@ -567,37 +702,52 @@ extern "C" {
       }
       g_cardkb_present = false;
     }
+#if IJ_HAS_HAT_I2C
+    g_hat_probe_start_ms = millis();
+    g_hat_last_probe_ms = g_hat_probe_start_ms;
+    hat_i2c_scan_devices();
+#endif
     wire_unlock();
   }
 
   void ij_cardkb_loop(void) {
-    if (!g_cardkb_present) return;
     uint32_t now = millis();
+#if IJ_HAS_HAT_I2C
+    if (!g_hat_cardkb_present && !g_hat_joyc_present && (now - g_hat_probe_start_ms) < 5000) {
+      if (now - g_hat_last_probe_ms >= 500) {
+        g_hat_last_probe_ms = now;
+        wire_lock();
+        hat_i2c_scan_devices();
+        wire_unlock();
+      }
+    }
+    if (!g_cardkb_present && !g_hat_cardkb_present && !g_hat_joyc_present) return;
+#else
+    if (!g_cardkb_present) return;
+#endif
     if (now - g_cardkb_last_ms < 25) return;
     g_cardkb_last_ms = now;
 
-    uint8_t c = 0;
+    uint8_t c_grove = 0;
+#if IJ_HAS_HAT_I2C
+    uint8_t c_hat = 0;
+#endif
     wire_lock();
-    if (g_wire_begun && Wire.requestFrom(0x5F, 1) == 1 && Wire.available()) {
-      c = (uint8_t)Wire.read();
+    if (g_cardkb_present && g_wire_begun && Wire.requestFrom(0x5F, 1) == 1 && Wire.available()) {
+      c_grove = (uint8_t)Wire.read();
     }
+#if IJ_HAS_HAT_I2C
+    if (g_hat_cardkb_present) {
+      hat_i2c_read_raw(0x5F, &c_hat, 1);
+    }
+    if (g_hat_joyc_present) {
+      hat_i2c_read_reg(0x38, 0x60, g_joyc_adc, 5);
+    }
+#endif
     wire_unlock();
-    if (c == 0) return;
-
-    switch (c) {
-      case 0x0D: ij_push_key('\n'); break; // Enter
-      case 0x08: ij_push_key(0x08); break; // Backspace
-      case 0x09: ij_push_key('\t'); break; // Tab
-      case 0x1B: ij_push_key(27);   break; // ESC
-      case 0xB4: ij_push_key(28);   break; // Left
-      case 0xB5: ij_push_key(30);   break; // Up
-      case 0xB6: ij_push_key(31);   break; // Down
-      case 0xB7: ij_push_key(29);   break; // Right
-      default:
-        if (c >= 0x20 && c <= 0x7E) {
-          ij_push_key(c);
-        }
-        break;
-    }
+    cardkb_push_code(c_grove);
+#if IJ_HAS_HAT_I2C
+    cardkb_push_code(c_hat);
+#endif
   }
 }
