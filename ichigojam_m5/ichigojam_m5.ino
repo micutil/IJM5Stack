@@ -1,4 +1,7 @@
 #include <Arduino.h>
+#if defined(CONFIG_BT_ENABLED) && defined(CONFIG_IDF_TARGET_ESP32)
+#include <esp_bt.h>
+#endif
 #include "src/board_config.h"
 #include "src/ij_micjack.h"
 
@@ -13,12 +16,84 @@
 #error "External ILI9341 is not supported on this board (insufficient free GPIO pins)."
 #endif
 #include <M5GFX.h>
+#include <Preferences.h>
 #include <lgfx/v1/panel/Panel_ILI9342.hpp>
-class LGFX_ExtILI9341 : public lgfx::LGFX_Device {
-  lgfx::Panel_ILI9342 _panel_instance;
-  lgfx::Bus_SPI       _bus_instance;
+
+class Panel_ST7796_IJ : public lgfx::Panel_LCD {
 public:
-  LGFX_ExtILI9341(void) {
+  Panel_ST7796_IJ(void) {
+    _cfg.memory_width  = _cfg.panel_width  = 320;
+    _cfg.memory_height = _cfg.panel_height = 480;
+  }
+protected:
+  const uint8_t* getInitCommands(uint8_t listno) const override {
+    static constexpr uint8_t list0[] = {
+      0xF0, 1, 0xC3,
+      0xF0, 1, 0x96,
+      0x36, 1, 0x48,
+      0x3A, 1, 0x55,
+      0xB4, 1, 0x01,
+      0xB6, 3, 0x80, 0x02, 0x3B,
+      0xE8, 8, 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33,
+      0xC1, 1, 0x06,
+      0xC2, 1, 0xA7,
+      0xC5, 1, 0x18,
+      0xE0, 14, 0xF0,0x09,0x0B,0x06,0x04,0x15,0x2F,0x54,0x42,0x3C,0x17,0x14,0x18,0x1B,
+      0xE1, 14, 0xE0,0x09,0x0B,0x06,0x04,0x03,0x2B,0x43,0x42,0x3B,0x16,0x14,0x17,0x1B,
+      0xF0, 1, 0x3C,
+      0xF0, 1, 0x69,
+      0x11, 0 + 0x80, 120,
+      0x29, 0,
+      0xFF, 0xFF
+    };
+    return (listno == 0) ? list0 : nullptr;
+  }
+};
+
+class Panel_ILI9488_IJ : public lgfx::Panel_LCD {
+public:
+  Panel_ILI9488_IJ(void) {
+    _cfg.memory_width  = _cfg.panel_width  = 320;
+    _cfg.memory_height = _cfg.panel_height = 480;
+  }
+  void setColorDepth_impl(lgfx::color_depth_t depth) override {
+    (void)depth;
+    _write_depth = lgfx::color_depth_t::rgb666_3Byte;
+    _read_depth  = lgfx::color_depth_t::rgb666_3Byte;
+  }
+protected:
+  const uint8_t* getInitCommands(uint8_t listno) const override {
+    static constexpr uint8_t list0[] = {
+      0xE0, 15, 0x00,0x03,0x09,0x08,0x16,0x0A,0x3F,0x78,0x4C,0x09,0x0A,0x08,0x16,0x1A,0x0F,
+      0xE1, 15, 0x00,0x16,0x19,0x03,0x0F,0x05,0x32,0x45,0x46,0x04,0x0E,0x0D,0x35,0x37,0x0F,
+      0xC0, 2, 0x17, 0x15,
+      0xC1, 1, 0x41,
+      0xC5, 3, 0x00, 0x12, 0x80,
+      0x36, 1, 0x48,
+      0x3A, 1, 0x66,
+      0xB0, 1, 0x00,
+      0xB1, 1, 0xA0,
+      0xB4, 1, 0x02,
+      0xB6, 3, 0x02, 0x02, 0x3B,
+      0xB7, 1, 0xC6,
+      0xF7, 4, 0xA9, 0x51, 0x2C, 0x82,
+      0x11, 0 + 0x80, 120,
+      0x29, 0,
+      0xFF, 0xFF
+    };
+    return (listno == 0) ? list0 : nullptr;
+  }
+};
+
+class LGFX_ExtILI9341 : public lgfx::LGFX_Device {
+  lgfx::Panel_LCD* _panel_ptr = nullptr;
+  lgfx::Bus_SPI    _bus_instance;
+public:
+  LGFX_ExtILI9341(void) {}
+  void setupPanel(uint8_t lcd_type) {
+    if (lcd_type == 1) _panel_ptr = new Panel_ST7796_IJ();
+    else if (lcd_type == 2) _panel_ptr = new Panel_ILI9488_IJ();
+    else _panel_ptr = new lgfx::Panel_ILI9342();
     {
       auto cfg = _bus_instance.config();
 #if defined(CONFIG_IDF_TARGET_ESP32)
@@ -37,17 +112,24 @@ public:
       cfg.pin_miso = -1;
       cfg.pin_dc   = IJ_ILI_DC;
       _bus_instance.config(cfg);
-      _panel_instance.setBus(&_bus_instance);
+      _panel_ptr->setBus(&_bus_instance);
     }
     {
-      auto cfg = _panel_instance.config();
+      auto cfg = _panel_ptr->config();
       cfg.pin_cs   = IJ_ILI_CS;
       cfg.pin_rst  = IJ_ILI_RST;
       cfg.pin_busy = -1;
-      cfg.panel_width  = 240;
-      cfg.panel_height = 320;
-      cfg.memory_width  = 240;
-      cfg.memory_height = 320;
+      if (lcd_type == 1 || lcd_type == 2) {
+        cfg.panel_width  = 320;
+        cfg.panel_height = 480;
+        cfg.memory_width  = 320;
+        cfg.memory_height = 480;
+      } else {
+        cfg.panel_width  = 240;
+        cfg.panel_height = 320;
+        cfg.memory_width  = 240;
+        cfg.memory_height = 320;
+      }
       cfg.offset_x = 0;
       cfg.offset_y = 0;
       cfg.offset_rotation = 0;
@@ -56,9 +138,9 @@ public:
       cfg.rgb_order = false;
       cfg.dlen_16bit = false;
       cfg.bus_shared = false;
-      _panel_instance.config(cfg);
+      _panel_ptr->config(cfg);
     }
-    setPanel(&_panel_instance);
+    setPanel(_panel_ptr);
   }
 };
 static LGFX_ExtILI9341 g_ext_lcd;
@@ -129,6 +211,9 @@ static void ij_task(void* arg) {
 }
 
 void setup() {
+#if defined(CONFIG_BT_ENABLED) && defined(CONFIG_IDF_TARGET_ESP32)
+  esp_bt_controller_mem_release(ESP_BT_MODE_CLASSIC_BT);
+#endif
 #if IJ_IS_CARDPUTER
   auto cfg = M5.config();
 #ifdef IJ_BOARD_CARDPUTER_ADV
@@ -164,6 +249,15 @@ void setup() {
   M5.begin(cfg);
 #endif
 #if IJ_EXT_ILI9341
+  {
+    Preferences p;
+    uint8_t lcd_type = 0;
+    if (p.begin("micjack", true)) {
+      lcd_type = p.getUChar("ext_lcd", 0);
+      p.end();
+    }
+    g_ext_lcd.setupPanel(lcd_type);
+  }
   g_ext_lcd.init();
 #endif
 #if IJ_USE_DISPLAY
@@ -188,7 +282,7 @@ void setup() {
   ij_micjack_init();
   Serial.begin(115200);
   delay(500);
-  xTaskCreate(ij_task, "ij_task", 24576, NULL, 1, NULL);
+  xTaskCreate(ij_task, "ij_task", 16384, NULL, 1, NULL);
 }
 
 #if IJ_USE_DISPLAY
@@ -470,7 +564,12 @@ void loop() {
           IJ_DISPLAY.clearClipRect();
         }
       } else {
-        if (w >= cw && h >= ch_px && sw == 32) {
+        if (w >= 400 && h >= 280) {
+          float sx = (float)w / (float)cw;
+          float sy = (float)h / (float)ch_px;
+          float scale = (sx < sy) ? sx : sy;
+          g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
+        } else if (w >= cw && h >= ch_px && sw == 32) {
           g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
         } else {
           float sx = (float)w / (float)cw;

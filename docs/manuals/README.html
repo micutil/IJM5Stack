@@ -380,14 +380,16 @@ arduino-cli compile \
 <h3 id="wi-fi-接続ap-管理本体情報">Wi-Fi 接続・AP 管理・本体情報</h3>
 <ul>
 <li><code>?&quot;MJ APL&quot;</code>: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）</li>
-<li><code>?&quot;MJ APC &lt;SSID|番号&gt; &lt;PASSWORD&gt;&quot;</code>: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続）</li>
-<li><code>?&quot;MJ APC&quot;</code> / <code>?&quot;MJ APS&quot;</code>: 保存済み設定で再接続 / 接続状態確認</li>
+<li><code>?&quot;MJ APC &lt;SSID|番号&gt; &lt;PASSWORD&gt;&quot;</code>: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続、空白は <code>\ </code>・<code>\\</code> でエスケープ可）</li>
+<li><code>?&quot;MJ APC&quot;</code> / <code>?&quot;MJ APS&quot;</code> / <code>?&quot;MJ APS S&quot;</code>: 保存済み設定で再接続 / 接続状態確認 / 接続中 SSID 名表示</li>
 <li><code>?&quot;MJ APD&quot;</code>: Wi-Fi 切断</li>
 <li><code>?&quot;MJ SSID&quot;</code> / <code>?&quot;MJ SSID &lt;ssid&gt;&quot;</code>: SSID 確認 / 設定</li>
 <li><code>?&quot;MJ PWD&quot;</code> / <code>?&quot;MJ PWD &lt;pass&gt;&quot;</code>: パスワード確認 / 設定</li>
 <li><code>?&quot;MJ RGA &lt;slot&gt; &lt;SSID&gt; &lt;PASSWORD&gt;&quot;</code>: 指定スロットに AP 情報を登録</li>
 <li><code>?&quot;MJ RGC &lt;slot&gt;&quot;</code> / <code>?&quot;MJ RGL&quot;</code> / <code>?&quot;MJ RGD &lt;slot&gt;&quot;</code>: 登録 AP へ接続 / 一覧表示 / 削除</li>
 <li><code>?&quot;MJ SOFTAP&quot;</code> / <code>?&quot;MJ SOFTAP &lt;ssid&gt; [pass]&quot;</code>: SoftAP（親機）モード起動</li>
+<li><code>?&quot;MJ TCP &lt;host&gt; &lt;port&gt;&quot;</code> 〜 <code>?&quot;MJ TCP CLOSE&quot;</code>: TCP サーバーへ接続し双方向メッセージ送受信</li>
+<li><code>?&quot;MJ SLEEP &lt;sec&gt;&quot;</code>: 省電力ディープスリープ（<code>0</code> で無期限、<code>1〜4000</code> 秒でタイマー復帰）</li>
 <li><code>?&quot;MJ LIP&quot;</code> / <code>?&quot;MJ MAC&quot;</code> (<code>MACADDR</code>): ローカル IP / MAC アドレス取得</li>
 <li><code>?&quot;MJ VER&quot;</code> / <code>?&quot;MJ MJVER&quot;</code>: MixJuice 互換バージョン / MicJack バージョン表示</li>
 </ul>

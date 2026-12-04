@@ -17,6 +17,7 @@
 | コマンド | 概要 | `ichigojam-m5stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ APC` / `TJ APC` / `FP APC`](#mj-apc--tj-apc--fp-apc) | Wi-Fi アクセスポイントに接続 | ✅ 対応（NVS 自動保存） |
+| [`MJ APCHEX`](#mj-apchex) | 16進文字列で SSID/パスワードを指定接続 | 🆕✅ 対応 |
 | [`MJ APD` / `TJ APD` / `FP APD`](#mj-apd--tj-apd--fp-apd) | Wi-Fi 接続を切断 | ✅ 対応 |
 | [`MJ APL` / `TJ APL` / `FP APL`](#mj-apl--tj-apl--fp-apl) | Wi-Fi アクセスポイント一覧を表示 | ✅ 対応（0〜9番を保持） |
 | [`MJ APS` / `TJ APS` / `FP APS`](#mj-aps--tj-aps--fp-aps) | Wi-Fi 接続状態を確認（`1`/`0`） | ✅ 対応 |
@@ -32,6 +33,8 @@
 | [`MJ MAC`](#mj-mac) | MAC アドレスを表示（MixJuice 形式） | ✅ 対応 |
 | [`MJ VER`](#mj-ver) | MixJuice 互換バージョンを表示 | 🆕✅ 対応 |
 | [`MJ MJVER`](#mj-mjver) | MicJack バージョンを表示 | ✅ 対応 |
+| [`MJ CONF`](#mj-conf) | 機種名・Wi-Fi・BLE・ピン設定を一覧表示 | 🆕✅ 対応 |
+| [`MJ RESET`](#mj-reset) | 前回の起動・リセット原因を表示 | 🆕✅ 対応 |
 
 ### 2. HTTP / HTTPS 通信・Kidspod;
 | コマンド | 概要 | `ichigojam-m5stack` 対応 |
@@ -49,6 +52,8 @@
 | [`MJ PCT`](#mj-pct) | POST の Content-Type を指定 | ✅ 対応 |
 | [`MJ GKP`](#mj-gkp) | kidspod.club からプログラムを GET | ✅ 対応（HTTPS） |
 | [`MJ PKP`](#mj-pkp) | kidspod.club へプログラムを POST | ✅ 対応（HTTPS） |
+| [`MJ GSP`](#mj-gsp) | GitHub 公式サンプルプログラムを取得 | 🆕✅ 対応（HTTPS） |
+| [`MJ EXTLCD`](#mj-extlcd) | 外付け SPI 液晶ドライバ切り替え（0/1/2） | 🆕✅ 対応（外付け液晶版） |
 | [`MJ QGKP` / `MJ QPKP` / `MJ QSEND`](#mj-qgkp--mj-qpkp--mj-qsend) | IchigonQuest 用取得・送信 | ❌ 対象外 |
 | [`MJ SPW`](#mj-spw) | GET 受信時の文字・改行送信遅延設定 | ✅ 対応 |
 
@@ -118,6 +123,11 @@
   - `?"MJ APC [<APリスト番号>] [<パスワード>]"`
 - **例**: `?"MJ APC micnet hoge123"` / `?"MJ APC 2 foo987"` / `?"MJ APC"`
 - **解説**: 指定した Wi-Fi アクセスポイントに接続します。引数を省略した場合は最後に接続した AP に再接続します。
+
+### MJ APCHEX
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"MJ APCHEX <hex_ssid> [hex_pass]"`
+- **解説**: SSID やパスワードに記号・スペース等が含まれる場合に、16進文字列（HEX）で正確に指定して Wi-Fi 接続します。
 
 ### MJ APD / TJ APD / FP APD
 - **`ichigojam-m5stack`**: ✅ 対応
@@ -194,6 +204,16 @@
 - **書式**: `?"MJ MJVER"`
 - **解説**: MicJack のバージョン（`MicJack-M5 1.4`）を返します。
 
+### MJ CONF
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"MJ CONF"`
+- **解説**: 機種名、Wi-Fi 接続状態・SSID・IP、BLE 状態、UART/I2C ピン設定を一覧で返します。
+
+### MJ RESET
+- **`ichigojam-m5stack`**: 🆕✅ 対応
+- **書式**: `?"MJ RESET"`
+- **解説**: ESP32 の前回の起動・リセット原因（`POR (Power On)`, `BROWNOUT (Low Voltage)`, `WDT` 等）を返します。
+
 ---
 
 ### MJ GET
@@ -266,6 +286,17 @@
 - **`ichigojam-m5stack`**: ✅ 対応（HTTPS 経由 `https://kidspod.club/mj/<ID>`）
 - **書式**: `?"MJ PKP <ID>"`
 - **解説**: kidspod.club へプログラムを POST 送信します（内部で `LIST` を自動出力します）。
+
+### MJ GSP
+- **`ichigojam-m5stack`**: 🆕✅ 対応（HTTPS 経由 `https://micutil.github.io/MicJack/m5samples/` ※正式公開後は `ichigojam-m5stack/samples/` へ移行予定）
+- **書式**: `?"MJ GSP [<サンプル名>]"`
+- **例**: `?"MJ GSP"`（一覧表示）/ `?"MJ GSP lchika"`（サンプル読込）
+- **解説**: GitHub 上の公式サンプル集から指定したサンプルプログラム（`.bas`）をダウンロードして読み込みます。引数を省略すると利用可能なサンプル一覧（`index.txt`）をコメント行として表示します。
+
+### MJ EXTLCD
+- **`ichigojam-m5stack`**: 🆕✅ 対応（`*_ili9341` 外付け液晶対応版のみ）
+- **書式**: `?"MJ EXTLCD [<0|1|2>]"`
+- **解説**: 外付け SPI 液晶のドライバ（`0`: ILI9341 320×240 / `1`: ST7796 480×320 / `2`: ILI9488 480×320 18bit）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。
 
 ### MJ QGKP / MJ QPKP / MJ QSEND
 - **`ichigojam-m5stack`**: ❌ 対象外（IchigonQuest 専用機能）

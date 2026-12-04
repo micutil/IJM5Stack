@@ -12,6 +12,44 @@
 #include <SPIFFS.h>
 #include <Preferences.h>
 #include <time.h>
+#include <esp_sleep.h>
+#include <esp_system.h>
+#include <esp_wifi.h>
+
+static bool mj_decode_hex(const String& hex, String& out) {
+  if ((hex.length() % 2) != 0) return false;
+  out = "";
+  out.reserve(hex.length() / 2);
+  for (size_t i = 0; i < hex.length(); i += 2) {
+    auto hexval = [](char c) -> int {
+      if (c >= '0' && c <= '9') return c - '0';
+      if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+      if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+      return -1;
+    };
+    int hi = hexval(hex[i]);
+    int lo = hexval(hex[i + 1]);
+    if (hi < 0 || lo < 0) return false;
+    out += (char)((hi << 4) | lo);
+  }
+  return true;
+}
+
+static const char* mj_reset_reason_str(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON:   return "POR (Power On)";
+    case ESP_RST_EXT:       return "EXT (External Pin)";
+    case ESP_RST_SW:        return "SW (Software)";
+    case ESP_RST_PANIC:     return "PANIC (Exception)";
+    case ESP_RST_INT_WDT:   return "INT_WDT (Interrupt WDT)";
+    case ESP_RST_TASK_WDT:  return "TASK_WDT (Task WDT)";
+    case ESP_RST_WDT:       return "WDT (Watchdog)";
+    case ESP_RST_DEEPSLEEP: return "DEEPSLEEP (Wakeup)";
+    case ESP_RST_BROWNOUT:  return "BROWNOUT (Low Voltage)";
+    case ESP_RST_SDIO:      return "SDIO";
+    default:                return "UNKNOWN";
+  }
+}
 #if defined(IJ_SD_CS_PIN)
 #include <SPI.h>
 #include <SD.h>
@@ -74,6 +112,10 @@ static bool g_udp_started = false;
 static uint16_t g_udp_local_port = 20001;
 static String g_udp_remote_ip = "";
 static uint16_t g_udp_remote_port = 20001;
+
+// TCP client state (MJ TCP <host> <port> .. MJ TCP CLOSE)
+static WiFiClient g_tcp_client;
+static bool g_tcp_mode = false;
 
 // WebServer (MJ SVR)
 static WebServer* g_web_svr = nullptr;
@@ -160,10 +202,23 @@ static String resolve_sd_path(const String& rawName) {
 }
 #endif
 
+static bool g_apl_request = false;
+static bool g_apl_scanning = false;
+static uint32_t g_apl_scan_start_ms = 0;
+static bool g_auto_sta_pending = false;
+static bool g_auto_reg_scanning = false;
+static uint32_t g_auto_sta_start_ms = 0;
+
 static void ensure_wifi_sta(void) {
-  if (WiFi.getMode() != WIFI_STA && WiFi.getMode() != WIFI_AP_STA) {
+  wifi_mode_t m = WiFi.getMode();
+  if (m == WIFI_AP || m == WIFI_AP_STA) {
+    if (m != WIFI_AP_STA) {
+      WiFi.mode(WIFI_AP_STA);
+      delay(100);
+    }
+  } else if (m != WIFI_STA) {
     WiFi.mode(WIFI_STA);
-    delay(100);
+    delay(250);
   }
 }
 
@@ -186,19 +241,42 @@ static String normalize_url(const String& raw, bool ssl) {
   return u;
 }
 
+static void mj_register_ap_auto(const String& ssid, const String& pwd) {
+  if (ssid.length() == 0) return;
+  if (!g_mj_prefs.begin("mj_reg", false)) return;
+  int empty_slot = -1;
+  for (int i = 0; i < 8; i++) {
+    String s = g_mj_prefs.getString(("s" + String(i)).c_str(), "");
+    if (s == ssid) {
+      g_mj_prefs.putString(("p" + String(i)).c_str(), pwd);
+      g_mj_prefs.end();
+      return;
+    }
+    if (empty_slot < 0 && s.length() == 0) empty_slot = i;
+  }
+  int target = (empty_slot >= 0) ? empty_slot : 7;
+  g_mj_prefs.putString(("s" + String(target)).c_str(), ssid);
+  g_mj_prefs.putString(("p" + String(target)).c_str(), pwd);
+  g_mj_prefs.end();
+}
+
 static void mj_connect_sta(const String& ssid, const String& pwd) {
+  g_auto_sta_pending = false;
+  g_auto_reg_scanning = false;
   if (g_mj_prefs.begin("micjack", false)) {
     g_mj_prefs.putString("ssid", ssid);
     g_mj_prefs.putString("pwd", pwd);
     g_mj_prefs.end();
   }
   ensure_wifi_sta();
+  WiFi.setAutoReconnect(true);
   WiFi.begin(ssid.c_str(), pwd.c_str());
   uint32_t t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 10000) {
     delay(100);
   }
   if (WiFi.status() == WL_CONNECTED) {
+    mj_register_ap_auto(ssid, pwd);
     mj_reply_comment("CONNECTED " + WiFi.localIP().toString());
   } else {
     mj_reply_comment("ERR: CONNECT TIMEOUT");
@@ -640,12 +718,17 @@ static void mj_start_mdns(void) {
 
 static void mj_start_web_server(bool silent = false) {
   if (WiFi.status() != WL_CONNECTED) {
-    if (WiFi.getMode() != WIFI_AP && WiFi.getMode() != WIFI_AP_STA) {
-      WiFi.mode(WIFI_AP);
+    g_auto_sta_pending = false;
+    g_auto_reg_scanning = false;
+    if (WiFi.getMode() != WIFI_AP_STA) {
+      WiFi.mode(WIFI_AP_STA);
+      delay(200);
     }
-    if (!g_softap_active) {
-      WiFi.softAP("IchigoJam-M5");
-      g_softap_active = true;
+    WiFi.setAutoReconnect(false);
+    WiFi.disconnect(false);
+    delay(100);
+    if (!g_softap_active || WiFi.softAPSSID().length() == 0) {
+      g_softap_active = WiFi.softAP("IchigoJam-M5");
     }
     g_svr_started_ap = true;
     delay(150);
@@ -894,6 +977,12 @@ static void mj_handle_command(const String& cmd_raw) {
     mj_reply_comment("MicJack-M5 1.4");
   } else if (argU == "VER") {
     mj_reply_comment("1.4.0");
+  } else if (argU == "APS S") {
+    if (WiFi.status() == WL_CONNECTED) {
+      mj_reply_comment(WiFi.SSID());
+    } else {
+      mj_reply_comment("");
+    }
   } else if (argU == "APS" || argU == "APC") {
     if (WiFi.status() == WL_CONNECTED) {
       mj_reply_comment("1 (" + WiFi.localIP().toString() + ")");
@@ -1012,33 +1101,29 @@ static void mj_handle_command(const String& cmd_raw) {
     WiFi.disconnect(false);
     mj_reply_comment("DISCONNECTED");
   } else if (argU == "APL") {
-    ensure_wifi_sta();
-    if (WiFi.status() != WL_CONNECTED) {
-      WiFi.disconnect(false);
-      delay(100);
-    }
-    int n = WiFi.scanNetworks();
-    if (n <= 0) {
-      mj_reply_comment("NO AP (" + String(n) + ")");
-    } else {
-      for (int i = 0; i < 10; i++) g_aplist[i] = "";
-      for (int i = 0; i < n && i < 16; i++) {
-        String s = WiFi.SSID(i);
-        if (i < 10) {
-          g_aplist[i] = s;
-          mj_reply_comment(String(i) + ":" + s + " (" + String(WiFi.RSSI(i)) + "dBm)");
-        } else {
-          mj_reply_comment(s + " (" + String(WiFi.RSSI(i)) + "dBm)");
-        }
-      }
-    }
-    WiFi.scanDelete();
+    g_apl_request = true;
   } else if (argU.startsWith("APC ")) {
     String rest = arg.substring(4);
     rest.trim();
-    int sp = rest.indexOf(' ');
-    String ssid = (sp >= 0) ? rest.substring(0, sp) : rest;
-    String pwd = (sp >= 0) ? rest.substring(sp + 1) : "";
+    String ssid = "";
+    String pwd = "";
+    bool in_pwd = false;
+    for (size_t i = 0; i < rest.length(); i++) {
+      char c = rest[i];
+      if (!in_pwd && c == '\\' && i + 1 < rest.length() && (rest[i + 1] == ' ' || rest[i + 1] == '\\')) {
+        ssid += rest[++i];
+      } else if (!in_pwd && c == ' ') {
+        in_pwd = true;
+      } else if (!in_pwd) {
+        ssid += c;
+      } else {
+        if (c == '\\' && i + 1 < rest.length() && (rest[i + 1] == ' ' || rest[i + 1] == '\\')) {
+          pwd += rest[++i];
+        } else {
+          pwd += c;
+        }
+      }
+    }
     ssid.trim();
     pwd.trim();
     if (ssid.length() == 1 && ssid[0] >= '0' && ssid[0] <= '9') {
@@ -1046,6 +1131,22 @@ static void mj_handle_command(const String& cmd_raw) {
       if (g_aplist[apn].length() > 0) ssid = g_aplist[apn];
     }
     mj_connect_sta(ssid, pwd);
+  } else if (argU.startsWith("APCHEX ")) {
+    String rest = arg.substring(7);
+    rest.trim();
+    int sp = rest.indexOf(' ');
+    String hex_ssid = (sp > 0) ? rest.substring(0, sp) : rest;
+    String hex_pwd = (sp > 0) ? rest.substring(sp + 1) : "";
+    hex_ssid.trim();
+    hex_pwd.trim();
+    String ssid = "";
+    String pwd = "";
+    if (hex_ssid.length() == 0 || !mj_decode_hex(hex_ssid, ssid) ||
+        (hex_pwd.length() > 0 && !mj_decode_hex(hex_pwd, pwd))) {
+      mj_reply_comment("ERR: INVALID HEX");
+    } else {
+      mj_connect_sta(ssid, pwd);
+    }
   } else if (argU == "GETHOME") {
     mj_http_get(g_mj_home, false);
   } else if (argU.startsWith("GETHOME ")) {
@@ -1123,6 +1224,14 @@ static void mj_handle_command(const String& cmd_raw) {
     String id = arg.substring(4);
     id.trim();
     mj_http_get("kidspod.club/mj/" + id, true);
+  } else if (argU == "GSP") {
+    mj_http_get("https://micutil.github.io/MicJack/m5samples/index.txt", true);
+  } else if (argU.startsWith("GSP ")) {
+    String name = arg.substring(4);
+    name.trim();
+    name.toLowerCase();
+    if (!name.endsWith(".bas") && !name.endsWith(".txt")) name += ".bas";
+    mj_http_get("https://micutil.github.io/MicJack/m5samples/" + name, true);
   } else if (argU.startsWith("PKP ")) {
     String id = arg.substring(4);
     id.trim();
@@ -1173,6 +1282,43 @@ static void mj_handle_command(const String& cmd_raw) {
     g_udp.begin(g_udp_local_port);
     g_udp_started = true;
     mj_reply_comment("UDP START " + String(g_udp_local_port));
+  } else if (argU == "TCP CLOSE") {
+    g_tcp_client.stop();
+    g_tcp_mode = false;
+    mj_reply_comment("TCP CLOSED");
+  } else if (argU.startsWith("TCP ")) {
+    if (WiFi.status() != WL_CONNECTED) {
+      mj_reply_comment("ERR: WIFI NOT CONNECTED");
+    } else {
+      String rest = arg.substring(4);
+      rest.trim();
+      int sp = rest.indexOf(' ');
+      if (sp <= 0) {
+        mj_reply_comment("ERR: TCP <HOST> <PORT>");
+      } else {
+        String host = rest.substring(0, sp);
+        uint16_t port = (uint16_t)rest.substring(sp + 1).toInt();
+        host.trim();
+        g_tcp_client.stop();
+        if (port > 0 && g_tcp_client.connect(host.c_str(), port)) {
+          g_tcp_mode = true;
+          mj_reply_comment("TCP CONNECTED");
+        } else {
+          g_tcp_mode = false;
+          mj_reply_comment("ERR: TCP CONNECT FAIL");
+        }
+      }
+    }
+  } else if (argU == "SLEEP" || argU.startsWith("SLEEP ")) {
+    int sec = (argU.length() > 6) ? arg.substring(6).toInt() : 0;
+    if (sec < 0) sec = 0;
+    if (sec > 4000) sec = 4000;
+    mj_reply_comment("SLEEP " + String(sec) + "s");
+    delay(50);
+    if (sec > 0) {
+      esp_sleep_enable_timer_wakeup((uint64_t)sec * 1000000ULL);
+    }
+    esp_deep_sleep_start();
   } else if (argU == "UDP STOP") {
     g_udp.stop();
     g_udp_started = false;
@@ -1469,9 +1615,9 @@ static void mj_handle_command(const String& cmd_raw) {
       case 5: snprintf(buf, sizeof(buf), "%02d", ti.tm_min); break;
       case 6: snprintf(buf, sizeof(buf), "%02d", ti.tm_sec); break;
       case 7: snprintf(buf, sizeof(buf), "%d", ti.tm_wday); break;
-      case 8: strftime(buf, sizeof(buf), "%Y/%m/%d", &ti); break;
-      case 9: strftime(buf, sizeof(buf), "%H:%M:%S", &ti); break;
-      default: strftime(buf, sizeof(buf), "%Y/%m/%d %H:%M:%S", &ti); break;
+      case 8: snprintf(buf, sizeof(buf), "%04d/%02d/%02d", ti.tm_year + 1900, ti.tm_mon + 1, ti.tm_mday); break;
+      case 9: snprintf(buf, sizeof(buf), "%02d:%02d:%02d", ti.tm_hour, ti.tm_min, ti.tm_sec); break;
+      default: snprintf(buf, sizeof(buf), "%04d/%02d/%02d %02d:%02d:%02d", ti.tm_year + 1900, ti.tm_mon + 1, ti.tm_mday, ti.tm_hour, ti.tm_min, ti.tm_sec); break;
     }
     mj_reply_comment(String(buf));
   } else if (argU == "ROT" || argU.startsWith("ROT ")) {
@@ -1494,6 +1640,44 @@ static void mj_handle_command(const String& cmd_raw) {
     ij_ble_kbd_handle_cmd("FORGET");
   } else if (argU == "BTL") {
     ij_ble_kbd_handle_cmd("STAT");
+  } else if (argU == "CONF") {
+    bool conn = (WiFi.status() == WL_CONNECTED);
+    String ip = conn ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
+    String ssid = conn ? WiFi.SSID() : WiFi.softAPSSID();
+    mj_reply_comment(String("BOARD: ") + IJ_BOARD_NAME + " (IchigoJam-M5)");
+    mj_reply_comment(String("WIFI: ") + (conn ? "CONNECTED" : "OFF/AP") + " SSID=" + ssid + " IP=" + ip);
+    mj_reply_comment(String("BLE: ") + (ij_ble_kbd_is_connected() ? "CONNECTED" : "OFF"));
+    char pbuf[110];
+    snprintf(pbuf, sizeof(pbuf), "PINS: TX=%d RX=%d I2C=%d/%d HEAP=%u/%u",
+             IJ_UART_TX, IJ_UART_RX, IJ_I2C_SDA, IJ_I2C_SCL,
+             (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+    mj_reply_comment(String(pbuf));
+  } else if (argU == "RESET") {
+    mj_reply_comment(String("RESET: ") + mj_reset_reason_str(esp_reset_reason()));
+  } else if (argU == "EXTLCD" || argU.startsWith("EXTLCD ")) {
+    static const char* kLcdNames[] = {"ILI9341 (320x240)", "ST7796 (480x320)", "ILI9488 (480x320)"};
+    if (argU == "EXTLCD") {
+      uint8_t cur = 0;
+      if (g_mj_prefs.begin("micjack", true)) {
+        cur = g_mj_prefs.getUChar("ext_lcd", 0);
+        g_mj_prefs.end();
+      }
+      if (cur > 2) cur = 0;
+      mj_reply_comment(String("EXTLCD ") + String(cur) + ": " + kLcdNames[cur]);
+    } else {
+      int v = arg.substring(7).toInt();
+      if (v < 0 || v > 2) {
+        mj_reply_comment("USE: MJ EXTLCD 0(ILI9341)/1(ST7796)/2(ILI9488)");
+      } else {
+        if (g_mj_prefs.begin("micjack", false)) {
+          g_mj_prefs.putUChar("ext_lcd", (uint8_t)v);
+          g_mj_prefs.end();
+        }
+        mj_reply_comment(String("EXTLCD ") + String(v) + ": " + kLcdNames[v] + " (REBOOTING)");
+        delay(250);
+        ESP.restart();
+      }
+    }
   } else {
     mj_reply_comment("ERR: UNKNOWN MJ CMD");
   }
@@ -1508,7 +1692,13 @@ void ij_micjack_init(void) {
     g_mj_prefs.end();
     if (ssid.length() > 0) {
       WiFi.mode(WIFI_STA);
+      WiFi.setAutoReconnect(true);
       WiFi.begin(ssid.c_str(), pwd.c_str());
+      g_auto_sta_pending = true;
+      g_auto_sta_start_ms = millis();
+    } else {
+      WiFi.mode(WIFI_STA);
+      WiFi.setAutoReconnect(false);
     }
   }
   ij_ble_kbd_init();
@@ -1516,6 +1706,123 @@ void ij_micjack_init(void) {
 
 void ij_micjack_loop(void) {
   ij_ble_kbd_loop();
+  if (g_auto_sta_pending) {
+    if (WiFi.status() == WL_CONNECTED) {
+      g_auto_sta_pending = false;
+    } else if (millis() - g_auto_sta_start_ms >= 8000) {
+      g_auto_sta_pending = false;
+      WiFi.setAutoReconnect(false);
+      WiFi.disconnect(false);
+      delay(80);
+      bool has_reg = false;
+      if (g_mj_prefs.begin("mj_reg", true)) {
+        for (int i = 0; i < 8; i++) {
+          if (g_mj_prefs.getString(("s" + String(i)).c_str(), "").length() > 0) {
+            has_reg = true;
+            break;
+          }
+        }
+        g_mj_prefs.end();
+      }
+      if (has_reg && !g_apl_scanning) {
+        WiFi.scanDelete();
+        if (WiFi.scanNetworks(true) != WIFI_SCAN_FAILED) {
+          g_auto_reg_scanning = true;
+          g_auto_sta_start_ms = millis();
+        }
+      }
+    }
+  }
+  if (g_auto_reg_scanning) {
+    int n = WiFi.scanComplete();
+    if (n >= 0) {
+      g_auto_reg_scanning = false;
+      String best_s = "", best_p = "";
+      int best_rssi = -999;
+      if (g_mj_prefs.begin("mj_reg", true)) {
+        for (int slot = 0; slot < 8; slot++) {
+          String rs = g_mj_prefs.getString(("s" + String(slot)).c_str(), "");
+          if (rs.length() == 0) continue;
+          for (int i = 0; i < n; i++) {
+            if (WiFi.SSID(i) == rs && WiFi.RSSI(i) > best_rssi) {
+              best_rssi = WiFi.RSSI(i);
+              best_s = rs;
+              best_p = g_mj_prefs.getString(("p" + String(slot)).c_str(), "");
+            }
+          }
+        }
+        g_mj_prefs.end();
+      }
+      WiFi.scanDelete();
+      if (best_s.length() > 0) {
+        if (g_mj_prefs.begin("micjack", false)) {
+          g_mj_prefs.putString("ssid", best_s);
+          g_mj_prefs.putString("pwd", best_p);
+          g_mj_prefs.end();
+        }
+        WiFi.setAutoReconnect(true);
+        WiFi.begin(best_s.c_str(), best_p.c_str());
+      }
+    } else if (n == WIFI_SCAN_FAILED || (millis() - g_auto_sta_start_ms > 10000)) {
+      g_auto_reg_scanning = false;
+      WiFi.scanDelete();
+    }
+  }
+  if (g_apl_request && !g_apl_scanning) {
+    g_apl_request = false;
+    ensure_wifi_sta();
+    if (WiFi.status() != WL_CONNECTED) {
+      WiFi.disconnect(false);
+      uint32_t wt = millis();
+      while (millis() - wt < 500) {
+        wl_status_t st = WiFi.status();
+        if (st == WL_DISCONNECTED || st == WL_IDLE_STATUS || st == WL_NO_SSID_AVAIL) break;
+        delay(20);
+      }
+    }
+    WiFi.scanDelete();
+    g_apl_scanning = true;
+    g_apl_scan_start_ms = millis();
+    int r = WiFi.scanNetworks(true);
+    if (r == WIFI_SCAN_FAILED) {
+      delay(300);
+      r = WiFi.scanNetworks(true);
+    }
+    if (r == WIFI_SCAN_FAILED) {
+      wifi_scan_config_t cfg = {};
+      cfg.scan_type = WIFI_SCAN_TYPE_ACTIVE;
+      cfg.scan_time.active.min = 100;
+      cfg.scan_time.active.max = 300;
+      esp_err_t err = esp_wifi_scan_start(&cfg, false);
+      g_apl_scanning = false;
+      mj_reply_comment(String("NO AP (-2 ") + esp_err_to_name(err) + " m=" + String((int)WiFi.getMode()) + " s=" + String((int)WiFi.status()) + ")");
+    }
+  }
+  if (g_apl_scanning) {
+    int n = WiFi.scanComplete();
+    if (n >= 0) {
+      g_apl_scanning = false;
+      if (n == 0) {
+        mj_reply_comment("NO AP (0)");
+      } else {
+        for (int i = 0; i < 10; i++) g_aplist[i] = "";
+        for (int i = 0; i < n && i < 16; i++) {
+          String s = WiFi.SSID(i);
+          if (i < 10) {
+            g_aplist[i] = s;
+            mj_reply_comment(String(i) + ":" + s + " (" + String(WiFi.RSSI(i)) + "dBm)");
+          } else {
+            mj_reply_comment(s + " (" + String(WiFi.RSSI(i)) + "dBm)");
+          }
+        }
+      }
+      WiFi.scanDelete();
+    } else if (n == WIFI_SCAN_FAILED || (millis() - g_apl_scan_start_ms > 12000)) {
+      g_apl_scanning = false;
+      WiFi.scanDelete();
+      mj_reply_comment("NO AP (" + String(n) + ")");
+    }
+  }
   if (g_web_svr) {
     g_web_svr->handleClient();
   }
@@ -1525,6 +1832,21 @@ void ij_micjack_loop(void) {
       String msg = g_udp.readString();
       mj_reply_raw(msg.c_str());
       if (!msg.endsWith("\n")) ij_push_key('\n');
+    }
+  }
+  if (g_tcp_mode) {
+    if (g_tcp_client.available()) {
+      String msg = "";
+      while (g_tcp_client.available() && msg.length() < 256) {
+        char c = (char)g_tcp_client.read();
+        if (c != '\r') msg += c;
+      }
+      if (msg.length() > 0) mj_reply_raw(msg.c_str());
+    }
+    if (!g_tcp_client.connected()) {
+      g_tcp_client.stop();
+      g_tcp_mode = false;
+      mj_reply_comment("TCP CLOSED");
     }
   }
 }
@@ -1559,6 +1881,8 @@ void ij_micjack_feed_byte(uint8_t b) {
           strcasecmp(g_mj_line, "BJ") == 0 ||
           strncasecmp(g_mj_line, "BJ ", 3) == 0) {
         mj_handle_command(String(g_mj_line));
+      } else if (g_tcp_mode && g_tcp_client.connected()) {
+        g_tcp_client.println(g_mj_line);
       }
     }
     return;

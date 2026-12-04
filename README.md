@@ -140,6 +140,7 @@ IchigoJam BASIC 本体の機能に加え、**[MixJuice](http://mixjuice.shizenta
 
 ### 10. 汎用 ESP32 ボードシリーズ（非 M5Stack 汎用モジュール向け）
 - 変換基板: [ESP32-C3 SuperMini](docs/pcb/esp32c3_supermini/index.html) / [XIAO ESP32C3](docs/pcb/xiao_esp32c3/index.html) / [ESP32 DevKitC (30P)](docs/pcb/esp32_devkitc_30p/index.html) / [ESP32-S3-DevKitC-1 (44P)](docs/pcb/esp32s3_devkitc_44p/index.html)
+
 | IchigoJam 機能 | 本家 IchigoJam ピン | 汎用 ESP32 (`-DIJ_BOARD_GENERIC_ESP32`) | 汎用 ESP32-C3 (`-DIJ_BOARD_GENERIC_ESP32C3`) | 汎用 ESP32-S3 (`-DIJ_BOARD_GENERIC_ESP32S3`) |
 | :--- | :--- | :--- | :--- | :--- |
 | 想定ボード | — | ESP-WROOM-32 / DevKitC 等 | ESP32-C3 DevKitM / SuperMini / XIAO | ESP32-S3 DevKitC-1 等 |
@@ -351,6 +352,21 @@ CardKB を繋いでいる間は、各機種の I2C ピン（SDA/SCL）が I2C �
 
 ![IchigoJam バーチャルキーボード](images/vkb.png)
 
+##### 各機種の `BtnA`（1.5 秒長押しで QR / SoftAP 起動）の場所
+
+| 機種 | ボタンの物理位置 | GPIO / 種類 |
+|---|---|---|
+| **M5Stack Core** | 正面液晶の下にある **一番左のボタン** | `G39` (`BtnA`) |
+| **M5Stack Core2 / CoreS3** | 画面下枠の **左の赤丸タッチエリア** | タッチ `BtnA` |
+| **M5StickC Plus / Plus2** | 正面液晶のすぐ下にある **`M5` ロゴボタン** | `G37` (`BtnA`) |
+| **M5StickS3** | 正面液晶下の **フロントボタン (`KEY1`)** | `G11` |
+| **M5Atom Lite / Matrix / Echo** | **本体天面（LED/マトリクス面）全体** を押し込む | `G39` |
+| **M5AtomS3** | **正面の液晶パネル全体** を押し込む | `G41` |
+| **M5Stamp C3 / C3U / Pico** | **基板中央の小さな押しボタン** | `G3` / `G9` / `G39` |
+| **M5Stamp S3 / S3A** | **基板上の小さな押しボタン** | `G0` |
+| **M5Cardputer / Cardputer-Adv** | 本体側面（USB-C・電源スイッチ側）の **`G0`（`BtnG0`）ボタン**（※キーボードではありません） | `G0` |
+| **汎用 ESP32 / ESP32-S3 / C3** | 基板上の **`BOOT` ボタン** | `G0` / `G0` / `G9` |
+
 ## ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。
 2. 以下を実行します（ポート名は環境に合わせて変更してください）。
@@ -389,14 +405,16 @@ arduino-cli compile \
 
 ### Wi-Fi 接続・AP 管理・本体情報
 - `?"MJ APL"`: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）
-- `?"MJ APC <SSID|番号> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続）
-- `?"MJ APC"` / `?"MJ APS"`: 保存済み設定で再接続 / 接続状態確認
+- `?"MJ APC <SSID|番号> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続、空白は `\ `・`\\` でエスケープ可）
+- `?"MJ APC"` / `?"MJ APS"` / `?"MJ APS S"`: 保存済み設定で再接続 / 接続状態確認 / 接続中 SSID 名表示
 - `?"MJ APD"`: Wi-Fi 切断
 - `?"MJ SSID"` / `?"MJ SSID <ssid>"`: SSID 確認 / 設定
 - `?"MJ PWD"` / `?"MJ PWD <pass>"`: パスワード確認 / 設定
 - `?"MJ RGA <slot> <SSID> <PASSWORD>"`: 指定スロットに AP 情報を登録
 - `?"MJ RGC <slot>"` / `?"MJ RGL"` / `?"MJ RGD <slot>"`: 登録 AP へ接続 / 一覧表示 / 削除
 - `?"MJ SOFTAP"` / `?"MJ SOFTAP <ssid> [pass]"`: SoftAP（親機）モード起動
+- `?"MJ TCP <host> <port>"` 〜 `?"MJ TCP CLOSE"`: TCP サーバーへ接続し双方向メッセージ送受信
+- `?"MJ SLEEP <sec>"`: 省電力ディープスリープ（`0` で無期限、`1〜4000` 秒でタイマー復帰）
 - `?"MJ LIP"` / `?"MJ MAC"` (`MACADDR`): ローカル IP / MAC アドレス取得
 - `?"MJ VER"` / `?"MJ MJVER"`: MixJuice 互換バージョン / MicJack バージョン表示
 

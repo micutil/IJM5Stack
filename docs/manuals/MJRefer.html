@@ -127,6 +127,8 @@
 <tr><td><a href="#mj-pct"><code>MJ PCT</code></a></td><td>POST の Content-Type を指定</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-gkp"><code>MJ GKP</code></a></td><td>kidspod.club からプログラムを GET</td><td>✅ 対応（HTTPS）</td></tr>
 <tr><td><a href="#mj-pkp"><code>MJ PKP</code></a></td><td>kidspod.club へプログラムを POST</td><td>✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-gsp"><code>MJ GSP</code></a></td><td>GitHub 公式サンプルプログラムを取得</td><td>🆕✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-extlcd"><code>MJ EXTLCD</code></a></td><td>外付け SPI 液晶ドライバ切り替え（0/1/2）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
 <tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
 <tr><td><a href="#mj-spw"><code>MJ SPW</code></a></td><td>GET 受信時の文字・改行送信遅延設定</td><td>✅ 対応</td></tr>
 </tbody></table>
@@ -365,6 +367,19 @@
 <li><strong><code>ichigojam-m5stack</code></strong>: ✅ 対応（HTTPS 経由 <code>https://kidspod.club/mj/&lt;ID&gt;</code>）</li>
 <li><strong>書式</strong>: <code>?&quot;MJ PKP &lt;ID&gt;&quot;</code></li>
 <li><strong>解説</strong>: kidspod.club へプログラムを POST 送信します（内部で <code>LIST</code> を自動出力します）。</li>
+</ul>
+<h3 id="mj-gsp">MJ GSP</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（HTTPS 経由 <code>https://micutil.github.io/MicJack/m5samples/</code> ※正式公開後は <code>ichigojam-m5stack/samples/</code> へ移行予定）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ GSP [&lt;サンプル名&gt;]&quot;</code></li>
+<li><strong>例</strong>: <code>?&quot;MJ GSP&quot;</code>（一覧表示）/ <code>?&quot;MJ GSP lchika&quot;</code>（サンプル読込）</li>
+<li><strong>解説</strong>: GitHub 上の公式サンプル集から指定したサンプルプログラム（<code>.bas</code>）をダウンロードして読み込みます。引数を省略すると利用可能なサンプル一覧（<code>index.txt</code>）をコメント行として表示します。</li>
+</ul>
+<h3 id="mj-extlcd">MJ EXTLCD</h3>
+<ul>
+<li><strong><code>ichigojam-m5stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ EXTLCD [&lt;0|1|2&gt;]&quot;</code></li>
+<li><strong>解説</strong>: 外付け SPI 液晶のドライバ（<code>0</code>: ILI9341 320×240 / <code>1</code>: ST7796 480×320 / <code>2</code>: ILI9488 480×320 18bit）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。</li>
 </ul>
 <h3 id="mj-qgkp-mj-qpkp-mj-qsend">MJ QGKP / MJ QPKP / MJ QSEND</h3>
 <ul>

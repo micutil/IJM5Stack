@@ -47,7 +47,8 @@
       padding-left: 10px;
     }
     h3 {
-      margin-top: 1.5rem;
+      margin-top: 0;
+      margin-bottom: 0.6rem;
       font-size: 1.08rem;
       color: #111827;
     }
@@ -75,8 +76,30 @@
       border-radius: 8px;
       overflow-x: auto;
       line-height: 1.45;
+      margin-bottom: 0;
     }
     pre code { background: transparent; color: inherit; padding: 0; }
+    .tip-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 18px 0;
+    }
+    .tip-box h3 { color: #991b1b; }
+    .sample-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      background: #fcfcfd;
+    }
+    ul.meta {
+      margin: 0 0 12px 0;
+      padding-left: 20px;
+      font-size: 0.95rem;
+    }
+    ul.meta li { margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -88,22 +111,41 @@
     </nav>
 
     <h1>ichigojam-m5stack サンプルプログラム集</h1>
-    <p><code>ichigojam-m5stack</code> でそのまま動かせる IchigoJam BASIC 1.4 のサンプル集です。全機種で動く基本サンプルから、各機種の特徴（3ボタン・<code>M5.DISP 2</code>・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi）連携サンプルまでまとめています。</p>
+    <p><code>ichigojam-m5stack</code> でそのまま動かせる IchigoJam BASIC 1.4 のサンプル集です。全機種で動く基本サンプルから、各機種の特徴（3ボタン・<code>M5.DISP 2</code>・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。</p>
+
+    <div class="tip-box">
+      <h3>🌐 サンプルプログラムの簡単ダウンロード（MJ GSP）</h3>
+      <p>Wi-Fi 接続済みの状態でダイレクトコマンド <code>?"MJ GSP &lt;名前&gt;"</code> を実行すると、GitHub から対応するサンプルプログラムを直接ダウンロードして読み込みます（読み込み後は <code>RUN</code> で実行できます）。</p>
+      <pre><code>?"MJ GSP"          ' ダウンロードできるサンプル一覧を表示
+?"MJ GSP lchika"   ' 例: lchika を読み込む
+RUN                ' 実行する</code></pre>
+    </div>
 
     <h2>1. 全機種共通で使えるサンプル</h2>
-
-    <h3>1-1. ボタンで L チカ（動作確認用）</h3>
-    <p>ボタンを押している間 <code>LED 1</code> が点灯し、離すと消えます。</p>
-    <pre><code>10 LED BTN()
+    <div class="sample-card">
+      <h3>1-1. ボタンで L チカ（動作確認用）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: ボタンで L チカ（動作確認用）</li>
+        <li><strong>説明</strong>: 本体ボタンを押している間、LED が点灯し、離すと消灯する最もシンプルな動作確認プログラムです。</li>
+        <li><strong>操作方法</strong>: RUN で実行し、本体のメインボタン（BtnA）を押したり離したりして LED の点灯を確認します。ESC キーで終了します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP lchika"</code></li>
+      </ul>
+      <pre><code>10 LED BTN()
 20 WAIT 1
 30 GOTO 10</code></pre>
-
-    <h3>1-2. LED タイミングルーレット（本体単体でも遊べる！）</h3>
-    <p>LED が順番に色を変えながら点滅します。<strong>緑（<code>LED 2</code>）になった瞬間にボタン（<code>BTN()</code>）を押す</strong> と成功！成功するたびにスピードが上がります。</p>
-    <pre><code>10 CLS:S=0:W=18
+    </div>
+    <div class="sample-card">
+      <h3>1-2. LED タイミングルーレット</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: LED タイミングルーレット</li>
+        <li><strong>説明</strong>: LED が順番に色を変えながら点滅し、緑（LED 2）になった瞬間にボタンを押してスコアを競うゲームです。</li>
+        <li><strong>操作方法</strong>: RUN で開始します。LED が緑（LED 2）に光った瞬間に本体ボタン（BtnA）を押すと成功しスピードが上がります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP roulette"</code></li>
+      </ul>
+      <pre><code>10 CLS:S=0:W=18
 20 @START
-30 LOCATE 0,0:?"SCORE:";S;"  SPEED:";19-W;"  "
-40 LOCATE 0,2:?"PRESS BTN AT GREEN!"
+30 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  SPEED:&quot;;19-W;&quot;  &quot;
+40 LOCATE 0,2:?&quot;PRESS BTN AT GREEN!&quot;
 50 @LOOP
 60 C=C%6+1:LED C
 70 FOR I=0 TO W
@@ -113,100 +155,124 @@
 110 GOTO @LOOP
 120 @HIT
 130 IF C=2 GOTO @OK
-140 LED 1:LOCATE 0,4:?"MISS! SCORE:";S
+140 LED 1:LOCATE 0,4:?&quot;MISS! SCORE:&quot;;S
 150 WAIT 60:LED 0:GOTO 10
 160 @OK
 170 S=S+1:IF W&gt;3 W=W-2
-180 LOCATE 0,4:?"GREAT!          "
+180 LOCATE 0,4:?&quot;GREAT!          &quot;
 190 FOR I=0 TO 4:LED 2:WAIT 4:LED 0:WAIT 4:NEXT
 200 WAIT 20:GOTO 30</code></pre>
-
-    <h3>1-3. 1ボタン・ジャンプロード（恐竜ゲーム風）</h3>
-    <p>シリアル画面・LCD のどちらでも遊べます。右から迫る <code>*</code> を <strong>本体ボタン（または Space キー）でジャンプして飛び越える</strong> ゲームです。</p>
-    <pre><code>10 CLS:S=0:Y=10:V=0:E=25
+    </div>
+    <div class="sample-card">
+      <h3>1-3. 1ボタン・ジャンプロード</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 1ボタン・ジャンプロード</li>
+        <li><strong>説明</strong>: 右から迫ってくる障害物（*）をジャンプで飛び越える横スクロールアクションゲームです。</li>
+        <li><strong>操作方法</strong>: RUN で開始します。本体ボタン（BtnA）またはスペースキーでジャンプします。ゲームオーバー時はボタンか任意のキーでリトライします。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP jumproad"</code></li>
+      </ul>
+      <pre><code>10 CLS:S=0:Y=10:V=0:E=25
 20 @LOOP
-30 LOCATE 0,0:?"SCORE:";S;"  BTN/SPACE:JUMP"
-40 LOCATE 0,11:FOR I=0 TO 28:?"=";:NEXT
-50 LOCATE 3,Y:?" "
+30 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  BTN/SPACE:JUMP&quot;
+40 LOCATE 0,11:FOR I=0 TO 28:?&quot;=&quot;;:NEXT
+50 LOCATE 3,Y:?&quot; &quot;
 60 IF Y=10 IF BTN() OR INKEY()=32 V=-3:LED 4
 70 Y=Y+V:IF Y&lt;10 V=V+1 ELSE Y=10:V=0:LED 2
 80 IF Y&lt;6 Y=6
-90 LOCATE 3,Y:?"O"
-100 LOCATE E,10:?" "
+90 LOCATE 3,Y:?&quot;O&quot;
+100 LOCATE E,10:?&quot; &quot;
 110 E=E-1:IF E&lt;1 E=27:S=S+1
 120 IF E=3 IF Y=10 GOTO @OVER
-130 LOCATE E,10:?"*"
+130 LOCATE E,10:?&quot;*&quot;
 140 WAIT 4:GOTO @LOOP
 150 @OVER
-160 LED 1:LOCATE 8,5:?"GAME OVER!"
-170 LOCATE 8,7:?"SCORE: ";S
-180 LOCATE 5,9:?"PRESS BTN TO RETRY"
+160 LED 1:LOCATE 8,5:?&quot;GAME OVER!&quot;
+170 LOCATE 8,7:?&quot;SCORE: &quot;;S
+180 LOCATE 5,9:?&quot;PRESS BTN TO RETRY&quot;
 190 IF BTN()=0 IF INKEY()=0 WAIT 1:GOTO 190
 200 WAIT 20:LED 0:GOTO 10</code></pre>
-
-    <h3>1-4. 数当てハイ＆ロー（LED ヒント付き）</h3>
-    <p>1〜99 の秘密の数を当てる推理ゲームです。外れると <strong>小さすぎ＝赤 LED、大きすぎ＝青 LED</strong>、正解で緑 LED が点滅します。</p>
-    <pre><code>10 CLS:LED 4:N=RND(99)+1:T=0
-20 ?"=== NUMBER GUESS (1-99) ==="
+    </div>
+    <div class="sample-card">
+      <h3>1-4. 数当てハイ＆ロー（LED ヒント付き）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 数当てハイ＆ロー（LED ヒント付き）</li>
+        <li><strong>説明</strong>: 1〜99 の秘密の数字を推理して当てるゲームです。小さすぎると赤 LED、大きすぎると青 LED、正解すると緑 LED が光ります。</li>
+        <li><strong>操作方法</strong>: RUN で開始し、キーボードから 1〜99 の数値を入力して Enter を押します。終了後は 1 + Enter でリトライできます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP highlow"</code></li>
+      </ul>
+      <pre><code>10 CLS:LED 4:N=RND(99)+1:T=0
+20 ?&quot;=== NUMBER GUESS (1-99) ===&quot;
 30 @ASK
 40 T=T+1
-50 INPUT "YOUR GUESS? ",G
+50 INPUT &quot;YOUR GUESS? &quot;,G
 60 IF G=N GOTO @WIN
-70 IF G&lt;N LED 1:?"MORE BIG!":GOTO @ASK
-80 LED 4:?"MORE SMALL!":GOTO @ASK
+70 IF G&lt;N LED 1:?&quot;MORE BIG!&quot;:GOTO @ASK
+80 LED 4:?&quot;MORE SMALL!&quot;:GOTO @ASK
 90 @WIN
-100 ?"BINGO! TRIES: ";T
+100 ?&quot;BINGO! TRIES: &quot;;T
 110 FOR I=0 TO 5:LED 2:WAIT 5:LED 0:WAIT 5:NEXT
-120 INPUT "RETRY? (1=YES) ",G
+120 INPUT &quot;RETRY? (1=YES) &quot;,G
 130 IF G=1 GOTO 10
 140 LED 0:END</code></pre>
-
+    </div>
     <h2>2. 機種の特徴を活かしたサンプル</h2>
-
-    <h3>2-1. M5Stack Core（3ボタン）用：川下りゲーム</h3>
-    <p><strong>左ボタン (<code>BTN()</code>)＝左移動、右ボタン (<code>!IN(2)</code>)＝右移動、中央ボタン (<code>!IN(1)</code>)＝スタート／ポーズ／リトライ</strong>（キーボードの <code>←</code> <code>→</code> も併用可）で遊べる 32×24 ゲームです。</p>
-    <pre><code>10 CLS:VIDEO 1:M5.DISP 2
+    <div class="sample-card">
+      <h3>2-1. M5Stack Core 川下りゲーム</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5Stack Core 川下りゲーム</li>
+        <li><strong>説明</strong>: M5Stack Core / Core2 / CoreS3 の 3 ボタンと 32×24 画面表示を活かした定番の川下りゲームです。</li>
+        <li><strong>操作方法</strong>: RUN 実行後、中央ボタン（BtnB）でスタート／ポーズ／リトライします。左ボタン（BtnA）または ← キーで左移動、右ボタン（BtnC）または → キーで右移動します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP kawakudari"</code></li>
+      </ul>
+      <pre><code>10 CLS:VIDEO 1:M5.DISP 2
 20 L=8:W=15:X=15:S=0
-30 LOCATE 10,10:?"KAWA KUDARI"
-40 LOCATE 7,12:?"BTN(B) TO START"
+30 LOCATE 10,10:?&quot;KAWA KUDARI&quot;
+40 LOCATE 7,12:?&quot;BTN(B) TO START&quot;
 50 IF IN(1) WAIT 1:GOTO 50
 60 CLS:WAIT 15
 70 @LOOP
-80 IF !IN(1) LOCATE 25,0:?"PAUSE":WAIT 15:GSB @PAUSE
+80 IF !IN(1) LOCATE 25,0:?&quot;PAUSE&quot;:WAIT 15:GSB @PAUSE
 90 O=X
 100 X=X-BTN()-BTN(LEFT)+!IN(2)+BTN(RIGHT)
 110 IF X&lt;0 X=0
 120 IF X&gt;30 X=30
-130 LOCATE O,4:?" "
+130 LOCATE O,4:?&quot; &quot;
 140 IF SCR(X,5)&lt;&gt;0 GOTO @OVER
-150 LOCATE X,5:?"V"
+150 LOCATE X,5:?&quot;V&quot;
 160 IF RND(3)=0 L=L+RND(3)-1
 170 IF L&lt;1 L=1
 180 IF L+W&gt;29 L=29-W
 190 IF S%50=0 IF W&gt;6 W=W-1
-200 LOCATE 0,23:FOR I=0 TO L-1:?"#";:NEXT
-210 LOCATE L+W,23:FOR I=L+W TO 30:?"#";:NEXT
-220 IF RND(4)=0 LOCATE L+RND(W),23:?"*"
+200 LOCATE 0,23:FOR I=0 TO L-1:?&quot;#&quot;;:NEXT
+210 LOCATE L+W,23:FOR I=L+W TO 30:?&quot;#&quot;;:NEXT
+220 IF RND(4)=0 LOCATE L+RND(W),23:?&quot;*&quot;
 230 S=S+1
 240 SCROLL UP
-250 LOCATE 0,0:?"SCORE:";S;"   "
+250 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;   &quot;
 260 WAIT 4:GOTO @LOOP
 270 @PAUSE
 280 IF IN(1) WAIT 1:GOTO @PAUSE
-290 LOCATE 25,0:?"     ":WAIT 15:RTN
+290 LOCATE 25,0:?&quot;     &quot;:WAIT 15:RTN
 300 @OVER
 310 BEEP 30,20
-320 LOCATE 10,11:?"GAME OVER"
-330 LOCATE 8,13:?"SCORE: ";S
-340 LOCATE 6,15:?"BTN(B) TO RETRY"
+320 LOCATE 10,11:?&quot;GAME OVER&quot;
+330 LOCATE 8,13:?&quot;SCORE: &quot;;S
+340 LOCATE 6,15:?&quot;BTN(B) TO RETRY&quot;
 350 IF IN(1) WAIT 1:GOTO 350
 360 WAIT 15:GOTO 20</code></pre>
-
-    <h3>2-2. M5Cardputer / M5StickC Plus（<code>M5.DISP 2</code> 30×16）向け：タイピング早打ちゲーム（Kidspod <code>2249</code>）</h3>
-    <pre><code>10 CLS:VIDEO 1:M5.DISP 2:CLT
+    </div>
+    <div class="sample-card">
+      <h3>2-2. タイピング早打ちゲーム（Kidspod 2249）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: タイピング早打ちゲーム（Kidspod 2249）</li>
+        <li><strong>説明</strong>: 画面に表示されるアルファベットを制限時間内に素早くタイプする早打ちゲームです（30×16 画面向け）。</li>
+        <li><strong>操作方法</strong>: RUN で起動後、任意のキーを押すとスタートします。表示された文字（A〜Z）をキーボードで入力してください。タイムアップ後はスペースキーでリトライします。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP typing"</code></li>
+      </ul>
+      <pre><code>10 CLS:VIDEO 1:M5.DISP 2:CLT
 20 S=0:T=600
-30 LOCATE 8,5:?"TYPING GAME"
-40 LOCATE 6,8:?"PRESS ANY KEY"
+30 LOCATE 8,5:?&quot;TYPING GAME&quot;
+40 LOCATE 6,8:?&quot;PRESS ANY KEY&quot;
 50 IF INKEY()=0 WAIT 1:GOTO 50
 60 CLS
 70 @NEXT
@@ -216,216 +282,467 @@
 110 @WAIT
 120 K=INKEY()
 130 IF K&gt;=97 IF K&lt;=122 K=K-32
-140 T=T-1:LOCATE 0,0:?"SCORE:";S;"  TIME:";T/30;"  "
+140 T=T-1:LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/30;&quot;  &quot;
 150 IF T&lt;=0 GOTO @END
 160 IF K=0 WAIT 2:GOTO @WAIT
-170 IF K=C BEEP 10,3:S=S+1:LOCATE X,Y:?" ":GOTO @NEXT
+170 IF K=C BEEP 10,3:S=S+1:LOCATE X,Y:?&quot; &quot;:GOTO @NEXT
 180 BEEP 40,5:GOTO @WAIT
 190 @END
 200 CLS:BEEP 20,15
-210 LOCATE 8,6:?"TIME UP!"
-220 LOCATE 8,8:?"SCORE: ";S
-230 LOCATE 5,11:?"SPACE TO RETRY"
+210 LOCATE 8,6:?&quot;TIME UP!&quot;
+220 LOCATE 8,8:?&quot;SCORE: &quot;;S
+230 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
 240 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 240
 250 GOTO 20</code></pre>
-
-    <h3>2-3. M5Cardputer / M5StickC Plus（<code>M5.DISP 2</code> 30×16）向け：落下文字タイピング防衛（Kidspod <code>2250</code>）</h3>
-    <pre><code>10 CLS:VIDEO 1:M5.DISP 2
+    </div>
+    <div class="sample-card">
+      <h3>2-3. 落下文字タイピング防衛（Kidspod 2250）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 落下文字タイピング防衛（Kidspod 2250）</li>
+        <li><strong>説明</strong>: 上から落ちてくるアルファベットが地面（===）に到達する前にタイプして迎撃する防衛タイピングゲームです。</li>
+        <li><strong>操作方法</strong>: RUN で起動後、スペースキーでスタートします。落ちてくる文字をキーボードで入力して消してください。ライフが 0 になるとゲームオーバーです。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP droptyping"</code></li>
+      </ul>
+      <pre><code>10 CLS:VIDEO 1:M5.DISP 2
 20 S=0:L=3
-30 LOCATE 7,5:?"DROP TYPING"
-40 LOCATE 5,8:?"PRESS SPACE KEY"
+30 LOCATE 7,5:?&quot;DROP TYPING&quot;
+40 LOCATE 5,8:?&quot;PRESS SPACE KEY&quot;
 50 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 50
 60 CLS
 70 @SPAWN
 80 C=65+RND(26):X=1+RND(27):Y=2
 90 @LOOP
-100 LOCATE 0,0:?"SCORE:";S;"  LIFE:";L;"  "
-110 LOCATE 0,14:FOR I=0 TO 28:?"=";:NEXT
+100 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  LIFE:&quot;;L;&quot;  &quot;
+110 LOCATE 0,14:FOR I=0 TO 28:?&quot;=&quot;;:NEXT
 120 LOCATE X,Y:?CHR$(C)
 130 FOR I=0 TO 8
 140 K=INKEY()
 150 IF K&gt;=97 IF K&lt;=122 K=K-32
-160 IF K=C BEEP 12,3:LOCATE X,Y:?"*":WAIT 3:LOCATE X,Y:?" ":S=S+1:GOTO @SPAWN
+160 IF K=C BEEP 12,3:LOCATE X,Y:?&quot;*&quot;:WAIT 3:LOCATE X,Y:?&quot; &quot;:S=S+1:GOTO @SPAWN
 170 WAIT 2
 180 NEXT
-190 LOCATE X,Y:?" "
+190 LOCATE X,Y:?&quot; &quot;
 200 Y=Y+1
 210 IF Y&lt;14 GOTO @LOOP
 220 BEEP 35,10:L=L-1
 230 IF L&gt;0 GOTO @SPAWN
-240 CLS:LOCATE 9,6:?"GAME OVER"
-250 LOCATE 9,8:?"SCORE: ";S
-260 LOCATE 5,11:?"SPACE TO RETRY"
+240 CLS:LOCATE 9,6:?&quot;GAME OVER&quot;
+250 LOCATE 9,8:?&quot;SCORE: &quot;;S
+260 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
 270 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 270
 280 GOTO 20</code></pre>
-
-    <h3>2-4. M5Cardputer / M5StickC Plus（<code>M5.DISP 2</code> 30×16）向け：暗算スピードチャレンジ（Kidspod <code>2251</code>）</h3>
-    <pre><code>10 CLS:VIDEO 1:M5.DISP 2
+    </div>
+    <div class="sample-card">
+      <h3>2-4. 暗算スピードチャレンジ（Kidspod 2251）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 暗算スピードチャレンジ（Kidspod 2251）</li>
+        <li><strong>説明</strong>: 1桁の足し算（答え 0〜9）が次々と出題される、スピード暗算ゲームです。</li>
+        <li><strong>操作方法</strong>: RUN で起動後、任意のキーでスタートします。表示された計算問題の答え（0〜9 の数字キー）を素早く押してください。タイムアップ後はスペースキーでリトライします。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP math"</code></li>
+      </ul>
+      <pre><code>10 CLS:VIDEO 1:M5.DISP 2
 20 S=0:T=600
-30 LOCATE 8,5:?"FLASH MATH"
-40 LOCATE 5,8:?"PRESS ANY KEY"
+30 LOCATE 8,5:?&quot;FLASH MATH&quot;
+40 LOCATE 5,8:?&quot;PRESS ANY KEY&quot;
 50 IF INKEY()=0 WAIT 1:GOTO 50
 60 CLS
 70 @Q
 80 A=RND(6):B=RND(5):C=A+B
-90 LOCATE 8,7:?A;" + ";B;" = ?  "
+90 LOCATE 8,7:?A;&quot; + &quot;;B;&quot; = ?  &quot;
 100 @WAIT
 110 K=INKEY()
-120 T=T-1:LOCATE 0,0:?"SCORE:";S;"  TIME:";T/30;"  "
+120 T=T-1:LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/30;&quot;  &quot;
 130 IF T&lt;=0 GOTO @END
 140 IF K=0 WAIT 2:GOTO @WAIT
 150 IF K=48+C BEEP 10,3:S=S+1:GOTO @Q
 160 BEEP 40,5:GOTO @WAIT
 170 @END
 180 CLS:BEEP 20,15
-190 LOCATE 8,6:?"TIME UP!"
-200 LOCATE 8,8:?"SCORE: ";S
-210 LOCATE 5,11:?"SPACE TO RETRY"
+190 LOCATE 8,6:?&quot;TIME UP!&quot;
+200 LOCATE 8,8:?&quot;SCORE: &quot;;S
+210 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
 220 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 220
 230 GOTO 20</code></pre>
-
-    <h3>2-5. M5Atom Matrix（5×5 RGB LED）用：フルカラーランナー</h3>
-    <p>1〜25番目の LED を順番に走らせ、ボタンを押すたびに色（緑→赤→青）が変わります。</p>
-    <pre><code>10 FOR I=0 TO 74:[I]=0:NEXT:P=0:C=0
+    </div>
+    <div class="sample-card">
+      <h3>2-5. M5Atom Matrix フルカラーランナー</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5Atom Matrix フルカラーランナー</li>
+        <li><strong>説明</strong>: M5Atom Matrix の 5×5 フルカラー LED を順番に点灯させて走らせるプログラムです。</li>
+        <li><strong>操作方法</strong>: RUN で実行します。前面ボタン（BtnA）を押すたびに LED の色が緑→赤→青と切り替わります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP matrix_run"</code></li>
+      </ul>
+      <pre><code>10 FOR I=0 TO 74:[I]=0:NEXT:P=0:C=0
 20 @LOOP
 30 FOR I=0 TO 74:[I]=0:NEXT
 40 IF BTN() C=(C+1)%3:WAIT 15
 50 [P*3+C]=25:WS.LED 25
 60 P=(P+1)%25:WAIT 4:GOTO @LOOP</code></pre>
-
-    <h3>2-6. M5Atom Lite / Stamp S3 / C3U 用：1ボタン反射神経テスト</h3>
-    <p>LED が消えて待ったあと、<strong>緑（<code>LED 2</code>）に光った瞬間にボタンを押す</strong> ゲームです。</p>
-    <pre><code>10 CLS:LED 0
-20 ?"WAIT GREEN..."
+    </div>
+    <div class="sample-card">
+      <h3>2-6. 1ボタン反射神経テスト</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 1ボタン反射神経テスト</li>
+        <li><strong>説明</strong>: ランダムな待ち時間のあと LED が緑（LED 2）に光った瞬間にボタンを押し、反応速度（1/60秒単位）を計測します。</li>
+        <li><strong>操作方法</strong>: RUN で実行し、緑色に光るまで待ちます。緑になったらすぐ本体ボタン（BtnA）を押してください（フライングすると赤点灯します）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP reflex"</code></li>
+      </ul>
+      <pre><code>10 CLS:LED 0
+20 ?&quot;WAIT GREEN...&quot;
 30 WAIT 60+RND(180)
-40 IF BTN() LED 1:?"FLYING!":WAIT 60:GOTO 10
+40 IF BTN() LED 1:?&quot;FLYING!&quot;:WAIT 60:GOTO 10
 50 LED 2:CLT
 60 IF BTN()=0 WAIT 1:GOTO 60
 70 T=TICK()
-80 LED 4:?"TIME: ";T;"/60 sec"
+80 LED 4:?&quot;TIME: &quot;;T;&quot;/60 sec&quot;
 90 WAIT 90:GOTO 10</code></pre>
-
-    <h3>2-7. サウンドテスト（MML 演奏：有名曲サンプル）</h3>
-    <p>内蔵スピーカーまたは外付けサウンダで演奏できます（音量は <code>?"MJ VOL 50"</code> などで変更できます）。</p>
-    <p><strong>① かえるのうた</strong></p>
-    <pre><code>10 TEMPO 120
-20 PLAY "CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR"</code></pre>
-    <p><strong>② きらきら星</strong></p>
-    <pre><code>10 TEMPO 120
-20 PLAY "CCGGAAG2FFEEDDC2GGFFEED2GGFFEED2CCGGAAG2FFEEDDC2"</code></pre>
-    <p><strong>③ メリーさんのひつじ</strong></p>
-    <pre><code>10 TEMPO 130
-20 PLAY "EDCDEEE2DDD2EGG2EDCDEEEEDDEDC2"</code></pre>
-    <p><strong>④ よろこびのうた（ベートーヴェン交響曲第9番）</strong></p>
-    <pre><code>10 TEMPO 120
-20 PLAY "EEFGGFEDCCDEED4.E8E2EEFGGFEDCCDED4.C8C2"</code></pre>
-    <p><strong>⑤ ちょうちょ</strong></p>
-    <pre><code>10 TEMPO 120
-20 PLAY "GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2"</code></pre>
-    <p><strong>⑥ トルコ行進曲（モーツァルト）</strong></p>
-    <pre><code>10 TEMPO 140
-20 PLAY "O4L16BAG+A&lt;C8R8DC&gt;B&lt;CE8R8FED+EBAG+ABAG+A&lt;C8&gt;A8"</code></pre>
-    <p><strong>⑦ エリーゼのために（ベートーヴェン）</strong></p>
-    <pre><code>10 TEMPO 120
-20 PLAY "O5L16ED+ED+E&gt;B&lt;DC&gt;A8R8CEAB8R8EG+B&lt;C8"</code></pre>
-    <p><strong>⑧ 聖者の行進（洋楽スタンダード）</strong></p>
-    <pre><code>10 TEMPO 160
-20 PLAY "O4L4CEFG2R4CEFG2R4CEFG2E2C2E2D2."</code></pre>
-    <p><strong>⑨ メヌエット ト長調（バッハ／ロング版・連続演奏）</strong></p>
-    <pre><code>10 TEMPO 130
-20 PLAY "O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4":GSB 100
-30 PLAY "O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4F+8G8A8B8G4A2.":GSB 100
-40 PLAY "O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4":GSB 100
-50 PLAY "O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4A8B8A8F+8G2.":GSB 100
+    </div>
+    <div class="sample-card">
+      <h3>2-7-1. MML演奏：かえるのうた</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：かえるのうた</li>
+        <li><strong>説明</strong>: 内蔵スピーカーまたは外付けサウンダで「かえるのうた」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。音量を変えたい場合は事前に ?&quot;MJ VOL 50&quot; などで設定してください。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP kaeru"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 120
+20 PLAY &quot;CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-2. MML演奏：きらきら星</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：きらきら星</li>
+        <li><strong>説明</strong>: 内蔵スピーカーまたは外付けサウンダで「きらきら星」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP kirakira"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 120
+20 PLAY &quot;CCGGAAG2FFEEDDC2GGFFEED2GGFFEED2CCGGAAG2FFEEDDC2&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-3. MML演奏：メリーさんのひつじ</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：メリーさんのひつじ</li>
+        <li><strong>説明</strong>: 内蔵スピーカーまたは外付けサウンダで「メリーさんのひつじ」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP merry"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 130
+20 PLAY &quot;EDCDEEE2DDD2EGG2EDCDEEEEDDEDC2&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-4. MML演奏：よろこびのうた</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：よろこびのうた</li>
+        <li><strong>説明</strong>: ベートーヴェン交響曲第9番「よろこびのうた」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP joy"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 120
+20 PLAY &quot;EEFGGFEDCCDEED4.E8E2EEFGGFEDCCDED4.C8C2&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-5. MML演奏：ちょうちょ</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：ちょうちょ</li>
+        <li><strong>説明</strong>: 童謡「ちょうちょ」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP chocho"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 120
+20 PLAY &quot;GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-6. MML演奏：トルコ行進曲</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：トルコ行進曲</li>
+        <li><strong>説明</strong>: モーツァルト「トルコ行進曲」の冒頭フレーズを MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP turkish"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 140
+20 PLAY &quot;O4L16BAG+A&lt;C8R8DC&gt;B&lt;CE8R8FED+EBAG+ABAG+A&lt;C8&gt;A8&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-7. MML演奏：エリーゼのために</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：エリーゼのために</li>
+        <li><strong>説明</strong>: ベートーヴェン「エリーゼのために」の冒頭フレーズを MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP elise"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 120
+20 PLAY &quot;O5L16ED+ED+E&gt;B&lt;DC&gt;A8R8CEAB8R8EG+B&lt;C8&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-8. MML演奏：聖者の行進</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：聖者の行進</li>
+        <li><strong>説明</strong>: スタンダード曲「聖者の行進」を MML 演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP saints"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 160
+20 PLAY &quot;O4L4CEFG2R4CEFG2R4CEFG2E2C2E2D2.&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>2-7-9. MML演奏：メヌエット ト長調（ロング版）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：メヌエット ト長調（ロング版）</li>
+        <li><strong>説明</strong>: バッハ「メヌエット ト長調」を連続 PLAY 待機サブルーチン付きでロング演奏します。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。ESC キーで途中停止できます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP minuet"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 130
+20 PLAY &quot;O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4&quot;:GSB 100
+30 PLAY &quot;O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4F+8G8A8B8G4A2.&quot;:GSB 100
+40 PLAY &quot;O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4&quot;:GSB 100
+50 PLAY &quot;O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4A8B8A8F+8G2.&quot;:GSB 100
 60 END
 100 IF SOUND() WAIT 1:GOTO 100
 110 RETURN</code></pre>
-    <p><strong>⑩ きらきら星＆よろこびのうた（メドレー・ロング版）</strong></p>
-    <pre><code>10 TEMPO 130
-20 PLAY "O4L4CCGGAAG2FFEEDDC2":GSB 100
-30 PLAY "O4L4GGFFEED2GGFFEED2":GSB 100
-40 PLAY "O4L4CCGGAAG2FFEEDDC2":GSB 100
-50 PLAY "O4L4EEFGGFEDCCDEED4.E8E2":GSB 100
-60 PLAY "O4L4EEFGGFEDCCDED4.C8C2":GSB 100
+    </div>
+    <div class="sample-card">
+      <h3>2-7-10. MML演奏：きらきら星＆よろこびのうたメドレー</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: MML演奏：きらきら星＆よろこびのうたメドレー</li>
+        <li><strong>説明</strong>: 「きらきら星」と「よろこびのうた」を連続演奏するロングメドレーです。</li>
+        <li><strong>操作方法</strong>: RUN で演奏が始まります。ESC キーで途中停止できます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP medley"</code></li>
+      </ul>
+      <pre><code>10 TEMPO 130
+20 PLAY &quot;O4L4CCGGAAG2FFEEDDC2&quot;:GSB 100
+30 PLAY &quot;O4L4GGFFEED2GGFFEED2&quot;:GSB 100
+40 PLAY &quot;O4L4CCGGAAG2FFEEDDC2&quot;:GSB 100
+50 PLAY &quot;O4L4EEFGGFEDCCDEED4.E8E2&quot;:GSB 100
+60 PLAY &quot;O4L4EEFGGFEDCCDED4.C8C2&quot;:GSB 100
 70 END
 100 IF SOUND() WAIT 1:GOTO 100
 110 RETURN</code></pre>
-
-    <h3>2-8. M5AtomS3 用（16×16・1ボタン）：ジャンプ避けゲーム</h3>
-    <p>M5AtomS3 の <code>128×128</code> 画面（<code>M5.DISP 2</code> = <code>16×16</code> 文字）と正面ボタン（<code>BTN()</code>）、右上仮想 LED に合わせたミニゲームです。ボタンを押して障害物 <code>#</code> を飛び越えましょう！</p>
-    <pre><code>10 M5.DISP 2:CLS:S=0:Y=13:V=0:X=15:H=1
-20 LOCATE 0,0:?"SCORE:";S;"  "
-30 LOCATE 0,14:?"================"
+    </div>
+    <div class="sample-card">
+      <h3>2-8. M5AtomS3 ジャンプ避けゲーム（16×16）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5AtomS3 ジャンプ避けゲーム（16×16）</li>
+        <li><strong>説明</strong>: M5AtomS3 の 128×128 画面（M5.DISP 2 = 16×16 文字）と正面ボタンに合わせた 1 ボタン障害物避けゲームです。</li>
+        <li><strong>操作方法</strong>: RUN で開始します。正面ボタン（BtnA）を押して障害物 # をジャンプで飛び越えてください。ゲームオーバー時はボタンを押すとリトライします。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP atoms3_jump"</code></li>
+      </ul>
+      <pre><code>10 M5.DISP 2:CLS:S=0:Y=13:V=0:X=15:H=1
+20 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  &quot;
+30 LOCATE 0,14:?&quot;================&quot;
 40 IF BTN() &amp;&amp; Y=13 V=-3:LED 1 ELSE LED 0
-50 LOCATE 3,Y:?" "
+50 LOCATE 3,Y:?&quot; &quot;
 60 Y=Y+V:V=V+1:IF Y&gt;=13 Y=13:V=0
 70 IF Y&lt;2 Y=2
-80 LOCATE 3,Y:?"@"
-90 LOCATE X,13:?" ":IF H=2 LOCATE X,12:?" "
+80 LOCATE 3,Y:?&quot;@&quot;
+90 LOCATE X,13:?&quot; &quot;:IF H=2 LOCATE X,12:?&quot; &quot;
 100 X=X-1:IF X&lt;0 X=15:S=S+1:H=RND(2)+1
-110 LOCATE X,13:?"#":IF H=2 LOCATE X,12:?"#"
+110 LOCATE X,13:?&quot;#&quot;:IF H=2 LOCATE X,12:?&quot;#&quot;
 120 IF X=3 &amp;&amp; Y&gt;13-H GOTO 200
 130 WAIT 5:GOTO 20
-200 LED 1:LOCATE 2,6:?"GAME OVER!"
-210 LOCATE 2,8:?"BTN:RETRY"
+200 LED 1:LOCATE 2,6:?&quot;GAME OVER!&quot;
+210 LOCATE 2,8:?&quot;BTN:RETRY&quot;
 220 IF BTN()=0 WAIT 1:GOTO 220
 230 WAIT 20:GOTO 10</code></pre>
-
-    <h3>2-9. M5AtomS3 用（8×8 大文字）：10秒ジャスト止めゲーム</h3>
-    <p><code>M5.DISP 3</code>（2倍拡大・<code>8×8</code> 文字）で見やすく表示するタイミングゲームです。ボタンを押してスタートし、ちょうど <code>10.0</code> 秒を狙って再度ボタンを押してください。</p>
-    <pre><code>10 M5.DISP 3:CLS:LED 0
-20 LOCATE 0,0:?"10 SEC!"
-30 LOCATE 0,2:?"PUSH BTN"
+    </div>
+    <div class="sample-card">
+      <h3>2-9. M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）</li>
+        <li><strong>説明</strong>: M5.DISP 3（2倍拡大）の大きな文字で見やすく表示する 10.0 秒ぴったり止めチャレンジです。</li>
+        <li><strong>操作方法</strong>: RUN 実行後、正面ボタン（BtnA）を押して計測スタートし、10.0 秒だと思ったタイミングで再度ボタンを押してストップします。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP atoms3_10sec"</code></li>
+      </ul>
+      <pre><code>10 M5.DISP 3:CLS:LED 0
+20 LOCATE 0,0:?&quot;10 SEC!&quot;
+30 LOCATE 0,2:?&quot;PUSH BTN&quot;
 40 IF BTN()=0 WAIT 1:GOTO 40
 50 WAIT 15:CLT:LED 2
 60 T=TICK()/6
-70 LOCATE 0,4:?"TIME"
-80 LOCATE 0,5:?T/10;".";T%10;"  "
+70 LOCATE 0,4:?&quot;TIME&quot;
+80 LOCATE 0,5:?T/10;&quot;.&quot;;T%10;&quot;  &quot;
 90 IF BTN()=0 WAIT 1:GOTO 60
-100 LED 0:LOCATE 0,6:?"STOP!"
+100 LED 0:LOCATE 0,6:?&quot;STOP!&quot;
 110 WAIT 60:GOTO 40</code></pre>
-
-    <h2>3. 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP）を使ったサンプル</h2>
-    <p>※ 事前にダイレクトコマンドで <code>?"MJ APL"</code> → <code>?"MJ APC &lt;番号またはSSID&gt; &lt;パスワード&gt;"</code> により Wi-Fi 接続しておきます（NVS に自動保存されます）。</p>
-
-    <h3>3-1. ボタンで NTP 現在時刻を取得して表示</h3>
-    <p>MicJack の返答はキーボード入力バッファに届くため、プログラム内では <code>INKEY()</code> で読み取って表示します。</p>
-    <pre><code>10 LED 4:?"PRESS BTN FOR NTP"
+    </div>
+    <h2>3. 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / BLE）を使ったサンプル</h2>
+    <div class="sample-card">
+      <h3>3-1. ボタンで NTP 現在時刻を取得</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: ボタンで NTP 現在時刻を取得</li>
+        <li><strong>説明</strong>: Wi-Fi 接続中にボタンを押すと、内蔵 MicJack の MJ NTP コマンドを実行して現在時刻を取得・表示します。</li>
+        <li><strong>操作方法</strong>: 事前に Wi-Fi 接続（MJ APL / MJ APC）を済ませてから RUN し、本体ボタン（BtnA）を押します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP ntp"</code></li>
+      </ul>
+      <pre><code>10 LED 4:?&quot;PRESS BTN FOR NTP&quot;
 20 IF BTN()=0 WAIT 1:GOTO 20
-30 LED 6:?"MJ NTP"
+30 LED 6:?&quot;MJ NTP&quot;
 40 FOR I=0 TO 60
 50 K=INKEY():IF K ?CHR$(K);:IF K=10 I=60
 60 IF K=0 WAIT 5
 70 NEXT
 80 LED 2:WAIT 30:GOTO 10</code></pre>
-
-    <h3>3-2. HTTPS GET でテストテキストを取得して表示</h3>
-    <pre><code>10 CLS:?"FETCHING..."
-20 ?"MJ GETS mj.micutil.com/index.txt"
+    </div>
+    <div class="sample-card">
+      <h3>3-2. HTTPS GET 通信テスト</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: HTTPS GET 通信テスト</li>
+        <li><strong>説明</strong>: mj.micutil.com/index.txt へ HTTPS GET を行い、受信したテキストを INKEY() で読み取って画面に表示します。</li>
+        <li><strong>操作方法</strong>: Wi-Fi 接続済みの状態で RUN を実行すると、通信結果が画面に表示されます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP https"</code></li>
+      </ul>
+      <pre><code>10 CLS:?&quot;FETCHING...&quot;
+20 ?&quot;MJ GETS mj.micutil.com/index.txt&quot;
 30 T=0
 40 @LOOP
 50 K=INKEY()
 60 IF K ?CHR$(K);:T=0:GOTO @LOOP
 70 T=T+1:IF T&lt;80 WAIT 2:GOTO @LOOP
-80 ?"":?"--- DONE ---"</code></pre>
-
-    <h3>3-3. Kidspod; からサンプルをダウンロードして遊ぶ（ダイレクトコマンド）</h3>
-    <pre><code>?"MJ GKP 2249"</code></pre>
-    <p>読み込みが終わったら <code>RUN</code> でスタートします（<code>2249</code>: タイピング、<code>2250</code>: 落下タイピング、<code>2251</code>: 暗算）。</p>
-
-    <h3>3-4. UDP で別端末へメッセージ送信</h3>
-    <pre><code>10 ?"MJ UDP 192.168.1.100 20001 HELLO FROM M5"</code></pre>
-
-    <h3>3-5. 周囲の BLE デバイスをスキャンして表示（Bluetooth 機能テスト）</h3>
-    <p><code>?"BJ SCAN"</code> をプログラムから実行し、見つかった周囲の BLE デバイス一覧を <code>INKEY()</code> で読み取って画面に表示します（ビーコン発見や機器探索のベースになります）。</p>
-    <pre><code>10 CLS:?"SCANNING BLE..."
-20 ?"BJ SCAN"
+80 ?&quot;&quot;:?&quot;--- DONE ---&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>3-3. Kidspod; からサンプルをダウンロードして遊ぶ</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: Kidspod; ダウンロード（ダイレクトコマンド）</li>
+        <li><strong>説明</strong>: <code>kidspod.club</code> に公開されているプログラムを ID 指定でダウンロードします。</li>
+        <li><strong>操作方法</strong>: Wi-Fi 接続後に下記コマンドを入力し、読み込み完了後に <code>RUN</code> を実行します（<code>2249</code>: タイピング、<code>2250</code>: 落下タイピング、<code>2251</code>: 暗算）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GKP 2249"</code> または <code>?"MJ GSP typing"</code></li>
+      </ul>
+      <pre><code>?"MJ GKP 2249"</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>3-4. UDP パケット送信テスト</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: UDP パケット送信テスト</li>
+        <li><strong>説明</strong>: 同一 Wi-Fi ネットワーク内の別端末（IP 192.168.1.100 ポート 20001）へ UDP メッセージを送信する最小例です。</li>
+        <li><strong>操作方法</strong>: 必要に応じてプログラム内の送信先 IP アドレス・ポート番号を書き換えてから RUN を実行してください。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP udp"</code></li>
+      </ul>
+      <pre><code>10 ?&quot;MJ UDP 192.168.1.100 20001 HELLO FROM M5&quot;</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>3-5. 周辺 BLE デバイススキャン</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 周辺 BLE デバイススキャン</li>
+        <li><strong>説明</strong>: 内蔵の BJ SCAN コマンドを実行して周囲の BLE キーボードやビーコンを探索し、結果を画面に出力します。</li>
+        <li><strong>操作方法</strong>: RUN を実行すると約 4 秒間周囲の BLE デバイスをスキャンし、検出された一覧を表示します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP blescan"</code></li>
+      </ul>
+      <pre><code>10 CLS:?&quot;SCANNING BLE...&quot;
+20 ?&quot;BJ SCAN&quot;
 30 T=0
 40 @LOOP
 50 K=INKEY()
 60 IF K ?CHR$(K);:T=0:GOTO @LOOP
 70 T=T+1:IF T&lt;250 WAIT 2:GOTO @LOOP
-80 ?"":?"--- SCAN END ---"</code></pre>
+80 ?&quot;&quot;:?&quot;--- SCAN END ---&quot;</code></pre>
+    </div>
+    <h2>4. 機種ごとのハードウェア活用サンプル</h2>
+    <div class="sample-card">
+      <h3>4-1. M5Atom Matrix 5×5 レインボーカラー</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5Atom Matrix 5×5 レインボーカラー</li>
+        <li><strong>説明</strong>: M5Atom Matrix の前面 25 個のフルカラー LED をレインボー風にローテーション点灯させるデモです。</li>
+        <li><strong>操作方法</strong>: RUN でアニメーションが開始します。前面ボタン（BtnA）を押すと全消灯して停止します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP matrix_rain"</code></li>
+      </ul>
+      <pre><code>10 &#x27;M5Atom Matrix 5x5 Rainbow
+20 CLS:?&quot;ATOM MATRIX 5x5 LED&quot;
+30 FOR I=0 TO 24
+40 LET [I*3],(I*10)%64,(63-I*2)%64,(I*7)%64
+50 NEXT
+60 WS.LED 25
+70 WAIT 10
+80 &#x27;Rotate pattern
+90 A=[0]:B=[1]:C=[2]
+100 FOR I=0 TO 71:[I]=[I+3]:NEXT
+110 [72]=A:[73]=B:[74]=C
+120 IF BTN()=0 GOTO 60
+130 FOR I=0 TO 74:[I]=0:NEXT:WS.LED 25</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-2. M5Stack Core / Core2 / CoreS3 ハードデモ</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5Stack Core / Core2 / CoreS3 ハードデモ</li>
+        <li><strong>説明</strong>: 320×240 液晶表示（M5.DISP 2）と本体ボタン、仮想 LED、スピーカーを組み合わせた基本動作確認デモです。</li>
+        <li><strong>操作方法</strong>: RUN で実行し、左ボタン（BtnA）を押している間ビープ音が鳴り、仮想 LED（赤）が点灯します。ESC キーで終了します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP core_demo"</code></li>
+      </ul>
+      <pre><code>10 &#x27;Core/Core2/CoreS3 Demo
+20 M5.DISP 2:CLS:?&quot;M5STACK CORE DEMO&quot;
+30 ?&quot;PRESS BTNA TO BEEP &amp; LED&quot;
+40 @LOOP
+50 IF BTN() LED 1:BEEP 10,5 ELSE LED 0
+60 LOCATE 0,5:?&quot;TICK:&quot;;TICK();&quot;  &quot;
+70 WAIT 5:GOTO @LOOP</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-3. M5StickC / Plus / StickS3 ミニモニター</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5StickC / Plus / StickS3 ミニモニター</li>
+        <li><strong>説明</strong>: 小型液晶（135×240）で見やすい M5.DISP 2 表示を使い、ボタン状態とアナログ入力値（ANA(0)）をリアルタイム表示します。</li>
+        <li><strong>操作方法</strong>: RUN でモニター表示を開始します。本体正面の「M5」ボタン（BtnA）を押すと数値変化と LED 点灯が確認できます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP stick_mon"</code></li>
+      </ul>
+      <pre><code>10 &#x27;StickC / StickS3 Mini Monitor
+20 M5.DISP 2
+30 @LOOP
+40 CLS:?&quot;STICK MONITOR&quot;
+50 ?&quot;BTN:&quot;;BTN();&quot; ANA:&quot;;ANA(0)
+60 LED BTN()
+70 WAIT 10:GOTO @LOOP</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-4. M5AtomS3 / AtomS3R ビッグカウンター</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5AtomS3 / AtomS3R ビッグカウンター</li>
+        <li><strong>説明</strong>: 0.85 インチ超小型液晶でもくっきり読める 2 倍拡大表示（M5.DISP 3）のデジタルカウンターです。</li>
+        <li><strong>操作方法</strong>: RUN で起動し、液晶表面のボタン（BtnA）を押すたびにカウントが +1 されます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP atoms3_cnt"</code></li>
+      </ul>
+      <pre><code>10 &#x27;AtomS3 Big Counter
+20 M5.DISP 3:N=0
+30 @LOOP
+40 CLS:?&quot;CNT:&quot;;N
+50 IF BTN() N=N+1:WAIT 15
+60 WAIT 3:GOTO @LOOP</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-5. M5Cardputer / Adv ミニピアノ</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5Cardputer / Adv ミニピアノ</li>
+        <li><strong>説明</strong>: 本体キーボードの数字キー 1〜8 でドレミファソラシドを演奏できるミニ電子ピアノです。</li>
+        <li><strong>操作方法</strong>: RUN で起動後、キーボードの 1〜8 キーを押すと音階が鳴ります。ESC キーで終了します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP piano"</code></li>
+      </ul>
+      <pre><code>10 &#x27;Cardputer Mini Piano
+20 CLS:?&quot;KEYS 1-8: PLAY, ESC: END&quot;
+30 @LOOP
+40 K=INKEY()
+50 IF K=27 END
+60 IF K=49 PLAY &quot;O4C&quot;
+70 IF K=50 PLAY &quot;O4D&quot;
+80 IF K=51 PLAY &quot;O4E&quot;
+90 IF K=52 PLAY &quot;O4F&quot;
+100 IF K=53 PLAY &quot;O4G&quot;
+110 IF K=54 PLAY &quot;O4A&quot;
+120 IF K=55 PLAY &quot;O4B&quot;
+130 IF K=56 PLAY &quot;O5C&quot;
+140 GOTO @LOOP</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-6. 外付け SPI 液晶 3 種切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code>）</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）</li>
+        <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式）を切り替えます。</li>
+        <li><strong>操作方法</strong>: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は <code>M5.DISP 2</code> で全画面表示できます）。</li>
+        <li><strong>ダウンロード</strong>: ダイレクトコマンドのためダウンロード不要</li>
+      </ul>
+      <pre><code>?"MJ EXTLCD 0   ' ILI9341 (320x240)
+?"MJ EXTLCD 1   ' ST7796  (480x320)
+?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)</code></pre>
+    </div>
   </div>
 </body>
 </html>
