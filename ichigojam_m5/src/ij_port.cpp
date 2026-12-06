@@ -218,7 +218,7 @@ static void ensure_buzzer_init(void) {
     }
 #if defined(IJ_USE_M5_SPEAKER)
     apply_sound_vol();
-#else
+#elif IJ_BUZZER_PIN >= 0
     pinMode(IJ_BUZZER_PIN, OUTPUT);
     digitalWrite(IJ_BUZZER_PIN, LOW);
     ledcSetup(kBuzzerChannel, 1000, 8);
@@ -581,7 +581,7 @@ extern "C" {
       s_prev_playing = false;
       s_prev_freq = 0;
     }
-#else
+#elif IJ_BUZZER_PIN >= 0
     if (g_sound_on && freq > 0 && g_sound_vol > 0) {
       ledcAttachPin(IJ_BUZZER_PIN, kBuzzerChannel);
       ledcWriteTone(kBuzzerChannel, (double)freq);
