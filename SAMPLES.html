@@ -732,7 +732,75 @@ RUN                ' 実行する</code></pre>
 140 GOTO @LOOP</code></pre>
     </div>
     <div class="sample-card">
-      <h3>4-6. 外付け SPI 液晶 3 種切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code>）</h3>
+      <h3>4-6. M5StickC 系＋JoyC 視覚モニター</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5StickC 系＋JoyC 視覚モニター</li>
+        <li><strong>説明</strong>: M5StickC / Plus / Plus2 に JoyC HAT を装着した状態で、左右アナログスティックの動き（3×3 マップ＆0〜200 換算値＆方向テキスト）と押し込みボタン・M5 ボタンの状態をリアルタイム表示します。縦向き（9文字幅）でも画面ズレせずに表示できます。</li>
+        <li><strong>操作方法</strong>: RUN で自動縦向き（MJ ROT 0）に切り替わって開始します。JoyC の左右スティックを倒す／押し込む、または M5 ボタンを押して各値の反応を確認できます。ESC キーで終了します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP joyc_mon"</code></li>
+      </ul>
+      <pre><code>10 &#x27;JoyC Visual Monitor
+20 ?&quot;MJ ROT 0&quot;:M5.DISP 2:WAIT 10
+25 FOR I=0 TO 15:K=INKEY():NEXT:CLS
+30 LOCATE 0,1:?&quot;+---+---+&quot;;
+40 LOCATE 0,5:?&quot;+---+---+&quot;;
+50 @LOOP
+60 X=ANA(0):Y=ANA(1):S=ANA(2):T=ANA(3)
+70 J=!IN(2):K=!IN(3):L=BTN()
+80 P=1+(X&lt;340)-(X&gt;680):Q=1+(Y&lt;340)-(Y&gt;680)
+90 U=1+(S&lt;340)-(S&gt;680):V=1+(T&lt;340)-(T&gt;680)
+100 LED J+K+L
+110 LOCATE 0,0:?&quot;L&quot;;J;&quot; R&quot;;K;&quot; M5&quot;;L;
+120 FOR I=2 TO 4:LOCATE 0,I:?&quot;|   |   |&quot;;:NEXT
+130 LOCATE 2,3:?&quot;+&quot;;:LOCATE 6,3:?&quot;+&quot;;
+140 LOCATE 1+P,2+Q:?CHR$(79-15*J);
+150 LOCATE 5+U,2+V:?CHR$(79-15*K);
+160 LOCATE 0,6:?&quot;L:&quot;;DEC$(X*20/102,3);&quot;,&quot;;DEC$(Y*20/102,3);
+170 LOCATE 0,7:?&quot;R:&quot;;DEC$(S*20/102,3);&quot;,&quot;;DEC$(T*20/102,3);
+180 LOCATE 0,8:?&quot;L:&quot;;:GSB @DIR
+190 P=U:Q=V:LOCATE 0,9:?&quot;R:&quot;;:GSB @DIR
+200 LOCATE 8,9:WAIT 2:GOTO @LOOP
+300 @DIR
+310 IF P=1 &amp;&amp; Q=1 ?&quot;CENTER&quot;;:RTN
+320 IF Q=0 ?&quot;UP &quot;;
+330 IF Q=2 ?&quot;DN &quot;;
+340 IF Q=1 ?&quot;-- &quot;;
+350 IF P=0 ?&quot;LT &quot;;
+360 IF P=2 ?&quot;RT &quot;;
+370 IF P=1 ?&quot;-- &quot;;
+380 RTN</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-7. M5StickC 系＋JoyC スペースシューター (JOYC SHOT)</h3>
+      <ul class="meta">
+        <li><strong>名称</strong>: M5StickC 系＋JoyC スペースシューター (JOYC SHOT)</li>
+        <li><strong>説明</strong>: JoyC の左右スティックとボタンを使って遊ぶ、M5StickC 縦画面（1K モード完全対応）向けの本格シューティングゲームです。隕石 # を撃ち落とすと +2 点（かわすと +1 点）、ボーナス星 $ を取ると +5 点になります。</li>
+        <li><strong>操作方法</strong>: RUN で自動縦向き（MJ ROT 0）で起動し、スティック押し込みまたは M5 ボタンでスタートします。左スティックで自機 A を移動し、右スティックを倒すかボタンを押してレーザー | を発射します（10 @ARUN にして SAVE 0 すると電源オン自動起動で遊べます）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP joyc_shot"</code></li>
+      </ul>
+      <pre><code>10 &#x27;JoyC Shot
+15 ?&quot;MJ ROT 0&quot;:M5.DISP 2:WAIT 10
+20 IF INKEY() GOTO 20
+30 CLS:LED 0:LC 0,5:?&quot;JOYC SHOT&quot;:LC 0,9:?&quot;PUSH BTN&quot;
+40 LC 8,1:WAIT 15
+45 IF BTN()=0&amp;&amp;IN(2)&amp;&amp;IN(3) WAIT 2:GOTO 45
+50 CLS:D=0:S=0:X=4:Y=15:B=0:T=0:LC 0,1:?&quot;--------&quot;;:LET [0],RND(9),RND(9),RND(9),2,9,5
+60 T=(T+1)%12:LC X,Y:?&quot; &quot;;:IF B LC A,B:?&quot; &quot;;
+70 X=X+(ANA(0)&lt;340)-(ANA(0)&gt;680):X=X+(X&lt;0)-(X&gt;8):Y=Y+(ANA(1)&lt;340)-(ANA(1)&gt;680):Y=Y+(Y&lt;4)-(Y&gt;16)
+80 IF B B=B-1:IF B&lt;2 B=0
+90 J=BTN()+!IN(2)+!IN(3)+(ABS(ANA(2)-511)+ABS(ANA(3)-511)&gt;200):IF B=0&amp;&amp;J A=X:B=Y-1:LED 1
+100 K=4-(S&gt;19)-(S&gt;49)
+110 FOR I=0 TO 2:E=[I]:F=[I+3]
+120 IF I&lt;2&amp;&amp;B&amp;&amp;A=E&amp;&amp;ABS(B-F)&lt;2 LC E,F:?&quot; &quot;;:S=S+2:B=0:E=RND(9):F=2
+130 IF T%K=0 LC E,F:?&quot; &quot;;:F=F+1:IF F&gt;16 F=2:E=RND(9):S=S+(I&lt;2)
+140 D=D+(X=E&amp;&amp;Y=F&amp;&amp;I&lt;2):IF X=E&amp;&amp;Y=F&amp;&amp;I=2 S=S+5:E=RND(9):F=2
+150 [I]=E:[I+3]=F:LC E,F:?CHR$(35+(I=2));:NEXT:IF D GOTO 180
+160 IF B LC A,B:?&quot;|&quot;; ELSE LED 0
+170 LC X,Y:?&quot;A&quot;;:LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);:LC 8,1:WAIT 2:GOTO 60
+180 LC X,Y:?&quot;*&quot;;:LED 1:LC 0,6:?&quot;GAME OVER&quot;:LC 0,9:?&quot;PUSH BTN&quot;:WAIT 15:LED 0:GOTO 45</code></pre>
+    </div>
+    <div class="sample-card">
+      <h3>4-8. 外付け SPI 液晶 3 種切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code>）</h3>
       <ul class="meta">
         <li><strong>名称</strong>: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）</li>
         <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式）を切り替えます。</li>

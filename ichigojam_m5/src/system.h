@@ -15,12 +15,13 @@ void ij_serial_write_bytes(const uint8_t* buf, int len);
 int ij_serial_read_byte(void);
 int ij_nvs_save(int n, const uint8_t* list, int size);
 int ij_nvs_load(int n, uint8_t* list, int max_size);
+int ij_get_sleep_flag(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-static inline int getSleepFlag(void) { return 0; }
+static inline int getSleepFlag(void) { return ij_get_sleep_flag(); }
 static inline void system_init(void) {
   _g.uartmode_txd = 6;
   _g.psgratio = 1;

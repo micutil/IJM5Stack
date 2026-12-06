@@ -635,7 +635,75 @@ RUN                ' 実行する
 140 GOTO @LOOP
 ```
 
-### 4-6. 外付け SPI 液晶 3 種切り替え（`ILI9341` / `ST7796` / `ILI9488`）
+### 4-6. M5StickC 系＋JoyC 視覚モニター
+- **名称**: M5StickC 系＋JoyC 視覚モニター
+- **説明**: M5StickC / Plus / Plus2 に JoyC HAT を装着した状態で、左右アナログスティックの動き（3×3 マップ＆0〜200 換算値＆方向テキスト）と押し込みボタン・M5 ボタンの状態をリアルタイム表示します。縦向き（9文字幅）でも画面ズレせずに表示できます。
+- **操作方法**: RUN で自動縦向き（MJ ROT 0）に切り替わって開始します。JoyC の左右スティックを倒す／押し込む、または M5 ボタンを押して各値の反応を確認できます。ESC キーで終了します。
+- **ダウンロード**: `?"MJ GSP joyc_mon"`
+
+```basic
+10 'JoyC Visual Monitor
+20 ?"MJ ROT 0":M5.DISP 2:WAIT 10
+25 FOR I=0 TO 15:K=INKEY():NEXT:CLS
+30 LOCATE 0,1:?"+---+---+";
+40 LOCATE 0,5:?"+---+---+";
+50 @LOOP
+60 X=ANA(0):Y=ANA(1):S=ANA(2):T=ANA(3)
+70 J=!IN(2):K=!IN(3):L=BTN()
+80 P=1+(X<340)-(X>680):Q=1+(Y<340)-(Y>680)
+90 U=1+(S<340)-(S>680):V=1+(T<340)-(T>680)
+100 LED J+K+L
+110 LOCATE 0,0:?"L";J;" R";K;" M5";L;
+120 FOR I=2 TO 4:LOCATE 0,I:?"|   |   |";:NEXT
+130 LOCATE 2,3:?"+";:LOCATE 6,3:?"+";
+140 LOCATE 1+P,2+Q:?CHR$(79-15*J);
+150 LOCATE 5+U,2+V:?CHR$(79-15*K);
+160 LOCATE 0,6:?"L:";DEC$(X*20/102,3);",";DEC$(Y*20/102,3);
+170 LOCATE 0,7:?"R:";DEC$(S*20/102,3);",";DEC$(T*20/102,3);
+180 LOCATE 0,8:?"L:";:GSB @DIR
+190 P=U:Q=V:LOCATE 0,9:?"R:";:GSB @DIR
+200 LOCATE 8,9:WAIT 2:GOTO @LOOP
+300 @DIR
+310 IF P=1 && Q=1 ?"CENTER";:RTN
+320 IF Q=0 ?"UP ";
+330 IF Q=2 ?"DN ";
+340 IF Q=1 ?"-- ";
+350 IF P=0 ?"LT ";
+360 IF P=2 ?"RT ";
+370 IF P=1 ?"-- ";
+380 RTN
+```
+
+### 4-7. M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
+- **名称**: M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
+- **説明**: JoyC の左右スティックとボタンを使って遊ぶ、M5StickC 縦画面（1K モード完全対応）向けの本格シューティングゲームです。隕石 # を撃ち落とすと +2 点（かわすと +1 点）、ボーナス星 $ を取ると +5 点になります。
+- **操作方法**: RUN で自動縦向き（MJ ROT 0）で起動し、スティック押し込みまたは M5 ボタンでスタートします。左スティックで自機 A を移動し、右スティックを倒すかボタンを押してレーザー | を発射します（10 @ARUN にして SAVE 0 すると電源オン自動起動で遊べます）。
+- **ダウンロード**: `?"MJ GSP joyc_shot"`
+
+```basic
+10 'JoyC Shot
+15 ?"MJ ROT 0":M5.DISP 2:WAIT 10
+20 IF INKEY() GOTO 20
+30 CLS:LED 0:LC 0,5:?"JOYC SHOT":LC 0,9:?"PUSH BTN"
+40 LC 8,1:WAIT 15
+45 IF BTN()=0&&IN(2)&&IN(3) WAIT 2:GOTO 45
+50 CLS:D=0:S=0:X=4:Y=15:B=0:T=0:LC 0,1:?"--------";:LET [0],RND(9),RND(9),RND(9),2,9,5
+60 T=(T+1)%12:LC X,Y:?" ";:IF B LC A,B:?" ";
+70 X=X+(ANA(0)<340)-(ANA(0)>680):X=X+(X<0)-(X>8):Y=Y+(ANA(1)<340)-(ANA(1)>680):Y=Y+(Y<4)-(Y>16)
+80 IF B B=B-1:IF B<2 B=0
+90 J=BTN()+!IN(2)+!IN(3)+(ABS(ANA(2)-511)+ABS(ANA(3)-511)>200):IF B=0&&J A=X:B=Y-1:LED 1
+100 K=4-(S>19)-(S>49)
+110 FOR I=0 TO 2:E=[I]:F=[I+3]
+120 IF I<2&&B&&A=E&&ABS(B-F)<2 LC E,F:?" ";:S=S+2:B=0:E=RND(9):F=2
+130 IF T%K=0 LC E,F:?" ";:F=F+1:IF F>16 F=2:E=RND(9):S=S+(I<2)
+140 D=D+(X=E&&Y=F&&I<2):IF X=E&&Y=F&&I=2 S=S+5:E=RND(9):F=2
+150 [I]=E:[I+3]=F:LC E,F:?CHR$(35+(I=2));:NEXT:IF D GOTO 180
+160 IF B LC A,B:?"|"; ELSE LED 0
+170 LC X,Y:?"A";:LC 0,0:?"SCORE:";DEC$(S,3);:LC 8,1:WAIT 2:GOTO 60
+180 LC X,Y:?"*";:LED 1:LC 0,6:?"GAME OVER":LC 0,9:?"PUSH BTN":WAIT 15:LED 0:GOTO 45
+```
+
+### 4-8. 外付け SPI 液晶 3 種切り替え（`ILI9341` / `ST7796` / `ILI9488`）
 - **名称**: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）
 - **説明**: 外付け液晶対応版（`*_ili9341` 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式）を切り替えます。
 - **操作方法**: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は `M5.DISP 2` で全画面表示できます）。

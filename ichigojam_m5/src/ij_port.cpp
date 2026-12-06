@@ -24,6 +24,7 @@ static bool g_out_active[6] = {false};
 static bool g_wire_begun = false;
 static bool g_cardkb_present = false;
 static uint32_t g_cardkb_last_ms = 0;
+static bool g_boot_btn_pressed = false;
 #if IJ_HAS_HAT_I2C
 static bool g_hat_cardkb_present = false;
 static bool g_hat_joyc_present = false;
@@ -665,6 +666,68 @@ extern "C" {
     size_t read_len = g_prefs.getBytes(key, list, (size_t)max_size);
     g_prefs.end();
     return (int)read_len;
+  }
+
+  void ij_set_boot_btn(int pressed) {
+    g_boot_btn_pressed = (pressed != 0);
+  }
+
+  int ij_get_sleep_flag(void) {
+    uint8_t hdr[32] = {0};
+    size_t total_len = 0;
+#if IJ_4K_MODE
+    if (SPIFFS.begin(true)) {
+      if (SPIFFS.exists("/slots/slot0.bin")) {
+        File f = SPIFFS.open("/slots/slot0.bin", "r");
+        if (f) {
+          total_len = f.size();
+          if (total_len > 0) {
+            f.read(hdr, total_len < sizeof(hdr) ? total_len : sizeof(hdr));
+          }
+          f.close();
+        }
+      }
+    }
+#endif
+    if (total_len == 0 && g_prefs.begin("ichigojam", true)) {
+      total_len = g_prefs.getBytesLength("slot0");
+      if (total_len > 0 && total_len <= 4096) {
+        uint8_t* tmp = (uint8_t*)malloc(total_len);
+        if (tmp) {
+          if (g_prefs.getBytes("slot0", tmp, total_len) > 0) {
+            memcpy(hdr, tmp, total_len < sizeof(hdr) ? total_len : sizeof(hdr));
+          }
+          free(tmp);
+        }
+      }
+      g_prefs.end();
+    }
+
+    if (total_len < 4) return 0;
+
+    // 1. Official IchigoJam compatible: boot while holding main button -> LRUN 0
+    if (g_boot_btn_pressed || ij_btn_get()) {
+      return 1;
+    }
+
+    // 2. Official IchigoJam 1.3.2+ compatible: auto-run if line 1 starts with @ARUN or 'ARUN
+    uint16_t line_no = (uint16_t)hdr[0] | ((uint16_t)hdr[1] << 8);
+    uint8_t line_len = hdr[2];
+    if (line_no != 0 && line_len >= 5) {
+      int pos = 3;
+      int max_pos = (total_len < sizeof(hdr)) ? (int)total_len : (int)sizeof(hdr);
+      while (pos < max_pos && hdr[pos] == ' ') pos++;
+      if (pos + 5 <= max_pos && (hdr[pos] == '@' || hdr[pos] == '\'')) {
+        char c1 = (char)toupper(hdr[pos + 1]);
+        char c2 = (char)toupper(hdr[pos + 2]);
+        char c3 = (char)toupper(hdr[pos + 3]);
+        char c4 = (char)toupper(hdr[pos + 4]);
+        if (c1 == 'A' && c2 == 'R' && c3 == 'U' && c4 == 'N') {
+          return 1;
+        }
+      }
+    }
+    return 0;
   }
 
   static void cardkb_push_code(uint8_t c) {

@@ -293,6 +293,12 @@
 <li>M5Stack 純正の CardKB Unit（I2C アドレス <code>0x5F</code>）を各機種の <strong>I2C（Grove Port.A 等）</strong> に接続してから電源を入れます（VCC=5V/3.3V、GND、SDA、SCL の 4 線）。</li>
 <li><strong>起動時（および <code>RESET</code> 時）に自動認識</strong>して有効化されます（CardKB が繋がっていない場合は I2C バスを開放するため、<code>OUT</code>/<code>IN</code> への影響はありません）。</li>
 <li><strong>対応キー</strong>：英数字・記号、<code>Enter</code>、<code>BS</code>、<code>Tab</code>、<code>ESC</code>、矢印キー（上下左右）。</li>
+<li><strong>M5StickC / M5StickC Plus / M5StickC Plus2 の HAT 端子対応（外付け液晶なし版）</strong>：
+  <ul>
+    <li>Hat 端子（<code>SDA=G0 / SCL=G26</code>）に接続する <strong>HAT CardKB（<code>0x5F</code>）</strong> および <strong>JoyC（<code>0x38</code>）</strong> を起動時に自動認識します（Grove Port.A の通常 CardKB と同時併用も可能）。</li>
+    <li>JoyC 接続時は、左スティック X/Y が <code>ANA(0)</code> / <code>ANA(1)</code>、右スティック X/Y が <code>ANA(2)</code> / <code>ANA(3)</code>（<code>0〜1023</code>、中央約 <code>511</code>）、左/右押し込みが <code>!IN(2)</code> / <code>!IN(3)</code>（および <code>BTN()</code>）に自動割り当てされます。</li>
+  </ul>
+</li>
 </ul>
 <p><strong>⚠️ CardKB 接続時に使えなくなるピン（I2C と重複する <code>OUT</code> / <code>IN</code> / <code>ANA</code>）</strong>：<br />CardKB を繋いでいる間は、各機種の I2C ピン（SDA/SCL）が I2C 通信に占有されるため、同じ GPIO に割り当てられている以下の IchigoJam ピンは使用できません（<code>OUT</code>/<code>RESET</code> 等で上書きしないようご注意ください）。</p>
 <table><thead><tr><th>機種</th><th>I2C ピン (SDA / SCL)</th><th>CardKB 接続時に使えなくなるピン</th><th>外付け ILI9341 併用</th></tr></thead><tbody>
@@ -345,6 +351,25 @@
 </li>
 </ul>
 <p><img src="images/vkb.png" alt="IchigoJam バーチャルキーボード" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
+<h4>各機種の <code>BtnA</code>（1.5 秒長押しで QR / SoftAP 起動）の場所</h4>
+<table><thead><tr><th>機種</th><th>ボタンの物理位置</th><th>GPIO / 種類</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>正面液晶の下にある <strong>一番左のボタン</strong></td><td><code>G39</code> (<code>BtnA</code>)</td></tr>
+<tr><td><strong>M5Stack Core2 / CoreS3</strong></td><td>画面下枠の <strong>左の赤丸タッチエリア</strong></td><td>タッチ <code>BtnA</code></td></tr>
+<tr><td><strong>M5StickC / Plus / Plus2</strong></td><td>正面液晶のすぐ下にある <strong><code>M5</code> ロゴボタン</strong></td><td><code>G37</code> (<code>BtnA</code>)</td></tr>
+<tr><td><strong>M5StickS3</strong></td><td>正面液晶下の <strong>フロントボタン (<code>KEY1</code>)</strong></td><td><code>G11</code></td></tr>
+<tr><td><strong>M5Atom Lite / Matrix / Echo</strong></td><td><strong>本体天面（LED/マトリクス面）全体</strong> を押し込む</td><td><code>G39</code></td></tr>
+<tr><td><strong>M5AtomS3</strong></td><td><strong>正面の液晶パネル全体</strong> を押し込む</td><td><code>G41</code></td></tr>
+<tr><td><strong>M5Stamp C3 / C3U / Pico</strong></td><td><strong>基板中央の小さな押しボタン</strong></td><td><code>G3</code> / <code>G9</code> / <code>G39</code></td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td><strong>基板上の小さな押しボタン</strong></td><td><code>G0</code></td></tr>
+<tr><td><strong>M5Cardputer / Cardputer-Adv</strong></td><td>本体側面（USB-C・電源スイッチ側）の <strong><code>G0</code>（<code>BtnG0</code>）ボタン</strong>（※キーボードではありません）</td><td><code>G0</code></td></tr>
+<tr><td><strong>汎用 ESP32 / ESP32-S3 / C3</strong></td><td>基板上の <strong><code>BOOT</code> ボタン</strong></td><td><code>G0</code> / <code>G0</code> / <code>G9</code></td></tr>
+</tbody></table>
+<h4>本家 IchigoJam 互換・電源オン自動起動（全機種対応）</h4>
+<p><code>SAVE 0</code>（スロット 0）に保存したプログラムを電源オン／リセットだけで自動実行（<code>LRUN 0</code>）できます。</p>
+<ol>
+  <li><strong>ボタンを押しながら起動</strong>: 本体のメインボタン（<code>BtnA</code>）を押しながら電源オンまたはリセットすると、タイトル表示をスキップして即座に <code>LRUN 0</code> を実行します（※起動直後にボタンを離すまでは長押し QR 画面は発動しません）。</li>
+  <li><strong><code>@ARUN</code> / <code>'ARUN</code> 自動起動</strong>: 1 行目を <code>10 @ARUN</code>（または <code>10 'ARUN</code>）にして <code>SAVE 0</code> しておくと、ボタンを押さなくても電源オンだけで自動的に <code>LRUN 0</code> が始まります（実行停止は <code>ESC</code> キー）。</li>
+</ol>
 <h2 id="ビルド済みバイナリの書き込みesptool">ビルド済みバイナリの書き込み（<code>esptool</code>）</h2>
 <ol>
 <li>M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。</li>

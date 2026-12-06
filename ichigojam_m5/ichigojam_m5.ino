@@ -177,6 +177,7 @@ extern "C" {
   void ij_led_set(int st);
   void ij_push_key(unsigned char ch);
   int ij_btn_get(void);
+  void ij_set_boot_btn(int pressed);
   void ij_cardkb_loop(void);
   const uint8_t* ij_get_vram(void);
   int ij_get_cursor_x(void);
@@ -280,6 +281,21 @@ void setup() {
 #endif
   if (IJ_BTN_PIN >= 0) {
     pinMode(IJ_BTN_PIN, IJ_BTN_PULLUP ? INPUT_PULLUP : INPUT);
+  }
+#if IJ_IS_CARDPUTER
+  M5Cardputer.update();
+#elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
+  delay(30);
+  M5.update();
+#endif
+  {
+    bool boot_btn = (ij_btn_get() != 0);
+    ij_set_boot_btn(boot_btn ? 1 : 0);
+    if (boot_btn) {
+      // Suppress 1.5s QR long-press until button is released after boot
+      g_btn_prev = true;
+      g_btn_long_handled = true;
+    }
   }
   ij_led_set(0);
   ij_micjack_init();
