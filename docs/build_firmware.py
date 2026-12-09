@@ -28,7 +28,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stack Core",
+        "name": "IJM5Stack 1.4 (1K) for M5Stack Core",
         "version": "1.4-1K",
     },
     {
@@ -38,7 +38,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stack Core",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stack Core",
         "version": "1.4-1K-LCD",
     },
     {
@@ -48,7 +48,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stack Core",
+        "name": "IJM5Stack 1.4 (4K) for M5Stack Core",
         "version": "1.4-4K",
     },
     {
@@ -58,7 +58,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stack Core",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stack Core",
         "version": "1.4-4K-LCD",
     },
     # M5StampS3 (ESP32-S3) - 4 variants
@@ -69,7 +69,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5StampS3",
+        "name": "IJM5Stack 1.4 (1K) for M5StampS3",
         "version": "1.4-1K",
     },
     {
@@ -79,7 +79,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StampS3",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StampS3",
         "version": "1.4-1K-LCD",
     },
     {
@@ -89,7 +89,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5StampS3",
+        "name": "IJM5Stack 1.4 (4K) for M5StampS3",
         "version": "1.4-4K",
     },
     {
@@ -99,7 +99,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StampS3",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StampS3",
         "version": "1.4-4K-LCD",
     },
     # M5Cardputer (ESP32-S3) - 2 variants (no external ILI9341)
@@ -110,7 +110,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Cardputer",
+        "name": "IJM5Stack 1.4 (1K) for M5Cardputer",
         "version": "1.4-1K",
     },
     {
@@ -120,7 +120,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER -DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Cardputer",
+        "name": "IJM5Stack 1.4 (4K) for M5Cardputer",
         "version": "1.4-4K",
     },
     # M5Cardputer-Adv (ESP32-S3) - 4 variants
@@ -131,7 +131,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER_ADV",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Cardputer-Adv",
+        "name": "IJM5Stack 1.4 (1K) for M5Cardputer-Adv",
         "version": "1.4-1K",
     },
     {
@@ -141,7 +141,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Cardputer-Adv",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Cardputer-Adv",
         "version": "1.4-1K-LCD",
     },
     {
@@ -151,7 +151,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Cardputer-Adv",
+        "name": "IJM5Stack 1.4 (4K) for M5Cardputer-Adv",
         "version": "1.4-4K",
     },
     {
@@ -161,7 +161,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cardputer:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CARDPUTER_ADV -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Cardputer-Adv",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Cardputer-Adv",
         "version": "1.4-4K-LCD",
     },
     # M5StickC Plus2 (ESP32) - 4 variants
@@ -172,7 +172,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus2:PartitionScheme=huge_app,PSRAM=disabled",
         "flags": "-DIJ_BOARD_STICKC_PLUS2",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5StickC Plus2",
+        "name": "IJM5Stack 1.4 (1K) for M5StickC Plus2",
         "version": "1.4-1K",
     },
     {
@@ -182,7 +182,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus2:PartitionScheme=huge_app,PSRAM=disabled",
         "flags": "-DIJ_BOARD_STICKC_PLUS2 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickC Plus2",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickC Plus2",
         "version": "1.4-1K-LCD",
     },
     {
@@ -192,7 +192,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus2:PartitionScheme=huge_app,PSRAM=disabled",
         "flags": "-DIJ_BOARD_STICKC_PLUS2 -DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5StickC Plus2",
+        "name": "IJM5Stack 1.4 (4K) for M5StickC Plus2",
         "version": "1.4-4K",
     },
     {
@@ -202,7 +202,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus2:PartitionScheme=huge_app,PSRAM=disabled",
         "flags": "-DIJ_BOARD_STICKC_PLUS2 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StickC Plus2",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StickC Plus2",
         "version": "1.4-4K-LCD",
     },
     # M5StickS3 (ESP32-S3) - 4 variants
@@ -213,7 +213,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICK_S3",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5StickS3",
+        "name": "IJM5Stack 1.4 (1K) for M5StickS3",
         "version": "1.4-1K",
     },
     {
@@ -223,7 +223,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICK_S3 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickS3",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickS3",
         "version": "1.4-1K-LCD",
     },
     {
@@ -233,7 +233,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICK_S3 -DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5StickS3",
+        "name": "IJM5Stack 1.4 (4K) for M5StickS3",
         "version": "1.4-4K",
     },
     {
@@ -243,7 +243,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICK_S3 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StickS3",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StickS3",
         "version": "1.4-4K-LCD",
     },
     # M5Stack Core2 (ESP32) - 4 variants
@@ -254,7 +254,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORE2",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stack Core2",
+        "name": "IJM5Stack 1.4 (1K) for M5Stack Core2",
         "version": "1.4-1K",
     },
     {
@@ -264,7 +264,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORE2 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stack Core2",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stack Core2",
         "version": "1.4-1K-LCD",
     },
     {
@@ -274,7 +274,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORE2 -DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stack Core2",
+        "name": "IJM5Stack 1.4 (4K) for M5Stack Core2",
         "version": "1.4-4K",
     },
     {
@@ -284,7 +284,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORE2 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stack Core2",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stack Core2",
         "version": "1.4-4K-LCD",
     },
     # M5Stack CoreS3 (ESP32-S3) - 4 variants
@@ -295,7 +295,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cores3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORES3",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stack CoreS3",
+        "name": "IJM5Stack 1.4 (1K) for M5Stack CoreS3",
         "version": "1.4-1K",
     },
     {
@@ -305,7 +305,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cores3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORES3 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stack CoreS3",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stack CoreS3",
         "version": "1.4-1K-LCD",
     },
     {
@@ -315,7 +315,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cores3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORES3 -DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stack CoreS3",
+        "name": "IJM5Stack 1.4 (4K) for M5Stack CoreS3",
         "version": "1.4-4K",
     },
     {
@@ -325,7 +325,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:cores3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_CORES3 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stack CoreS3",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stack CoreS3",
         "version": "1.4-4K-LCD",
     },
     # M5Atom Echo (ESP32-PICO-D4) - 2 variants
@@ -336,7 +336,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_ATOM_ECHO",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Atom Echo",
+        "name": "IJM5Stack 1.4 (1K) for M5Atom Echo",
         "version": "1.4-1K",
     },
     {
@@ -346,7 +346,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_ATOM_ECHO -DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Atom Echo",
+        "name": "IJM5Stack 1.4 (4K) for M5Atom Echo",
         "version": "1.4-4K",
     },
     # M5StickC (ESP32) - 4 variants
@@ -357,7 +357,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICKC",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5StickC",
+        "name": "IJM5Stack 1.4 (1K) for M5StickC",
         "version": "1.4-1K",
     },
     {
@@ -367,7 +367,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICKC -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickC",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickC",
         "version": "1.4-1K-LCD",
     },
     {
@@ -377,7 +377,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICKC -DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5StickC",
+        "name": "IJM5Stack 1.4 (4K) for M5StickC",
         "version": "1.4-4K",
     },
     {
@@ -387,7 +387,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc:PartitionScheme=huge_app",
         "flags": "-DIJ_BOARD_STICKC -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StickC",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StickC",
         "version": "1.4-4K-LCD",
     },
     # M5StickC Plus (ESP32) - 4 variants
@@ -398,7 +398,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus:PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5StickC Plus",
+        "name": "IJM5Stack 1.4 (1K) for M5StickC Plus",
         "version": "1.4-1K",
     },
     {
@@ -408,7 +408,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus:PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickC Plus",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickC Plus",
         "version": "1.4-1K-LCD",
     },
     {
@@ -418,7 +418,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5StickC Plus",
+        "name": "IJM5Stack 1.4 (4K) for M5StickC Plus",
         "version": "1.4-4K",
     },
     {
@@ -428,7 +428,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stickc_plus:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5StickC Plus",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StickC Plus",
         "version": "1.4-4K-LCD",
     },
     # M5Atom Lite / Matrix (ESP32) - 4 variants
@@ -439,7 +439,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Atom Lite/Matrix",
+        "name": "IJM5Stack 1.4 (1K) for M5Atom Lite/Matrix",
         "version": "1.4-1K",
     },
     {
@@ -449,7 +449,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Atom Lite/Matrix",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Atom Lite/Matrix",
         "version": "1.4-1K-LCD",
     },
     {
@@ -459,7 +459,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Atom Lite/Matrix",
+        "name": "IJM5Stack 1.4 (4K) for M5Atom Lite/Matrix",
         "version": "1.4-4K",
     },
     {
@@ -469,7 +469,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atom:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Atom Lite/Matrix",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Atom Lite/Matrix",
         "version": "1.4-4K-LCD",
     },
     # M5AtomS3 (ESP32-S3) - 4 variants
@@ -480,7 +480,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atoms3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5AtomS3",
+        "name": "IJM5Stack 1.4 (1K) for M5AtomS3",
         "version": "1.4-1K",
     },
     {
@@ -490,7 +490,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atoms3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5AtomS3",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5AtomS3",
         "version": "1.4-1K-LCD",
     },
     {
@@ -500,7 +500,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atoms3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5AtomS3",
+        "name": "IJM5Stack 1.4 (4K) for M5AtomS3",
         "version": "1.4-4K",
     },
     {
@@ -510,7 +510,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:atoms3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5AtomS3",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5AtomS3",
         "version": "1.4-4K-LCD",
     },
     # M5Stamp C3U (ESP32-C3, USB-CDC) - 4 variants
@@ -521,7 +521,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stamp C3U",
+        "name": "IJM5Stack 1.4 (1K) for M5Stamp C3U",
         "version": "1.4-1K",
     },
     {
@@ -531,7 +531,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stamp C3U",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stamp C3U",
         "version": "1.4-1K-LCD",
     },
     {
@@ -541,7 +541,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stamp C3U",
+        "name": "IJM5Stack 1.4 (4K) for M5Stamp C3U",
         "version": "1.4-4K",
     },
     {
@@ -551,7 +551,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stamp C3U",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stamp C3U",
         "version": "1.4-4K-LCD",
     },
     # M5Stamp C3 (ESP32-C3, USB-UART) - 4 variants
@@ -562,7 +562,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=default,PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stamp C3",
+        "name": "IJM5Stack 1.4 (1K) for M5Stamp C3",
         "version": "1.4-1K",
     },
     {
@@ -572,7 +572,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=default,PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stamp C3",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stamp C3",
         "version": "1.4-1K-LCD",
     },
     {
@@ -582,7 +582,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=default,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stamp C3",
+        "name": "IJM5Stack 1.4 (4K) for M5Stamp C3",
         "version": "1.4-4K",
     },
     {
@@ -592,7 +592,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=default,PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x0,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stamp C3",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stamp C3",
         "version": "1.4-4K-LCD",
     },
     # M5Stamp Pico (ESP32) - 4 variants
@@ -603,7 +603,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
         "flags": "",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K) for M5Stamp Pico",
+        "name": "IJM5Stack 1.4 (1K) for M5Stamp Pico",
         "version": "1.4-1K",
     },
     {
@@ -613,7 +613,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
         "flags": "-DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5Stamp Pico",
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5Stamp Pico",
         "version": "1.4-1K-LCD",
     },
     {
@@ -623,7 +623,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K) for M5Stamp Pico",
+        "name": "IJM5Stack 1.4 (4K) for M5Stamp Pico",
         "version": "1.4-4K",
     },
     {
@@ -633,7 +633,7 @@ VARIANTS = [
         "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
         "flags": "-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
         "boot_offset": 0x1000,
-        "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stamp Pico",
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stamp Pico",
         "version": "1.4-4K-LCD",
     },
 ]

@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (4K) for M5Cardputer",
+  "name": "IJM5Stack 1.4 (4K) for M5Cardputer",
   "version": "1.4-4K",
   "new_install_prompt_erase": true,
   "builds": [

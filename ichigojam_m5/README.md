@@ -1,6 +1,6 @@
-# IchigoJam M5 (RISC-V / ESP32) 開発ベース
+# IJM5Stack (RISC-V / ESP32) 開発ベース
 
-M5Stack 社の RISC-V マイコン（M5Stamp C3U Mate）および ESP32 シリーズ（M5Stack / AtomS3 / Stamp S3 等）向け IchigoJam BASIC 1.4 ファームウェアの開発プロジェクトです。
+M5Stack 社の RISC-V マイコン（M5Stamp C3U Mate）および ESP32 シリーズ（M5Stack / AtomS3 / Stamp S3 等）向け **IJM5Stack**（IchigoJam BASIC 1.4 MIT版互換）ファームウェアの開発プロジェクトです。
 
 ## 構成
 - `ichigojam_m5.ino`: Arduino エントリポイント（FreeRTOS タスクから `ichigojam_main()` を起動）

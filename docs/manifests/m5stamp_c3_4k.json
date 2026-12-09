@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (4K) for M5Stamp C3",
+  "name": "IJM5Stack 1.4 (4K) for M5Stamp C3",
   "version": "1.4-4K",
   "new_install_prompt_erase": true,
   "builds": [

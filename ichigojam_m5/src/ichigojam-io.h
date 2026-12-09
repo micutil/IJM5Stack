@@ -1,4 +1,4 @@
-// M5Stamp C3U (ESP32-C3) I/O layer for IchigoJam BASIC
+// M5Stack / ESP32 / ESP32-C3 / ESP32-S3 I/O layer for IJM5Stack (BASIC 1.4 compatible)
 #ifndef __ICHIGOJAM_IO_H__
 #define __ICHIGOJAM_IO_H__
 
@@ -9,11 +9,12 @@ extern "C" {
 void ij_io_init(void);
 void ij_led_set(int st);
 int ij_btn_get(void);
+int ij_btn_physical_get(void);
 void ij_out_set(int port, int st);
 int ij_in_get(void);
 int ij_ana_get(int n);
 void ij_pwm_set(int port, int plen, int len);
-int ij_i2c_xfer(uint8_t writemode, uint16_t* param, uint8_t* ram_area, int offset_ramrom);
+int ij_i2c_xfer(uint8_t writemode, uint16_t* param, uint8_t* ram_area, int offset_ramrom, int ram_size);
 
 #ifdef __cplusplus
 }
@@ -79,7 +80,7 @@ S_INLINE void IJB_clo() {
 }
 
 S_INLINE int IJB_i2c(uint8 writemode, uint16* param) {
-  return ij_i2c_xfer(writemode, param, RAM_AREA, OFFSET_RAMROM);
+  return ij_i2c_xfer(writemode, param, RAM_AREA, OFFSET_RAMROM, SIZE_RAM);
 }
 
 #endif

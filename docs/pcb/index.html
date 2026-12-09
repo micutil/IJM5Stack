@@ -98,11 +98,30 @@ img{width:100%;max-height:280px;object-fit:contain;border-radius:8px;border:1px 
           <p><a class="btn" href="esp32s3_devkitc_44p/index.html">配線図を見る</a>
              <a class="dl" href="esp32s3_devkitc_44p/esp32s3_devkitc_44p_to_ij_t_gerber.zip" download>Gerber ZIP</a></p>
         </div></div>
+<h2 style="color:#38bdf8;margin-top:34px;border-bottom:2px solid #334155;padding-bottom:6px;">外付け SPI カラー液晶（ILI9341 / ST7796 / ILI9488）接続用基板</h2>
+<p>ブレッドボードやジャンパ線を使わずに 8 ピン SPI 液晶を接続できる基板です（<code>JP1</code> で液晶側 <code>J1</code> の 5V / 3.3V 両対応、`LED` は 3.3V 固定）。</p>
+<div class="grid">
+        <div class="card">
+          <h2><a href="ext_lcd_base/index.html">IchigoJam-T (28P) → 8P SPI 液晶ベース</a></h2>
+          <p style="color:#94a3b8;font-size:.9rem;">上の変換基板共通 / <code>MJ EXTLCDPIN OUT</code> 対応</p>
+          <a href="ext_lcd_base/index.html"><img src="ext_lcd_base/preview.png" alt="IchigoJam-T to SPI LCD Base"></a>
+          <p><a class="btn" href="ext_lcd_base/index.html">配線図を見る</a>
+             <a class="dl" href="ext_lcd_base/ext_lcd_base_gerber.zip" download>Gerber ZIP</a></p>
+        </div>
+        <div class="card">
+          <h2><a href="atom_ext_lcd/index.html">M5Atom Lite / AtomS3 → 8P SPI 液晶直結</a></h2>
+          <p style="color:#94a3b8;font-size:.9rem;">Atom 実機底面 9P 直結 / 5V 給電内蔵</p>
+          <a href="atom_ext_lcd/index.html"><img src="atom_ext_lcd/preview.png" alt="M5Atom Direct SPI LCD"></a>
+          <p><a class="btn" href="atom_ext_lcd/index.html">配線図を見る</a>
+             <a class="dl" href="atom_ext_lcd/atom_ext_lcd_gerber.zip" download>Gerber ZIP</a></p>
+        </div></div>
 <div style="margin-top:24px;padding:16px 20px;background:#1e293b;border:1px solid #ef4444;border-radius:12px;color:#fecaca;font-size:.92rem;">
   <strong style="color:#fca5a5;">⚠️ 免責事項・発注前の確認について</strong>
   <ul style="margin:8px 0 0;padding-left:20px;color:#e2e8f0;">
     <li>本ページのガーバーデータおよび配線図は参考設計データです。<strong>基板メーカー（JLCPCB 等）へ発注する際は、必ず事前にご自身でガーバービューワー等を用いてピン配列・外形・穴径・クリアランス・回路仕様をチェックしたうえで発注してください</strong>。</li>
     <li>データの不備、製造不良、実装ミス、または実機（IchigoJam-T / M5Stack / ESP32 等）との接続（<strong>GPIO は 3.3V 専用・5V 入力厳禁</strong>）による破損・不具合・発注費用等について、開発者は一切の責任を負いません（無保証・自己責任 / MIT License 準拠）。</li>
+    <li>「IchigoJam」は株式会社jig.jpの登録商標、「M5Stack」「M5Stick」「M5Atom」「M5Stamp」等は M5Stack Technology Co., Ltd. の商標または製品名です。本データはコミュニティによる非公式の参考設計データです。</li>
+    <li>本変換基板・外付け液晶基板の設計データおよびドキュメント作成には生成 AI を利用しています。実機接続や基板発注前に必ずご自身でデータをご確認ください。</li>
   </ul>
 </div>
 </body></html>

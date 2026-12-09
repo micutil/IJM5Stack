@@ -74,6 +74,18 @@ extern "C" {
   int ij_get_pcg_start(void);
   void ij_sound_set_vol(int vol);
   int ij_sound_get_vol(void);
+  void ij_get_uart_pins(int* tx, int* rx);
+  void ij_get_pin_cfg_str(char* buf, int buf_len);
+  void ij_get_rgb_cfg_str(char* buf, int buf_len);
+  void ij_get_ir_cfg_str(char* buf, int buf_len);
+  bool ij_get_i2c_disabled(void);
+  int ij_cmd_rgbpin(const char* args, char* reply, int reply_len);
+  int ij_cmd_pin(const char* args, char* reply, int reply_len);
+  int ij_cmd_ir(const char* args, char* reply, int reply_len);
+  int ij_cmd_i2c(const char* args, char* reply, int reply_len);
+  int ij_cmd_env(const char* args, char* reply, int reply_len);
+  int ij_cmd_faces(const char* args, char* reply, int reply_len);
+  void ij_get_faces_cfg_str(char* buf, int buf_len);
 }
 
 static Preferences g_mj_prefs;
@@ -490,7 +502,7 @@ static void mj_handle_tello(const String& arg, const String& argU) {
 static const char kWebKbdHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>IchigoJam-M5 Web Keyboard</title>
+<title>IJM5Stack Web Keyboard</title>
 <style>
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#111827;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}
@@ -512,11 +524,11 @@ button.run{background:#059669;}
 </style></head><body>
 <div id="app">
   <div class="hdr">
-    <h2>IchigoJam-M5 Web</h2>
+    <h2>IJM5Stack Web</h2>
     <div style="display:flex;gap:5px;">
       <button id="viewBtn" type="button" onclick="toggleView()">DOT</button>
       <button id="modeBtn" type="button" class="run" onclick="toggleLive()">Live:ON</button>
-      <button type="button" class="pri" onclick="location.href='/ijkbl.html'">IchigoJam KB</button>
+      <button type="button" class="pri" onclick="location.href='/ijkbl.html'">Virtual KB</button>
       <button type="button" onclick="document.getElementById('cmd').blur()">KB Close</button>
     </div>
   </div>
@@ -728,7 +740,7 @@ static void mj_start_web_server(bool silent = false) {
     WiFi.disconnect(false);
     delay(100);
     if (!g_softap_active || WiFi.softAPSSID().length() == 0) {
-      g_softap_active = WiFi.softAP("IchigoJam-M5");
+      g_softap_active = WiFi.softAP("IJM5Stack");
     }
     g_svr_started_ap = true;
     delay(150);
@@ -1225,13 +1237,13 @@ static void mj_handle_command(const String& cmd_raw) {
     id.trim();
     mj_http_get("kidspod.club/mj/" + id, true);
   } else if (argU == "GSP") {
-    mj_http_get("https://micutil.github.io/MicJack/m5samples/index.txt", true);
+    mj_http_get("https://micutil.github.io/IJM5Stack/samples/index.txt", true);
   } else if (argU.startsWith("GSP ")) {
     String name = arg.substring(4);
     name.trim();
     name.toLowerCase();
     if (!name.endsWith(".bas") && !name.endsWith(".txt")) name += ".bas";
-    mj_http_get("https://micutil.github.io/MicJack/m5samples/" + name, true);
+    mj_http_get("https://micutil.github.io/IJM5Stack/samples/" + name, true);
   } else if (argU.startsWith("PKP ")) {
     String id = arg.substring(4);
     id.trim();
@@ -1625,9 +1637,26 @@ static void mj_handle_command(const String& cmd_raw) {
       int r = ij_get_disp_rot();
       mj_reply_comment("ROT " + String(r < 0 ? 0 : r * 90));
     } else {
-      int r = arg.substring(4).toInt();
-      ij_set_disp_rot(r);
-      mj_reply_comment("ROT OK");
+      String rarg = arg.substring(4);
+      rarg.trim();
+      String rargU = rarg;
+      rargU.toUpperCase();
+      if (rargU == "RESET" || rargU == "DEFAULT") {
+        ij_set_disp_rot(-1);
+        if (g_mj_prefs.begin("micjack", false)) {
+          g_mj_prefs.remove("disp_rot");
+          g_mj_prefs.end();
+        }
+        mj_reply_comment("ROT DEFAULT");
+      } else {
+        int r = rarg.toInt();
+        ij_set_disp_rot(r);
+        if (g_mj_prefs.begin("micjack", false)) {
+          g_mj_prefs.putChar("disp_rot", (int8_t)ij_get_disp_rot());
+          g_mj_prefs.end();
+        }
+        mj_reply_comment("ROT OK");
+      }
     }
   } else if (argU == "BTS") {
     ij_ble_kbd_handle_cmd("SCAN");
@@ -1644,16 +1673,68 @@ static void mj_handle_command(const String& cmd_raw) {
     bool conn = (WiFi.status() == WL_CONNECTED);
     String ip = conn ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
     String ssid = conn ? WiFi.SSID() : WiFi.softAPSSID();
-    mj_reply_comment(String("BOARD: ") + IJ_BOARD_NAME + " (IchigoJam-M5)");
+    mj_reply_comment(String("BOARD: ") + IJ_BOARD_NAME + " (IJM5Stack)");
     mj_reply_comment(String("WIFI: ") + (conn ? "CONNECTED" : "OFF/AP") + " SSID=" + ssid + " IP=" + ip);
     mj_reply_comment(String("BLE: ") + (ij_ble_kbd_is_connected() ? "CONNECTED" : "OFF"));
-    char pbuf[110];
-    snprintf(pbuf, sizeof(pbuf), "PINS: TX=%d RX=%d I2C=%d/%d HEAP=%u/%u",
-             IJ_UART_TX, IJ_UART_RX, IJ_I2C_SDA, IJ_I2C_SCL,
+    char pbuf[128];
+    int utx = IJ_UART_TX, urx = IJ_UART_RX;
+    ij_get_uart_pins(&utx, &urx);
+    snprintf(pbuf, sizeof(pbuf), "PINS: TX=%d RX=%d I2C=%d/%d%s HEAP=%u/%u",
+             utx, urx, IJ_I2C_SDA, IJ_I2C_SCL, ij_get_i2c_disabled() ? "(OFF)" : "",
              (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
     mj_reply_comment(String(pbuf));
+    char cbuf[160];
+    ij_get_pin_cfg_str(cbuf, sizeof(cbuf));
+    if (cbuf[0]) mj_reply_comment(String("PINCFG: ") + cbuf);
+    ij_get_rgb_cfg_str(cbuf, sizeof(cbuf));
+    if (cbuf[0]) mj_reply_comment(String("RGBCFG: ") + cbuf);
+    ij_get_ir_cfg_str(cbuf, sizeof(cbuf));
+    if (cbuf[0]) mj_reply_comment(String("IRCFG: ") + cbuf);
+    ij_get_faces_cfg_str(cbuf, sizeof(cbuf));
+    if (strcmp(cbuf, "KBD") != 0) mj_reply_comment(String("FACES: ") + cbuf);
+#if IJ_EXT_ILI9341
+    {
+      int sck = -1, mosi = -1, dc = -1, cs = -1, rst = -1;
+      ij_get_ext_lcd_pins(&sck, &mosi, &dc, &cs, &rst);
+      snprintf(cbuf, sizeof(cbuf), "EXTLCDPIN %d (%s): %d,%d,%d,%d,%d",
+               ij_get_ext_lcd_pin_mode(), ij_get_ext_lcd_pin_mode() ? "OUT" : "STD",
+               sck, mosi, dc, cs, rst);
+      mj_reply_comment(String(cbuf));
+    }
+#endif
   } else if (argU == "RESET") {
     mj_reply_comment(String("RESET: ") + mj_reset_reason_str(esp_reset_reason()));
+  } else if (argU == "EXTLCDPIN" || argU.startsWith("EXTLCDPIN ")) {
+    if (argU == "EXTLCDPIN") {
+      int m = ij_get_ext_lcd_pin_mode();
+      int sck = -1, mosi = -1, dc = -1, cs = -1, rst = -1;
+      ij_get_ext_lcd_pins(&sck, &mosi, &dc, &cs, &rst);
+      char pbuf[96];
+      snprintf(pbuf, sizeof(pbuf), "EXTLCDPIN %d (%s): SCK=%d MOSI=%d DC=%d CS=%d RST=%d",
+               m, (m == 1) ? "OUT" : "STD", sck, mosi, dc, cs, rst);
+      mj_reply_comment(String(pbuf));
+    } else {
+      String parg = arg.substring(10);
+      parg.trim();
+      String pargU = parg;
+      pargU.toUpperCase();
+      int next_m = -1;
+      if (pargU == "0" || pargU == "STD" || pargU == "DEFAULT" || pargU == "RESET") next_m = 0;
+      else if (pargU == "1" || pargU == "OUT") next_m = 1;
+      if (next_m < 0) {
+        mj_reply_comment("USE: MJ EXTLCDPIN [STD|OUT] (0=STD, 1=OUT1..5)");
+      } else {
+        if (g_mj_prefs.begin("micjack", false)) {
+          if (next_m == 0) g_mj_prefs.remove("ext_lcd_pin");
+          else g_mj_prefs.putUChar("ext_lcd_pin", (uint8_t)next_m);
+          g_mj_prefs.end();
+        }
+        mj_reply_comment(String("EXTLCDPIN ") + String(next_m) + " (" +
+                         ((next_m == 1) ? "OUT" : "STD") + ") (REBOOTING)");
+        delay(250);
+        ESP.restart();
+      }
+    }
   } else if (argU == "EXTLCD" || argU.startsWith("EXTLCD ")) {
     static const char* kLcdNames[] = {"ILI9341 (320x240)", "ST7796 (480x320)", "ILI9488 (480x320)"};
     if (argU == "EXTLCD") {
@@ -1678,6 +1759,92 @@ static void mj_handle_command(const String& cmd_raw) {
         ESP.restart();
       }
     }
+  } else if (argU == "RGBPIN" || argU.startsWith("RGBPIN ")) {
+    String rest = (arg.length() > 7) ? arg.substring(7) : "";
+    rest.trim();
+    char rbuf[160];
+    int rc = ij_cmd_rgbpin(rest.c_str(), rbuf, sizeof(rbuf));
+    if (rc == 0 && rest.length() > 0) {
+      char cfg[96];
+      ij_get_rgb_cfg_str(cfg, sizeof(cfg));
+      if (g_mj_prefs.begin("micjack", false)) {
+        if (cfg[0]) g_mj_prefs.putString("rgb_cfg", cfg);
+        else g_mj_prefs.remove("rgb_cfg");
+        g_mj_prefs.end();
+      }
+    }
+    mj_reply_comment(String(rbuf));
+  } else if (argU == "PIN" || argU.startsWith("PIN ")) {
+    String rest = (arg.length() > 4) ? arg.substring(4) : "";
+    rest.trim();
+    char rbuf[220];
+    int rc = ij_cmd_pin(rest.c_str(), rbuf, sizeof(rbuf));
+    if (rc == 0 && rest.length() > 0) {
+      char cfg[220];
+      ij_get_pin_cfg_str(cfg, sizeof(cfg));
+      if (g_mj_prefs.begin("micjack", false)) {
+        if (cfg[0]) g_mj_prefs.putString("pin_cfg", cfg);
+        else g_mj_prefs.remove("pin_cfg");
+        g_mj_prefs.end();
+      }
+    }
+    String s = String(rbuf);
+    int nl = s.indexOf('\n');
+    if (nl >= 0) {
+      mj_reply_comment(s.substring(0, nl));
+      mj_reply_comment(s.substring(nl + 1));
+    } else {
+      mj_reply_comment(s);
+    }
+  } else if (argU == "FACES" || argU.startsWith("FACES ")) {
+    String rest = (arg.length() > 6) ? arg.substring(6) : "";
+    rest.trim();
+    char rbuf[128];
+    int rc = ij_cmd_faces(rest.c_str(), rbuf, sizeof(rbuf));
+    if (rc == 0 && rest.length() > 0) {
+      String ru = rest;
+      ru.toUpperCase();
+      if (ru != "STAT") {
+        char cfg[24];
+        ij_get_faces_cfg_str(cfg, sizeof(cfg));
+        if (g_mj_prefs.begin("micjack", false)) {
+          if (strcmp(cfg, "KBD") == 0) g_mj_prefs.remove("faces_cfg");
+          else g_mj_prefs.putString("faces_cfg", cfg);
+          g_mj_prefs.end();
+        }
+      }
+    }
+    mj_reply_comment(String(rbuf));
+  } else if (argU == "I2C" || argU.startsWith("I2C ")) {
+    String rest = (arg.length() > 4) ? arg.substring(4) : "";
+    char rbuf[192];
+    ij_cmd_i2c(rest.c_str(), rbuf, sizeof(rbuf));
+    mj_reply_comment(String(rbuf));
+  } else if (argU == "ENV" || argU.startsWith("ENV ")) {
+    String rest = (arg.length() > 4) ? arg.substring(4) : "";
+    rest.trim();
+    char rbuf[96];
+    ij_cmd_env(rest.c_str(), rbuf, sizeof(rbuf));
+    mj_reply_comment(String(rbuf));
+  } else if (argU == "IR" || argU.startsWith("IR ")) {
+    String rest = (arg.length() > 3) ? arg.substring(3) : "";
+    rest.trim();
+    char rbuf[256];
+    int rc = ij_cmd_ir(rest.c_str(), rbuf, sizeof(rbuf));
+    if (rc == 0 && rest.length() > 0) {
+      String ru = rest;
+      ru.toUpperCase();
+      if (ru == "DEFAULT" || ru == "RESET" || ru == "GROVE" || ru.startsWith("PIN ")) {
+        char cfg[64];
+        ij_get_ir_cfg_str(cfg, sizeof(cfg));
+        if (g_mj_prefs.begin("micjack", false)) {
+          if (cfg[0]) g_mj_prefs.putString("ir_cfg", cfg);
+          else g_mj_prefs.remove("ir_cfg");
+          g_mj_prefs.end();
+        }
+      }
+    }
+    mj_reply_comment(String(rbuf));
   } else {
     mj_reply_comment("ERR: UNKNOWN MJ CMD");
   }
@@ -1689,7 +1856,20 @@ void ij_micjack_init(void) {
     if (home.length() > 0) g_mj_home = home;
     String ssid = g_mj_prefs.getString("ssid", "");
     String pwd = g_mj_prefs.getString("pwd", "");
+    int8_t disp_rot = g_mj_prefs.getChar("disp_rot", -1);
+    String pin_cfg = g_mj_prefs.getString("pin_cfg", "");
+    String rgb_cfg = g_mj_prefs.getString("rgb_cfg", "");
+    String ir_cfg = g_mj_prefs.getString("ir_cfg", "");
+    String faces_cfg = g_mj_prefs.getString("faces_cfg", "");
     g_mj_prefs.end();
+    if (disp_rot >= 0 && disp_rot <= 3) {
+      ij_set_disp_rot(disp_rot);
+    }
+    char rbuf[256];
+    if (faces_cfg.length() > 0) ij_cmd_faces(faces_cfg.c_str(), rbuf, sizeof(rbuf));
+    if (pin_cfg.length() > 0) ij_cmd_pin(pin_cfg.c_str(), rbuf, sizeof(rbuf));
+    if (rgb_cfg.length() > 0) ij_cmd_rgbpin(rgb_cfg.c_str(), rbuf, sizeof(rbuf));
+    if (ir_cfg.length() > 0) ij_cmd_ir(ir_cfg.c_str(), rbuf, sizeof(rbuf));
     if (ssid.length() > 0) {
       WiFi.mode(WIFI_STA);
       WiFi.setAutoReconnect(true);
@@ -1860,7 +2040,7 @@ void ij_micjack_get_qr_info(bool* is_ap, char* ap_ssid, int ssid_len, char* url,
   if (is_ap) *is_ap = ap;
   if (ap_ssid && ssid_len > 0) {
     String s = WiFi.softAPSSID();
-    if (s.length() == 0) s = "IchigoJam-M5";
+    if (s.length() == 0) s = "IJM5Stack";
     snprintf(ap_ssid, ssid_len, "%s", s.c_str());
   }
   if (url && url_len > 0) {

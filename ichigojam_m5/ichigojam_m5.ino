@@ -17,7 +17,55 @@
 #endif
 #include <M5GFX.h>
 #include <Preferences.h>
-#include <lgfx/v1/panel/Panel_ILI9342.hpp>
+#include <lgfx/v1/panel/Panel_LCD.hpp>
+
+class Panel_ILI9341_IJ : public lgfx::Panel_LCD {
+public:
+  Panel_ILI9341_IJ(void) {
+    _cfg.memory_width  = _cfg.panel_width  = 240;
+    _cfg.memory_height = _cfg.panel_height = 320;
+  }
+protected:
+  const uint8_t* getInitCommands(uint8_t listno) const override {
+    static constexpr uint8_t list0[] = {
+      0xEF, 3, 0x03, 0x80, 0x02,
+      0xCF, 3, 0x00, 0xC1, 0x30,
+      0xED, 4, 0x64, 0x03, 0x12, 0x81,
+      0xE8, 3, 0x85, 0x00, 0x78,
+      0xCB, 5, 0x39, 0x2C, 0x00, 0x34, 0x02,
+      0xF7, 1, 0x20,
+      0xEA, 2, 0x00, 0x00,
+      0xC0, 1, 0x23,
+      0xC1, 1, 0x10,
+      0xC5, 2, 0x3E, 0x28,
+      0xC7, 1, 0x86,
+      0x3A, 1, 0x55,
+      0xB1, 2, 0x00, 0x18,
+      0xB6, 3, 0x08, 0x82, 0x27,
+      0xF2, 1, 0x00,
+      0x26, 1, 0x01,
+      0xE0, 15, 0x0F,0x31,0x2B,0x0C,0x0E,0x08,0x4E,0xF1,0x37,0x07,0x10,0x03,0x0E,0x09,0x00,
+      0xE1, 15, 0x00,0x0E,0x14,0x03,0x11,0x07,0x31,0xC1,0x48,0x08,0x0F,0x0C,0x31,0x36,0x0F,
+      0x11, 0 + 0x80, 120,
+      0x29, 0,
+      0xFF, 0xFF
+    };
+    return (listno == 0) ? list0 : nullptr;
+  }
+  uint8_t getMadCtl(uint8_t r) const override {
+    static constexpr uint8_t madctl_table[] = {
+      MAD_MX | MAD_MH,
+      MAD_MV | MAD_MX | MAD_MY | MAD_MH | MAD_ML,
+      MAD_MY | MAD_ML,
+      MAD_MV,
+      0,
+      MAD_MV | MAD_MX | MAD_MH,
+      MAD_MX | MAD_MH | MAD_MY | MAD_ML,
+      MAD_MV | MAD_MY | MAD_ML,
+    };
+    return madctl_table[r & 7];
+  }
+};
 
 class Panel_ST7796_IJ : public lgfx::Panel_LCD {
 public:
@@ -91,9 +139,11 @@ class LGFX_ExtILI9341 : public lgfx::LGFX_Device {
 public:
   LGFX_ExtILI9341(void) {}
   void setupPanel(uint8_t lcd_type) {
+    int pin_sck = -1, pin_mosi = -1, pin_dc = -1, pin_cs = -1, pin_rst = -1;
+    ij_get_ext_lcd_pins(&pin_sck, &pin_mosi, &pin_dc, &pin_cs, &pin_rst);
     if (lcd_type == 1) _panel_ptr = new Panel_ST7796_IJ();
     else if (lcd_type == 2) _panel_ptr = new Panel_ILI9488_IJ();
-    else _panel_ptr = new lgfx::Panel_ILI9342();
+    else _panel_ptr = new Panel_ILI9341_IJ();
     {
       auto cfg = _bus_instance.config();
 #if defined(CONFIG_IDF_TARGET_ESP32)
@@ -102,22 +152,22 @@ public:
       cfg.spi_host = SPI2_HOST;
 #endif
       cfg.spi_mode = 0;
-      cfg.freq_write = 40000000;
+      cfg.freq_write = 27000000;
       cfg.freq_read  = 16000000;
-      cfg.spi_3wire  = true;
+      cfg.spi_3wire  = false;
       cfg.use_lock   = true;
       cfg.dma_channel = SPI_DMA_CH_AUTO;
-      cfg.pin_sclk = IJ_ILI_SCK;
-      cfg.pin_mosi = IJ_ILI_MOSI;
+      cfg.pin_sclk = pin_sck;
+      cfg.pin_mosi = pin_mosi;
       cfg.pin_miso = -1;
-      cfg.pin_dc   = IJ_ILI_DC;
+      cfg.pin_dc   = pin_dc;
       _bus_instance.config(cfg);
       _panel_ptr->setBus(&_bus_instance);
     }
     {
       auto cfg = _panel_ptr->config();
-      cfg.pin_cs   = IJ_ILI_CS;
-      cfg.pin_rst  = IJ_ILI_RST;
+      cfg.pin_cs   = pin_cs;
+      cfg.pin_rst  = pin_rst;
       cfg.pin_busy = -1;
       if (lcd_type == 1 || lcd_type == 2) {
         cfg.panel_width  = 320;
@@ -177,6 +227,7 @@ extern "C" {
   void ij_led_set(int st);
   void ij_push_key(unsigned char ch);
   int ij_btn_get(void);
+  int ij_btn_physical_get(void);
   void ij_set_boot_btn(int pressed);
   void ij_cardkb_loop(void);
   const uint8_t* ij_get_vram(void);
@@ -201,7 +252,7 @@ static void ij_task(void* arg) {
     delay(10);
   }
   delay(200);
-  Serial.printf("\n[IchigoJam %s Boot]\r\n", IJ_BOARD_NAME);
+  Serial.printf("\n[IJM5Stack %s Boot]\r\n", IJ_BOARD_NAME);
 #if IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
   Serial.printf("[M5] board=%d pmic=%d spk=%d vol=%d\r\n",
                 (int)M5.getBoard(), (int)M5.Power.getType(),
@@ -251,15 +302,31 @@ void setup() {
   cfg.internal_spk = false; // Use direct LEDC PWM on GPIO 25 for crisp IchigoJam tone/MML
 #endif
   M5.begin(cfg);
+#ifdef IJ_BOARD_ATOM_ECHO
+  // M5Unified auto-detects Atom Lite (128) for Atom Echo and skips fallback_board,
+  // leaving M5.Speaker unconfigured. Apply Atom Echo's internal I2S speaker config directly.
+  if (!M5.Speaker.isEnabled()) {
+    auto spk_cfg = M5.Speaker.config();
+    spk_cfg.pin_bck = GPIO_NUM_19;
+    spk_cfg.pin_ws = GPIO_NUM_33;
+    spk_cfg.pin_data_out = GPIO_NUM_22;
+    spk_cfg.magnification = 12;
+    M5.Speaker.config(spk_cfg);
+    M5.Speaker.begin();
+  }
+#endif
 #endif
 #if IJ_EXT_ILI9341
   {
     Preferences p;
     uint8_t lcd_type = 0;
+    uint8_t lcd_pin_mode = 0;
     if (p.begin("micjack", true)) {
       lcd_type = p.getUChar("ext_lcd", 0);
+      lcd_pin_mode = p.getUChar("ext_lcd_pin", 0);
       p.end();
     }
+    ij_set_ext_lcd_pin_mode(lcd_pin_mode);
     g_ext_lcd.setupPanel(lcd_type);
   }
   g_ext_lcd.init();
@@ -408,7 +475,7 @@ void loop() {
   M5.update();
 #endif
   {
-    bool btn_now = (ij_btn_get() != 0);
+    bool btn_now = (ij_btn_physical_get() != 0);
     uint32_t now_ms = millis();
     if (btn_now && !g_btn_prev) {
       g_btn_down_ms = now_ms;
@@ -476,8 +543,13 @@ void loop() {
       g_prev_cy = cy;
       g_prev_blink = blink;
       g_prev_led = led_rgb;
-      if (disp_rot != g_prev_disp_rot && disp_rot >= 0) {
-        IJ_DISPLAY.setRotation(disp_rot);
+      if (disp_rot != g_prev_disp_rot && (disp_rot >= 0 || g_prev_disp_rot >= 0)) {
+#if IJ_EXT_ILI9341
+        int target_rot = (disp_rot >= 0) ? disp_rot : 1;
+#else
+        int target_rot = (disp_rot >= 0) ? disp_rot : IJ_LCD_ROTATION;
+#endif
+        IJ_DISPLAY.setRotation(target_rot);
         IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
         g_view_x = 0;
         g_view_y = 0;

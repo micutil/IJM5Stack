@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickC Plus2",
+  "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickC Plus2",
   "version": "1.4-1K-LCD",
   "new_install_prompt_erase": true,
   "builds": [

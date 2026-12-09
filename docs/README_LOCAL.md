@@ -1,4 +1,4 @@
-# IchigoJam BASIC 1.4 for M5Stack ローカル Web インストーラ
+# IJM5Stack 1.4 ローカル Web インストーラ
 
 このフォルダ一式をそのまま展開し、お使いの OS に合わせて以下をダブルクリックしてください（Google Chrome または Microsoft Edge が必要です）。
 

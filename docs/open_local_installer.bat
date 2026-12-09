@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 set PORT=8765
 
-echo Starting IchigoJam M5Stack Web Installer on http://localhost:%PORT%/ ...
+echo Starting IJM5Stack Web Installer on http://localhost:%PORT%/ ...
 
 where python >nul 2>&1
 if %errorlevel%==0 (

@@ -1,11 +1,11 @@
-# ichigojam-m5stack サンプルプログラム集
+# IJM5Stack サンプルプログラム集
 
-`ichigojam-m5stack` でそのまま動かせる IchigoJam BASIC 1.4 のサンプル集です。  
+**IJM5Stack** でそのまま動かせる BASIC（IchigoJam BASIC 1.4 MIT版互換）のサンプル集です。  
 全機種で動く基本サンプルから、各機種の特徴（3ボタン・`M5.DISP 2`・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。
 
 ### 🌐 サンプルプログラムの簡単ダウンロード（`MJ GSP`）
 
-Wi-Fi 接続済みの状態でダイレクトコマンド **`?"MJ GSP <名前>"`** を実行すると、GitHub から対応するサンプルプログラムを直接ダウンロードして読み込みます（読み込み後は **`RUN`** で実行できます）。
+Wi-Fi 接続済みの状態でダイレクトコマンド **`?"MJ GSP <名前>"`** を実行すると、GitHub Pages（`micutil/IJM5Stack`）から対応するサンプルプログラムを直接ダウンロードして読み込みます（読み込み後は **`RUN`** で実行できます）。
 
 ```basic
 ?"MJ GSP"          ' ダウンロードできるサンプル一覧を表示
@@ -713,4 +713,317 @@ RUN                ' 実行する
 ?"MJ EXTLCD 0   ' ILI9341 (320x240)
 ?"MJ EXTLCD 1   ' ST7796  (480x320)
 ?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)
+```
+
+### 4-9. 赤外線リモコン送受信（`MJ IR` / NEC・AEHA・SONY・学習再生）
+- **名称**: 赤外線リモコン（内蔵 IR / M5Stack Unit IR `U002`）送受信
+- **説明**: 内蔵 IR LED（Atom Lite / Matrix / StickC 系 / StickS3 / AtomS3 / Cardputer 等）および Grove 赤外線ユニット（`Unit IR U002`）を使い、NEC / AEHA（家電製品協会）/ SONY SIRC / RAW 形式の赤外線信号を送受信・学習再生（`REPLAY`）します。Grove ポートが `I2C`（CardKB 等）と共用している機種では、`?"MJ I2C OFF"` で I2C を解放するか、空いている GPIO に `?"MJ IR PIN <tx> <rx>"` で割り当てます（ピン設定は NVS に自動保存）。
+- **操作方法**: 直接コマンドを実行するか、`?"MJ GSP ir_demo"` でサンプルを読み込み、`RUN` して本体ボタンを押すと NEC 送信をテストできます。
+- **ダウンロード**: `?"MJ GSP ir_demo"`
+
+```basic
+' --- 送信テスト（内蔵IR搭載機: Atom Lite / StickC / Cardputer 等） ---
+?"MJ IR                      ' 現在の TX/RX ピン設定と最終フレームを確認
+?"MJ IR 20DF10EF             ' NEC 32bit をそのまま送信
+?"MJ IR NEC2 00 45           ' Addr=0x00, Cmd=0x45 (自動反転付き標準NEC)
+?"MJ IR AEHA 0220E00400000006 ' 家電協(AEHA) 形式を送信
+?"MJ IR SONY A90 12          ' SONY SIRC (12bit / 40kHz) を送信
+
+' --- Grove IR ユニット (U002) 等を使う場合の受信学習・再送例 ---
+?"MJ I2C OFF                 ' Grove (SDA/SCL) を使うため I2C を解放
+?"MJ IR GROVE                ' 機種標準の Grove TX/RX ピンへ切替
+?"MJ IR RX 5000              ' 5秒待機してリモコン信号を受信・自動判別
+?"MJ IR REPLAY               ' 直前に受信・学習した信号をそのまま再送信
+```
+
+### 4-9-2. テレビのチャンネル変更（内蔵 IR 版 / `tv_ch_in`）
+- **名称**: テレビ チャンネル変更（内蔵 IR 送信）
+- **対象機種**: M5Atom Lite / Matrix / AtomS3 / M5StickC / Plus / Plus2 / M5StickS3 / M5Cardputer 系
+- **説明**: 内蔵 IR を使い、本体ボタン（`BTN`）を押すたびに **CH+** / **CH-** を交互に送信します（初期設定 `M=0` は SONY / Panasonic / 東芝REGZA の 3 社を連続送信するためそのまま試せます。キーボードの `1`〜`3` でメーカー固定、`0` で全社送信、`↑`/`+` と `↓`/`-` で明示操作も可能です）。
+- **ダウンロード**: `?"MJ GSP tv_ch_in"`
+
+```basic
+NEW
+10 'TV CH Remote (Built-in IR)
+20 CLS:?"TV CH (BUILTIN IR)"
+30 ?"MJ IR DEFAULT":?"MJ I2C ON"
+40 M=0:D=0:?"0:ALL 1:SONY 2:PANA 3:REGZ"
+50 ?"BTN:CH+/CH- KEY:0-3,+/-"
+60 @LOOP
+70 K=INKEY()
+80 IF K>=48 && K<=51 M=K-48:?"M=";M
+90 IF K=30 OR K=43 D=0:GSB @TX
+100 IF K=31 OR K=45 D=1:GSB @TX
+110 IF BTN() GSB @TX:D=1-D:WAIT 30
+120 WAIT 2:GOTO @LOOP
+200 @TX:LED 1:?"TX ";
+210 IF D ?"CH-" ELSE ?"CH+"
+220 IF M=0 OR M=1 GSB @SO
+230 IF M=0 OR M=2 GSB @PA
+240 IF M=0 OR M=3 GSB @RE
+250 LED 0:RTN
+300 @SO:IF D ?"MJ IR SONY 890 12" ELSE ?"MJ IR SONY 090 12"
+310 RTN
+320 @PA:IF D ?"MJ IR AEHA 40040100ACAD" ELSE ?"MJ IR AEHA 400401002C2D"
+330 RTN
+340 @RE:IF D ?"MJ IR 02FDF807" ELSE ?"MJ IR 02FDD827"
+350 RTN
+```
+
+### 4-9-3. テレビのチャンネル変更＋学習再生（Grove Unit IR `U002` 版 / `tv_ch_grv`）
+- **名称**: テレビ チャンネル変更＆学習リモコン（Grove `Unit IR U002`）
+- **対象機種**: 全機種（M5GO / M5Stack Core / StickC / Atom / Stamp 等）
+- **説明**: Grove Port.A（赤）に繋いだ `Unit IR (U002)` から CH+ / CH- を送信します（M5GO の黒 Port.B に繋ぐ場合は 30 行目を `?"MJ IR PIN 26 36"` に変更すると Port.A I2C を止めずに使えます）。さらに **`R` キー** を押すと手持ちのテレビリモコン信号を 5 秒待機で受信・学習し、以後は `BTN` でその信号をそのまま再送信できます（`0`〜`3` キーでプリセット送信へ戻せます）。
+- **ダウンロード**: `?"MJ GSP tv_ch_grv"`
+
+```basic
+NEW
+10 'TV CH Remote (Grove U002)
+20 CLS:?"TV CH (GROVE U002)"
+30 ?"MJ I2C OFF":?"MJ IR GROVE"
+40 'M5GO PortB: ?"MJ IR PIN 26 36"
+50 M=0:D=0:?"0:ALL 1:SONY 2:PANA 3:REGZ"
+60 ?"BTN:TX R:LEARN KEY:0-3,+/-"
+70 @LOOP
+80 K=INKEY()
+90 IF K>=48 && K<=51 M=K-48:?"M=";M
+100 IF K=30 OR K=43 D=0:GSB @TX
+110 IF K=31 OR K=45 D=1:GSB @TX
+120 IF K=82 OR K=114 GSB @RX
+130 IF BTN() GSB @TX:D=1-D:WAIT 30
+140 WAIT 2:GOTO @LOOP
+200 @TX:LED 1
+210 IF M=4 ?"REPLAY":?"MJ IR REPLAY":LED 0:RTN
+220 ?"TX ";:IF D ?"CH-" ELSE ?"CH+"
+230 IF M=0 OR M=1 GSB @SO
+240 IF M=0 OR M=2 GSB @PA
+250 IF M=0 OR M=3 GSB @RE
+260 LED 0:RTN
+300 @SO:IF D ?"MJ IR SONY 890 12" ELSE ?"MJ IR SONY 090 12"
+310 RTN
+320 @PA:IF D ?"MJ IR AEHA 40040100ACAD" ELSE ?"MJ IR AEHA 400401002C2D"
+330 RTN
+340 @RE:IF D ?"MJ IR 02FDF807" ELSE ?"MJ IR 02FDD827"
+350 RTN
+400 @RX:?"PUSH REMOTE (5s)..."
+410 ?"MJ IR RX 5000"
+420 M=4:?"BTN=REPLAY (0-3:MAKER)":RTN
+```
+
+### 4-10. I2C デバイススキャン（`MJ I2C SCAN`）
+- **名称**: I2C バス接続デバイススキャン
+- **説明**: 本体の `SDA` / `SCL` 端子（Grove Port.A 等）に繋がっている I2C デバイスのアドレス（`0x03〜0x77`）を一覧表示します（CardKB は `0x5F` 等）。
+- **ダウンロード**: `?"MJ GSP i2c_scan"`
+
+```basic
+NEW
+10 'I2C Bus Scanner (MJ I2C SCAN)
+20 CLS:?"I2C SCANNER"
+30 ?"MJ I2C SCAN
+40 ?"PUSH BTN TO RESCAN"
+50 @LOOP
+60 IF BTN() ?"MJ I2C SCAN":WAIT 30
+70 WAIT 5:GOTO @LOOP
+```
+
+### 4-11. M5Stack FACES 4パネル別サンプル（QWERTY / GameBoy / 電卓 / ジョイスティック）
+
+#### ① FACES QWERTY キーボードテスト（`faces_kbd`）
+- **説明**: `?"MJ FACES KBD"` を有効にし、打った文字と文字コード（ASCII・矢印・BS・Enter 等）を画面に表示します。
+- **ダウンロード**: `?"MJ GSP faces_kbd"`
+
+```basic
+NEW
+10 'FACES QWERTY Keyboard Test
+20 CLS:?"MJ FACES KBD"
+30 ?"=== FACES QWERTY TEST ==="
+40 ?"TYPE KEYS (ESC=STOP)"
+50 X=0:Y=3
+60 @LOOP
+70 K=INKEY():IF K=0 WAIT 1:GOTO @LOOP
+80 BEEP 30,2
+90 LC 0,2:?"CODE:";K;"  CHAR:";
+100 IF K>=32 && K<=126 ?CHR$(K);" "; ELSE ?"[CTL]";
+110 IF K=10 X=0:Y=Y+1:GOTO @CHK
+120 IF K=8 && X>0 X=X-1:LC X,Y:?" ";:GOTO @LOOP
+130 IF K=28 && X>0 X=X-1:GOTO @LOOP
+140 IF K=29 && X<31 X=X+1:GOTO @LOOP
+150 IF K=30 && Y>3 Y=Y-1:GOTO @LOOP
+160 IF K=31 && Y<22 Y=Y+1:GOTO @LOOP
+170 IF K>=32 && K<=126 LC X,Y:?CHR$(K);:X=X+1
+180 @CHK:IF X>=32 X=0:Y=Y+1
+190 IF Y>=23 CLS:?"TYPE KEYS (ESC=STOP)":Y=3
+200 GOTO @LOOP
+```
+
+#### ② FACES GameBoy ゲーム＆ボタンテスト（`faces_gb`）
+- **説明**: `?"MJ FACES GBKEY"` に切り替え、十字キー（`!IN(1..4)`）でキャラを動かして `*` を集めます。A / B / SELECT / START（`START` でスコアリセット、`SELECT` で `*` 再配置）の **全 8 ボタン** に反応し、押したボタンが上段の `LAST:` に表示されます。
+- **ダウンロード**: `?"MJ GSP faces_gb"`
+
+```basic
+NEW
+10 'FACES GameBoy 8-Button Test
+20 CLS:?"MJ FACES GBKEY"
+30 X=15:Y=12:S=0:A=RND(30)+1:B=RND(18)+4:Z=0
+40 @LOOP
+50 U=!IN(1):D=!IN(2):L=!IN(3):R=!IN(4):F=BTN()
+60 FOR I=0 TO 7:K=INKEY():IF K GSB @KEY
+70 NEXT
+80 LC 0,0:?"FACES GB  SC:";S;" LAST:";:IF Z ?CHR$(Z);"  "; ELSE ?"-  ";
+90 LC 0,1:?"U:";U;" D:";D;" L:";L;" R:";R;" BTN:";F;" "
+100 LC X,Y:?" ";
+110 X=X+R-L:Y=Y+D-U
+120 IF X<1 X=1
+130 IF X>30 X=30
+140 IF Y<3 Y=3
+150 IF Y>22 Y=22
+160 LC A,B:?"*";
+170 LC X,Y:?CHR$(236);
+180 IF X=A && Y=B S=S+1:BEEP 10,4:A=RND(30)+1:B=RND(18)+4
+190 WAIT 3:GOTO @LOOP
+200 @KEY
+210 IF K=32 Z=65:BEEP 5,3:RTN
+220 IF K=66 Z=66:BEEP 20,3:RTN
+230 IF K=90 Z=83:BEEP 30,3:LC A,B:?" ";:A=RND(30)+1:B=RND(18)+4:RTN
+240 IF K=10 Z=84:BEEP 40,5:S=0:LC 10,11:?"RESET!":WAIT 15:CLS
+250 RTN
+```
+
+#### ③ FACES 電卓パネル（`faces_calc`）
+- **説明**: `?"MJ FACES KBD"` で電卓パネル（`0-9`, `+`, `-`, `*`, `/`, `=`, `C`）から 4 則演算を行うテストプログラムです（押したキーの ASCII コードも下部に表示されます）。
+- **ダウンロード**: `?"MJ GSP faces_calc"`
+
+```basic
+NEW
+10 'FACES Calculator Test
+20 CLS:?"MJ FACES KBD"
+30 A=0:N=0:O=0:F=0
+40 LC 0,0:?"=== FACES CALCULATOR ==="
+50 LC 0,1:?"KEYS: 0-9 + - * / = C"
+60 @DRAW
+70 LC 0,3:?"[ ";
+80 IF F ?N; ELSE ?A;
+90 ?" ] ";:IF O ?CHR$(O); ELSE ?" ";
+100 ?"              "
+110 @LOOP
+120 K=INKEY():IF K=0 WAIT 1:GOTO @LOOP
+130 BEEP 35,2:LC 0,6:?"KEY:";K;" ";
+140 IF K>=32 && K<=126 ?CHR$(K);" "; ELSE ?"[CTL]";
+150 IF K>=48 && K<=57 GSB @NUM:GOTO @DRAW
+160 IF K=43 OR K=45 OR K=42 OR K=47 GSB @OP:GOTO @DRAW
+170 IF K=61 OR K=10 GSB @EQ:GOTO @DRAW
+180 IF K=67 OR K=99 OR K=65 OR K=97 OR K=8 A=0:N=0:O=0:F=0:LC 0,5:?"          ":GOTO @DRAW
+190 GOTO @LOOP
+300 @NUM
+310 IF F=0 N=0:F=1
+320 IF N<3200 N=N*10+(K-48)
+330 RTN
+340 @OP
+350 IF F GSB @DO ELSE O=K:RTN
+360 O=K:N=0:F=0:RTN
+370 @EQ
+380 IF F=0 && O=0 RTN
+390 GSB @DO:O=0:N=0:F=0:RTN
+400 @DO
+410 IF O=0 A=N:RTN
+420 IF O=43 A=A+N:RTN
+430 IF O=45 A=A-N:RTN
+440 IF O=42 A=A*N:RTN
+450 IF O<>47 RTN
+460 IF N<>0 A=A/N ELSE LC 0,5:?"DIV BY 0!":BEEP 50,10
+470 RTN
+```
+
+#### ④ FACES ジョイスティック（`0x5E` / `faces_joy`）
+- **説明**: 自動検出された FACES Joystick の `ANA(0)`（X）、`ANA(1)`（Y）、押込ボタン（`!IN(2)` / `BTN()`）を画面の十字カーソル `+` と数値で表示します。スティックを押し込むと軌跡（お絵かき）モードの ON / リセットが切り替わります。
+- **ダウンロード**: `?"MJ GSP faces_joy"`
+
+```basic
+NEW
+10 'FACES Joystick Test (0x5E)
+20 CLS:?"=== FACES JOYSTICK (0x5E) ==="
+30 ?"PUSH=PEN/CLR  ESC=STOP"
+40 P=15:Q=12:E=0
+50 @LOOP
+60 X=ANA(0):Y=ANA(1):B=(!IN(2)+BTN())>0
+70 LC 0,1:?"X:";X;"  Y:";Y;"  PUSH:";B;"  "
+80 U=1+X*29/1023:V=3+Y*19/1023
+90 IF U<>P OR V<>Q GSB @MV
+100 LC U,V:?"+";:P=U:Q=V
+110 IF B GSB @PUSH
+120 WAIT 2:GOTO @LOOP
+200 @MV:LC P,Q:IF E ?"."; ELSE ?" ";
+210 RTN
+300 @PUSH:BEEP 15,3:E=1-E
+310 IF E=0 CLS:?"=== FACES JOYSTICK (0x5E) ===":?"PUSH=PEN/CLR  ESC=STOP":LC U,V:?"+";
+320 WAIT 15:RTN
+```
+
+### 4-12. M5 ENV ユニット温湿度・気圧モニター（`MJ ENV` / `env_demo`）
+- **名称**: M5 ENV ユニット温湿度・気圧モニター
+- **説明**: Grove I2C に繋いだ初代 ENV ユニット（`DHT12 0x5C` + `BMP280 0x76`）や ENV II（`SHT30+BMP280`）から、約 3 秒おき（または `BTN` 押下時）に温度・湿度・気圧を読み取って表示します。
+- **ダウンロード**: `?"MJ GSP env_demo"`
+
+```basic
+NEW
+10 'M5 ENV Sensor Demo (MJ ENV)
+20 CLS:?"=== M5 ENV MONITOR ==="
+30 ?"BTN=NOW (ESC TO STOP)"
+40 @LOOP
+50 ?"MJ ENV"
+60 FOR I=0 TO 48
+70 K=INKEY():IF K ?CHR$(K);:IF K=10 I=48
+80 IF K=0 WAIT 1
+90 NEXT
+100 FOR W=0 TO 35:IF BTN() W=35
+110 WAIT 5:NEXT
+120 GOTO @LOOP
+```
+
+### 4-13. ATOMIC GPS Base NMEA 生データモニター（`gps_mon`）
+- **名称**: ATOMIC GPS Base NMEA 生データモニター
+- **説明**: M5Atom Lite ＋ ATOMIC GPS Base（非 v2.0 系、`GPS TX → G22`）から届く生の NMEA-0183 センテンスを受信表示します。受信ごとに LED が青⇔シアンで切り替わり、`BTN()` 押下で `UART 0,0` を実行して綺麗に終了します。
+- **ダウンロード**: `?"MJ GSP gps_mon"`
+
+```basic
+NEW
+10 'Atomic GPS NMEA Monitor
+20 ?"MJ PIN UART 21 22":WAIT 5:FOR I=0 TO 15:K=INKEY():NEXT
+30 ?"GPS MONITOR (BTN=STOP)":BPS 9600:UART 0,1:F=0
+40 @LP:IF BTN() UART 0,0:LED 0:?"GPS STOP":END
+50 K=INKEY():IF K=0 GOTO @LP
+60 IF K=36 F=!F:LED 4+F*2
+70 ?CHR$(K);:GOTO @LP
+```
+
+### 4-14. ATOMIC GPS Base Google マップ座標モニター（`gps_map`）
+- **名称**: ATOMIC GPS Base Google マップ座標モニター（5秒おき）
+- **説明**: M5Atom Lite ＋ ATOMIC GPS Base の `$GNRMC` を解析し、5 秒おきに測位状態（`A`/`V`）・JST 時刻・Google マップにそのまま貼り付けられる **10進数緯度経度（小数点以下6桁）** を表示します（LED は未測位 `V`=青 / 測位 `A`=緑、本体ボタンで停止）。
+- **ダウンロード**: `?"MJ GSP gps_map"`
+
+```basic
+NEW
+10 'GPS Map 5s (Atomic GPS Base)
+20 ?"MJ PIN UART 21 22":WAIT 5:CLK:BPS 9600:UART 0,1:A=#700:N=4
+30 @LP:IF BTN() UART 0,0:LED 0:END
+40 K=INKEY():IF K=10 GSB @P:P=0:GOTO @LP
+50 IF K>31 IF P<110 POKE A+P,K:P=P+1
+60 GOTO @LP
+70 @P:IF P<10||PEEK(A+3)!=82||PEEK(A+5)!=67 RTN
+80 C=0:[12]=0:FOR I=0 TO P-1:IF PEEK(A+I)=44 IF C<9 C=C+1:[10+C]=I+1
+90 NEXT:IF ![12] RTN
+100 S=PEEK(A+[12]):LED 4-(S=65)*2:N=(N+1)%5:IF N RTN
+110 ?CHR$(S);" ";:IF [12]-[11]>6 GSB @T ELSE ?"--:--:--";
+120 IF S!=65 ?" WAIT FIX":RTN
+130 ?" ";:IF PEEK(A+[14])=83 ?"-";
+140 X=[13]:Y=[14]-1:GSB @L:?",";:IF PEEK(A+[16])=87 ?"-";
+150 X=[15]:Y=[16]-1:GSB @L:?:RTN
+160 @T:U=[11]:?DEC$((PEEK(A+U)*10+PEEK(A+U+1)-519)%24,2);
+170 FOR I=2 TO 5:IF I%2=0 ?":";
+180 ?CHR$(PEEK(A+U+I));:NEXT:RTN
+190 @L:Z=0:FOR I=X TO Y-1:IF PEEK(A+I)=46 Z=I
+200 NEXT:IF Z<X+3 ?"0";:RTN
+210 FOR I=X TO Z-3:?CHR$(PEEK(A+I));:NEXT:".";:R=PEEK(A+Z-2)*10+PEEK(A+Z-1)-528
+220 FOR I=1 TO 6:W=0:IF Z+I<Y W=PEEK(A+Z+I)-48
+230 R=R*10+W:?R/60;:R=R%60:NEXT:RTN
 ```

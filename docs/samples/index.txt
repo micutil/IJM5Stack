@@ -32,4 +32,15 @@
 'piano        : M5Cardputer / Adv ミニピアノ
 'joyc_mon     : M5StickC 系＋JoyC 視覚モニター
 'joyc_shot    : M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
+'ir_demo      : 赤外線リモコン送信デモ（MJ IR / NEC・AEHA・SONY）
+'tv_ch_in     : テレビ チャンネル変更（内蔵IR送信：SONY/Panasonic/REGZA）
+'tv_ch_grv    : テレビ チャンネル変更＋学習再生（Grove Unit IR U002）
+'faces_kbd    : M5Stack FACES QWERTY キーボードテスト（MJ FACES KBD）
+'faces_gb     : M5Stack FACES GameBoy ゲーム＆ボタンテスト（MJ FACES GB）
+'faces_calc   : M5Stack FACES 電卓パネル（4則演算テスト）
+'faces_joy    : M5Stack FACES ジョイスティック座標＆お絵かきテスト（0x5E）
+'env_demo     : M5 ENV ユニット温湿度・気圧モニター（MJ ENV）
+'i2c_scan     : I2C 接続デバイススキャン（MJ I2C SCAN）
+'gps_mon      : ATOMIC GPS Base NMEA 生データモニター（Atom Lite）
+'gps_map      : ATOMIC GPS Base Google マップ座標モニター（5秒おき）
 'USAGE: ?"MJ GSP <name>" (ex: ?"MJ GSP lchika")

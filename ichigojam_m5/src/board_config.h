@@ -27,6 +27,7 @@
   #define IJ_I2C_SCL         22
   #define IJ_UART_TX         17
   #define IJ_UART_RX         16
+  #define IJ_FACES_INT_PIN   5
   #define IJ_BUZZER_PIN      25
   static const uint8_t kOutPins[6] = {13, 14, 25, 26, 27, 33};
   static const uint8_t kInPins[4]  = {18, 19, 23, 32};
@@ -125,6 +126,7 @@
   #define IJ_I2C_SCL         1
   #define IJ_UART_TX         43
   #define IJ_UART_RX         44
+  #define IJ_IR_TX_PIN       44
   #define IJ_BUZZER_PIN      -1
   #define IJ_USE_M5_SPEAKER  1
   static const uint8_t kOutPins[6] = {1, 2, 3, 4, 5, 6};
@@ -157,6 +159,7 @@
   #define IJ_I2C_SCL         1
   #define IJ_UART_TX         43
   #define IJ_UART_RX         44
+  #define IJ_IR_TX_PIN       44
   #define IJ_BUZZER_PIN      -1
   #define IJ_USE_M5_SPEAKER  1
   static const uint8_t kOutPins[6] = {1, 2, 1, 2, 1, 2}; // Avoid keyboard matrix pins
@@ -183,6 +186,8 @@
   #define IJ_I2C_SCL         10
   #define IJ_UART_TX         43
   #define IJ_UART_RX         44
+  #define IJ_IR_TX_PIN       46
+  #define IJ_IR_RX_PIN       42
   #define IJ_BUZZER_PIN      -1
   #define IJ_USE_M5_SPEAKER  1
   static const uint8_t kOutPins[6] = {1, 2, 3, 4, 5, 6};
@@ -257,6 +262,7 @@
   #define IJ_I2C_SCL         1
   #define IJ_UART_TX         6
   #define IJ_UART_RX         5
+  #define IJ_IR_TX_PIN       4
   #define IJ_BUZZER_PIN      7
   static const uint8_t kOutPins[6] = {5, 6, 7, 8, 38, 39};
   static const uint8_t kInPins[4]  = {1, 2, 8, 38};
@@ -282,6 +288,7 @@
   #define IJ_I2C_SCL         33
   #define IJ_UART_TX         0
   #define IJ_UART_RX         26
+  #define IJ_IR_TX_PIN       19
   #define IJ_BUZZER_PIN      2
   static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36}; // Avoid G4 HOLD and G2 buzzer
   static const uint8_t kInPins[4]  = {39, 36, 32, 33};
@@ -307,6 +314,8 @@
   #define IJ_I2C_SCL         33
   #define IJ_UART_TX         0
   #define IJ_UART_RX         26
+  #define IJ_IR_TX_PIN       9
+  #define IJ_IR_TX_ACTIVE_LOW 1
   #define IJ_BUZZER_PIN      2
   static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36}; // Avoid floating G2 buzzer pin
   static const uint8_t kInPins[4]  = {39, 36, 32, 33};
@@ -332,6 +341,8 @@
   #define IJ_I2C_SCL         33
   #define IJ_UART_TX         0
   #define IJ_UART_RX         26
+  #define IJ_IR_TX_PIN       9
+  #define IJ_IR_TX_ACTIVE_LOW 1
   #define IJ_BUZZER_PIN      -1
   static const uint8_t kOutPins[6] = {0, 26, 25, 32, 33, 36};
   static const uint8_t kInPins[4]  = {39, 36, 32, 33};
@@ -416,6 +427,7 @@
   #define IJ_I2C_SCL         22
   #define IJ_UART_TX         17
   #define IJ_UART_RX         16
+  #define IJ_FACES_INT_PIN   5
   #define IJ_BUZZER_PIN      25
   static const uint8_t kOutPins[6] = {2, 5, 13, 26, 16, 17}; // Avoid floating G25 speaker pin
   static const uint8_t kInPins[4]  = {38, 37, 35, 36};
@@ -466,6 +478,7 @@
   #define IJ_I2C_SCL         32
   #define IJ_UART_TX         22
   #define IJ_UART_RX         19
+  #define IJ_IR_TX_PIN       12
   #define IJ_BUZZER_PIN      23
   static const uint8_t kOutPins[6] = {22, 19, 23, 33, 21, 25};
   static const uint8_t kInPins[4]  = {26, 32, 33, 25};
@@ -479,6 +492,19 @@
 
 #ifndef IJ_EXT_ILI9341
 #define IJ_EXT_ILI9341 0
+#endif
+
+#ifndef IJ_IR_TX_PIN
+#define IJ_IR_TX_PIN -1
+#endif
+#ifndef IJ_IR_RX_PIN
+#define IJ_IR_RX_PIN -1
+#endif
+#ifndef IJ_IR_TX_ACTIVE_LOW
+#define IJ_IR_TX_ACTIVE_LOW 0
+#endif
+#ifndef IJ_FACES_INT_PIN
+#define IJ_FACES_INT_PIN -1
 #endif
 
 #if !IJ_EXT_ILI9341 && (defined(IJ_BOARD_STICKC) || defined(ARDUINO_m5stack_stickc) || defined(ARDUINO_m5stack_stickc_plus) || defined(IJ_BOARD_STICKC_PLUS2) || defined(ARDUINO_m5stack_stickc_plus2))

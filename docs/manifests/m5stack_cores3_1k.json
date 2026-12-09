@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (1K) for M5Stack CoreS3",
+  "name": "IJM5Stack 1.4 (1K) for M5Stack CoreS3",
   "version": "1.4-1K",
   "new_install_prompt_erase": true,
   "builds": [

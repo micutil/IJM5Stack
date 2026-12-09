@@ -12,10 +12,13 @@ int ij_get_disp_mode(void) {
 }
 
 void ij_set_disp_rot(int rot) {
+  if (rot < 0) {
+    g_m5_disp_rot = -1;
+    return;
+  }
   if (rot == 90) rot = 1;
   else if (rot == 180) rot = 2;
   else if (rot == 270) rot = 3;
-  else if (rot < 0) rot = 0;
   g_m5_disp_rot = rot & 3;
 }
 

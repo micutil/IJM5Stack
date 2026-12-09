@@ -201,18 +201,22 @@ class IJBLEClientCallbacks : public NimBLEClientCallbacks {
 };
 
 static bool g_ble_scan_req = false;
+static volatile bool g_reconn_running = false;
+static const uint32_t kReconnIntervalMs = 15000;
+static char s_reconn_addr[24] = {0};
+static uint8_t s_reconn_type = 0;
 
-static bool ensure_ble_init(void) {
+static bool ensure_ble_init(bool silent = false) {
   if (g_ble_inited) return true;
   uint32_t free_heap = ESP.getFreeHeap();
   uint32_t max_alloc = ESP.getMaxAllocHeap();
   if (free_heap < 35000 || max_alloc < 16000) {
-    reply_comment("ERR: BLE LOW MEM (free=" + String(free_heap) + " max=" + String(max_alloc) + ")");
+    if (!silent) reply_comment("ERR: BLE LOW MEM (free=" + String(free_heap) + " max=" + String(max_alloc) + ")");
     return false;
   }
-  NimBLEDevice::init("IchigoJam-M5");
+  NimBLEDevice::init("IJM5Stack");
   if (!NimBLEDevice::getInitialized()) {
-    reply_comment("ERR: BLE INIT FAIL (free=" + String(ESP.getFreeHeap()) + ")");
+    if (!silent) reply_comment("ERR: BLE INIT FAIL (free=" + String(ESP.getFreeHeap()) + ")");
     return false;
   }
   NimBLEDevice::setSecurityAuth(true, false, true);
@@ -224,7 +228,8 @@ static bool ensure_ble_init(void) {
 }
 
 static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silent) {
-  if (!ensure_ble_init()) return false;
+  if (!ensure_ble_init(silent)) return false;
+  if (silent && !g_bt_auto_reconnect) return false;
   if (g_pClient && g_pClient->isConnected()) {
     g_pClient->disconnect();
     delay(100);
@@ -236,15 +241,19 @@ static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silen
       return false;
     }
     g_pClient->setClientCallbacks(new IJBLEClientCallbacks());
-    g_pClient->setConnectTimeout(5);
   }
+  g_pClient->setConnectTimeout(silent ? 2 : 5);
 
   NimBLEAddress addr(addrStr.c_str(), addrType);
   bool ok = g_pClient->connect(addr);
-  if (!ok && addrType == 0) {
+  if (!ok && addrType == 0 && (!silent || g_bt_auto_reconnect)) {
     NimBLEAddress raddr(addrStr.c_str(), BLE_ADDR_RANDOM);
     ok = g_pClient->connect(raddr);
     if (ok) addrType = BLE_ADDR_RANDOM;
+  }
+  if (silent && !g_bt_auto_reconnect) {
+    if (ok) g_pClient->disconnect();
+    return false;
   }
   if (!ok) {
     if (!silent) reply_comment("ERR: BT CONNECT FAILED");
@@ -340,10 +349,25 @@ void ij_ble_kbd_init(void) {
   }
 }
 
+static void ble_reconn_task(void* arg) {
+  (void)arg;
+  String addr(s_reconn_addr);
+  uint8_t atype = s_reconn_type;
+  if (g_bt_auto_reconnect && !g_bt_connected && addr.length() > 0) {
+    ble_connect_addr(addr, atype, true);
+  }
+  // Reset cooldown only after attempt completes so loop() never spins on connect timeout
+  g_last_reconn_ms = millis();
+  g_reconn_running = false;
+  vTaskDelete(NULL);
+}
+
 void ij_ble_kbd_loop(void) {
   if (g_ble_scan_req) {
-    g_ble_scan_req = false;
-    ble_do_scan();
+    if (!g_reconn_running) {
+      g_ble_scan_req = false;
+      ble_do_scan();
+    }
   }
   // Flush queued keys from BLE callback
   while (g_ble_q_head != g_ble_q_tail) {
@@ -361,12 +385,17 @@ void ij_ble_kbd_loop(void) {
     }
   }
 
-  // Lazy auto-reconnect to saved keyboard every 8s if disconnected
-  if (g_bt_auto_reconnect && !g_bt_connected && g_saved_addr.length() > 0) {
+  // Non-blocking background auto-reconnect so loop() / LCD / I2C never stall
+  if (g_bt_auto_reconnect && !g_bt_connected && !g_reconn_running && !g_ble_scan_req && g_saved_addr.length() > 0) {
     uint32_t now = millis();
-    if (now - g_last_reconn_ms >= 8000) {
-      g_last_reconn_ms = now;
-      ble_connect_addr(g_saved_addr, g_saved_type, true);
+    if (now - g_last_reconn_ms >= kReconnIntervalMs) {
+      snprintf(s_reconn_addr, sizeof(s_reconn_addr), "%s", g_saved_addr.c_str());
+      s_reconn_type = g_saved_type;
+      g_reconn_running = true;
+      if (xTaskCreate(ble_reconn_task, "ij_ble_reconn", 6144, NULL, 1, NULL) != pdPASS) {
+        g_last_reconn_ms = now;
+        g_reconn_running = false;
+      }
     }
   }
 }
@@ -401,17 +430,21 @@ void ij_ble_kbd_handle_cmd(const String& rawSub) {
     }
     reply_comment("BT KBD: US");
   } else if (subU == "SCAN" || subU == "S") {
+    if (g_reconn_running) {
+      reply_comment("BT BUSY, TRY AGAIN");
+      return;
+    }
     g_ble_scan_req = true;
   } else if (subU == "DISC" || subU == "D") {
     g_bt_auto_reconnect = false;
-    if (g_pClient && g_pClient->isConnected()) {
+    if (!g_reconn_running && g_pClient && g_pClient->isConnected()) {
       g_pClient->disconnect();
     }
     g_bt_connected = false;
     reply_comment("BT DISCONNECTED");
   } else if (subU == "FORGET" || subU == "F" || subU == "CLR") {
     g_bt_auto_reconnect = false;
-    if (g_pClient && g_pClient->isConnected()) {
+    if (!g_reconn_running && g_pClient && g_pClient->isConnected()) {
       g_pClient->disconnect();
     }
     g_bt_connected = false;
@@ -423,6 +456,10 @@ void ij_ble_kbd_handle_cmd(const String& rawSub) {
     }
     reply_comment("BT PAIRING CLEARED");
   } else if (subU == "CONN" || subU.startsWith("CONN ") || subU == "C" || subU.startsWith("C ")) {
+    if (g_reconn_running) {
+      reply_comment("BT BUSY, TRY AGAIN");
+      return;
+    }
     int sp = sub.indexOf(' ');
     String target = (sp >= 0) ? sub.substring(sp + 1) : "";
     target.trim();

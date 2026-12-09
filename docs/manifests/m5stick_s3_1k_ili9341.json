@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (1K + Ext ILI9341) for M5StickS3",
+  "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for M5StickS3",
   "version": "1.4-1K-LCD",
   "new_install_prompt_erase": true,
   "builds": [

@@ -1,5 +1,5 @@
 {
-  "name": "IchigoJam BASIC 1.4 (4K + Ext ILI9341) for M5Stamp Pico",
+  "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stamp Pico",
   "version": "1.4-4K-LCD",
   "new_install_prompt_erase": true,
   "builds": [
