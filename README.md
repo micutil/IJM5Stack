@@ -1,4 +1,4 @@
-# IJM5Stack
+# 🍓 IJM5Stack
 
 M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボード向けの **IchigoJam BASIC 1.4（MIT ライセンス版）互換ファームウェア**（コミュニティによる非公式移植・拡張プロジェクト）です。
 
@@ -6,7 +6,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 
 <img src="images/IJM5Atom.jpg" alt="IJM5Stack 動作イメージ（M5Atom Lite ＋ 外付け 2.4インチ SPI 液晶 ＋ CardKB）" width="380">
 
-## ドキュメント一覧（Markdown / HTML）
+## 📚 ドキュメント一覧（Markdown / HTML）
 - **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack コマンドリファレンス（`IJM5Stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
 - **IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）**: [docs/pcb/index.html](docs/pcb/index.html)
@@ -16,10 +16,10 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 - **外付け SPI 液晶接続基板（ガーバー＆配線図・2機種）**: [28P DIP 共通ベース基板 (`ext_lcd_base`)](docs/pcb/ext_lcd_base/index.html) / [M5Atom 専用基板 (`atom_ext_lcd`)](docs/pcb/atom_ext_lcd/index.html)
 - **この README の HTML 版**: [README.html](README.html)
 
-## ディレクトリ構成
+## 📁 ディレクトリ構成
 - `IchigoJam_BASIC/`: IchigoJam BASIC 1.4 C99 コア（[IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm) 由来）
 - `console/`: コンソール向け共通ヘッダ
-- `ichigojam_m5/`: IJM5Stack 共通 Arduino / PlatformIO ファームウェア（`src/board_config.h` で各機種に対応）
+- `ijm5stack/`: IJM5Stack 共通 Arduino / PlatformIO ファームウェア（`src/board_config.h` で各機種に対応）
 - `docs/`: Web インストーラ（`index.html`）、結合済みファームウェア（`firmware/`）、サンプル（`samples/`）、変換基板ガーバー（`pcb/`）
 
 > [!CAUTION]
@@ -30,11 +30,11 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 > 3. **アナログ入力（`ANA()`）**: 最大 **3.3V** まで（4.5V〜5V を直接入力しないでください）。
 > 4. **外付け ILI9341 液晶・I2C EEPROM**: `VCC` / `LED` / 信号線はすべて **`3.3V`** へ接続してください。
 
-## 対応ボード＆ピン対応表
+## 📌 対応ボード＆ピン対応表
 
 各表の「本家 IchigoJam ピン」は、IchigoJam-T（LPC1114FN28 / CN4・CN3・CN5）での対応端子を示しています。
 
-### 1. M5Stack Core / Core2 / CoreS3 — [変換基板 (Core)](docs/pcb/m5stack_core/index.html)
+### <img src="images/core-color-128.png" height="24" align="absmiddle" alt=""> 1. M5Stack Core / Core2 / CoreS3 — [変換基板 (Core)](docs/pcb/m5stack_core/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン (IC2 / CN) | M5Stack Core (`core`) | M5Stack Core2 (`core2`) | M5Stack CoreS3 (`cores3`) |
 | :--- | :--- | :--- | :--- | :--- |
 | コンソール / LCD | `VIDEO1/2` (1,2) / `TXD,RXD` | **USB-UART** / **2.0" LCD (320×240)** | **USB-UART** / **2.0" LCD (320×240)** | **USB-C (CDC)** / **2.0" LCD (320×240)** |
@@ -47,7 +47,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(Pin 16), `RXD`(Pin 15) | **TX=G17, RX=G16** | **TX=G14, RX=G13** (Port C) | **TX=G17, RX=G18** (Port C) |
 | `BEEP` / `PLAY` | `SND` (Pin 25 / CN3) | **GPIO 25** (`M5.Speaker` / PWM) | **NS4168 I2S** (`M5.Speaker`) | **AW88298 I2S** (`M5.Speaker`) |
 
-### 2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: [Plus/Plus2 (L字)](docs/pcb/stickc_plus/index.html) / [StickS3 (L字)](docs/pcb/stick_s3/index.html)
+### <img src="images/stick-color-128.png" height="24" align="absmiddle" alt=""> 2. M5StickC Plus / Plus2 / M5StickS3 — 変換基板: [Plus/Plus2 (L字)](docs/pcb/stickc_plus/index.html) / [StickS3 (L字)](docs/pcb/stick_s3/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5StickC Plus (`stickc_plus`) | M5StickC Plus2 (`stickc_plus2`) | M5StickS3 (`-DIJ_BOARD_STICK_S3`) |
 | :--- | :--- | :--- | :--- | :--- |
 | コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-UART** / **1.14" LCD (240×135)** | **USB-UART** / **1.14" LCD (240×135)** | **USB-C (CDC)** / **1.14" IPS (240×135)** |
@@ -60,7 +60,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G0, RX=G26** | **TX=G0, RX=G26** | **TX=G43, RX=G44** |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 2** (内蔵ブザー) | **GPIO 2** (内蔵ブザー) | **ES8311 + AW8737** (`M5.Speaker`) |
 
-### 3. M5Atom Lite / M5Atom Matrix / M5Atom Echo (`m5stack:esp32:atom`) — [変換基板](docs/pcb/atom_lite/index.html)
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 3. M5Atom Lite / M5Atom Matrix / M5Atom Echo (`m5stack:esp32:atom`) — [変換基板](docs/pcb/atom_lite/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5Atom Lite / Matrix ピン | M5Atom Echo (`-DIJ_BOARD_ATOM_ECHO`) |
 | :--- | :--- | :--- | :--- |
 | コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (`115200bps`) | **USB-C** (`115200bps`) |
@@ -73,7 +73,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G19** | **TX=G21, RX=G25** |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 23** (`OUT3` 兼用) | **内蔵 I2S スピーカー** (`M5.Speaker`) |
 
-### 4. M5AtomS3 (`m5stack:esp32:atoms3`) — [変換基板](docs/pcb/atoms3/index.html)
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4. M5AtomS3 (`m5stack:esp32:atoms3`) — [変換基板](docs/pcb/atoms3/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5AtomS3 ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
 | コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-C (CDC)** / **0.85" LCD (128×128)** | `M5.DISP` 切替対応 |
@@ -86,7 +86,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G6, RX=G5** | `Serial1` |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 7** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 5. M5Stamp Pico (`m5stack:esp32:stamp_pico`) — [変換基板](docs/pcb/stamp_pico/index.html)
+### <img src="images/stamp-color-128.png" height="24" align="absmiddle" alt=""> 5. M5Stamp Pico (`m5stack:esp32:stamp_pico`) — [変換基板](docs/pcb/stamp_pico/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5Stamp Pico ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
 | コンソール入出力 | `TXD`(16), `RXD`(15) | **外部 USB-UART** (`115200bps`) | G1/G3 (UART0) |
@@ -99,7 +99,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G22, RX=G21** | `Serial1` |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 25** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 6. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`) — [変換基板](docs/pcb/stamp_c3u/index.html)
+### <img src="images/stamp-color-128.png" height="24" align="absmiddle" alt=""> 6. M5Stamp C3U Mate (`m5stack:esp32:stamp_c3`) — [変換基板](docs/pcb/stamp_c3u/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5Stamp C3U ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
 | コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C** (GPIO18/19) | `115200bps` USB-CDC |
@@ -112,7 +112,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G21, RX=G20** | `Serial1` |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 3** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3`) — [変換基板](docs/pcb/stamp_s3/index.html)
+### <img src="images/stamp-color-128.png" height="24" align="absmiddle" alt=""> 7. M5Stamp S3 / S3A (`m5stack:esp32:stamp_s3`) — [変換基板](docs/pcb/stamp_s3/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5Stamp S3 / S3A ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
 | コンソール入出力 | `TXD`(16), `RXD`(15) | **USB-C (CDC)** (`115200bps`) | S3 / S3A 共通バイナリ対応 |
@@ -125,7 +125,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G43, RX=G44** | `Serial1` |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 5** (`OUT3` 兼用) | `ledcWriteTone` 出力 |
 
-### 8. M5Cardputer（初代） / 9. M5Cardputer-Adv
+### <img src="images/cardputer-color-128.png" height="24" align="absmiddle" alt=""> 8. M5Cardputer（初代） / 9. M5Cardputer-Adv
 | 互換機能 | 本家 IchigoJam-T ピン | M5Cardputer（初代） | M5Cardputer-Adv |
 | :--- | :--- | :--- | :--- |
 | ビルドフラグ | — | `-DIJ_BOARD_CARDPUTER` | `-DIJ_BOARD_CARDPUTER_ADV` |
@@ -156,14 +156,14 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G17, RX=G16** | **TX=G21, RX=G20** | **TX=G17, RX=G18** |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 25** (`OUT3` 兼用) | **GPIO 2** (`OUT3` 兼用) | **GPIO 6** (`OUT3` 兼用) |
 
-## LCD 表示切替コマンド（`M5.DISP`）
+## 🖥️ LCD 表示切替コマンド（`M5.DISP`）
 LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替えられます（`?M5.DISP` で現在値取得可）。
 - `M5.DISP 0`: 従来フォント (`Font0`) ＋ 全体フィット表示
 - `M5.DISP 1`: 8×8 ドットフォント ＋ 全体フィット表示
 - `M5.DISP 2`（初期値）: 8×8 ドットフォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示
 - `M5.DISP 3`: 8×8 ドットフォント ＋ 2倍（16×16px）カーソル追従表示（`240×135` では 15列×8行）
 
-## サウンド・スピーカーの接続方法（`BEEP` / `PLAY` / `TEMPO`）
+## 🔊 サウンド・スピーカーの接続方法（`BEEP` / `PLAY` / `TEMPO`）
 
 ### 1. 本体内蔵スピーカー／ブザーがある機種（配線不要）
 以下の機種は追加配線なしで `BEEP`、`PLAY "CDEFGAB<C"`、`TEMPO` がそのまま鳴ります：
@@ -192,7 +192,7 @@ LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替え
 
 ---
 
-## プログラムの保存とメモリ容量（`SAVE` / `LOAD` / SPIFFS / 外部メモリ）
+## 💾 プログラムの保存とメモリ容量（`SAVE` / `LOAD` / SPIFFS / 外部メモリ）
 
 ### 1. 本体内蔵メモリ（NVS）への保存：`SAVE 0〜9`（10個）
 - **やり方**: `SAVE 0` 〜 `SAVE 9` で保存、`LOAD 0` 〜 `LOAD 9`（または `LRUN 0` 〜 `9`）で読込・実行します。
@@ -214,17 +214,17 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 
 ### 4. 外付けメモリ（`SAVE 100〜` の I2C EEPROM）について
 - **接続方法**: 各機種とも `I2C` 端子（`SDA` / `SCL`、`3.3V`、`GND`）を持っており、I2C EEPROM（24LC256 等、`3.3V` 電源）を `SDA`・`SCL`・`3.3V`・`GND` に接続できます（M5Stack / Grove 端子なら `I2C` 信号線そのまま、汎用ボードは 4.7kΩ 程度で `3.3V` へプルアップ推奨）。
-- **現在の対応状況**: 現行ファームウェアの [flashstorage.h](ichigojam_m5/src/flashstorage.h) は内蔵 NVS の **`0〜9` のみ対応** しており、`SAVE 100〜` による自動 EEPROM 保存は未実装です（`I2CR` / `I2CW` を使った直接アクセスは可能で、将来的に `n >= 100` で I2C EEPROM 保存へ分岐追加することも可能です）。
+- **現在の対応状況**: 現行ファームウェアの [flashstorage.h](ijm5stack/src/flashstorage.h) は内蔵 NVS の **`0〜9` のみ対応** しており、`SAVE 100〜` による自動 EEPROM 保存は未実装です（`I2CR` / `I2CW` を使った直接アクセスは可能で、将来的に `n >= 100` で I2C EEPROM 保存へ分岐追加することも可能です）。
 
 ---
 
-## 外付け SPI カラー液晶（ILI9341 / ST7796 / ILI9488）の接続方法
+## 📺 外付け SPI カラー液晶（ILI9341 / ST7796 / ILI9488）の接続方法
 
 液晶のない機種（Atom / Stamp / 汎用 ESP32 系）や、画面を大きくしたい機種（AtomS3 / Cardputer-Adv / StickC Plus / Core 系）向けに、**通常版** と **外付け液晶対応版（`*_ili9341` / `-DIJ_EXT_ILI9341=1`）** のファームウェアを用意しています。
 
 外付け液晶版では、1 つのファームウェアのまま 4 線式 SPI 接続（`SDO/MISO` 未使用）の **3 種類のカラー液晶（`ILI9341` 320×240 / `ST7796` 480×320 / `ILI9488` 480×320 18bit）** へ直接画面（8×8 ドットフォント、`M5.DISP 0〜3`）を出力できます。
 
-### 共通の電源・バックライト配線（重要：`J1` ジャンパの有無）
+### ⚡ 共通の電源・バックライト配線（重要：`J1` ジャンパの有無）
 市販の赤い SPI 液晶モジュール（`TJCTM24024-SPI` 等）の裏面には 3.3V レギュレータバイパス用の **`J1`** ハンダジャンパがあります。
 
 - **`VCC`**：
@@ -237,7 +237,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 > **⚠️ 外付け液晶使用時の GPIO 自動保護仕様**
 > 外付け液晶で使用中のピン（および同じピンに割り当てられた `OUT` / `IN` / `ANA` / `PWM` / `BEEP` / `UART`）はファームウェア側で自動保護され、上書きされません。そのため液晶利用中は衝突する番号の `OUT` やブザー `BEEP` は無効化されます。
 
-### 液晶ドライバ・ピン配置・表示向きの切り替えコマンド
+### 🎛️ 液晶ドライバ・ピン配置・表示向きの切り替えコマンド
 ```basic
 ?"MJ EXTLCD"        ' 現在の液晶設定を確認
 ?"MJ EXTLCD 0"      ' ILI9341 (320×240) ※デフォルト
@@ -251,7 +251,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 - `?"MJ EXTLCDPIN OUT"` を有効にすると、SPI 液晶ピンを機種デフォルトから `OUT1=SCK / OUT2=MOSI / OUT3=DC / OUT4=CS / OUT5=RST` に変更でき、全機種の IchigoJam-T 変換基板を共通の [28P DIP 外付け液晶ベース基板](docs/pcb/ext_lcd_base/index.html) へそのまま差し込んで利用できます（`STD` で標準に戻ります）。
 - `320×240` では `32×24` 文字（`256×192 px`）を中央へ等倍表示、`480×320` では画面サイズに合わせて自動フィット拡大されます（`VIDEO 3` 等でも自動拡大）。
 
-### 機種別 接続可否・対応ピン表（`-DIJ_EXT_ILI9341=1`）
+### 🔌 機種別 接続可否・対応ピン表（`-DIJ_EXT_ILI9341=1`）
 | 機種 | 外付け版 | SCK | MOSI (SDI) | DC (RS) | CS | RST | 接続箇所・備考 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **M5Stack Core** | ✅ 可 | G18 | G23 | G26 | G5 | G13 | 背面 M-Bus 使用（CardKB 併用 ✅ 可） |
@@ -270,7 +270,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 | **汎用 ESP32-C3** | ✅ 可 | G4 | G6 | G5 | G7 | G3 | USB-CDC 使用時（I2C=G4/G5 と競合） |
 | **汎用 ESP32-S3** | ✅ 可 | G12 | G11 | G13 | G10 | G14 | USB-CDC 使用時（CardKB 併用 ✅ 可） |
 
-### M5Atom Lite 裏面ピン配置図（ブレッドボード配線例）
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> M5Atom Lite 裏面ピン配置図（ブレッドボード配線例）
 M5Atom Lite の実機は **USB-C と Grove 端子が同じ下側** にあり、**`3V3` だけが上側（`ATOM LITE` ロゴ側）に 1 本飛び出した 5 ピン＋4 ピン構成** です。
 
 ```text
@@ -287,9 +287,9 @@ M5Atom Lite の実機は **USB-C と Grove 端子が同じ下側** にあり、*
 ```
 ※ 液晶側 `J1` がオープンなら `VCC` を `5V` へ、`J1` ショート済みなら `3V3` へ繋いでください。`LED` は常に `3V3` です。また、M5Atom Lite 裏面の穴はケース表面よりやや奥にあるため、ブレッドボード用ピンヘッダは長い側を上向きにして奥まで差し込んでください。
 
-## キーボードの接続・文字入力方法
+## ⌨️ キーボードの接続・文字入力方法
 
-### 標準で使える入力方法（全機種・追加設定不要）
+### ✅ 標準で使える入力方法（全機種・追加設定不要）
 1. **本体キーボード（M5Cardputer / M5Cardputer-Adv）**
    - 内蔵キーボードでそのまま入力できます（`Fn+;/./,/` で矢印、`` Fn+` `` または `Ctrl+C` で ESC）。
 2. **USB シリアル経由（全機種共通・115200 bps）**
@@ -297,7 +297,7 @@ M5Atom Lite の実機は **USB-C と Grove 端子が同じ下側** にあり、*
 
 ---
 
-### 外付けキーボードを接続する 4 つの方法
+### 🔗 外付けキーボードを接続する 4 つの方法
 
 用途や機種に合わせて、以下の 4 通りの接続方式があります。
 
@@ -418,12 +418,12 @@ CardKB を繋いでいる間は、各機種の I2C ピン（SDA/SCL）が I2C �
 | **M5Cardputer / Cardputer-Adv** | 本体側面（USB-C・電源スイッチ側）の **`G0`（`BtnG0`）ボタン**（※キーボードではありません） | `G0` |
 | **汎用 ESP32 / ESP32-S3 / C3** | 基板上の **`BOOT` ボタン** | `G0` / `G0` / `G9` |
 
-#### 電源オン自動起動（`@ARUN` / ボタン起動・全機種対応）
+#### ⚡ 電源オン自動起動（`@ARUN` / ボタン起動・全機種対応）
 `SAVE 0`（スロット 0）に保存したプログラムを電源オン／リセットだけで自動実行（`LRUN 0`）できます。
 1. **ボタンを押しながら起動**: 本体のメインボタン（`BtnA`）を押しながら電源オンまたはリセットすると、タイトル表示をスキップして即座に `LRUN 0` を実行します（※起動直後にボタンを離すまでは長押し QR 画面は発動しません）。
 2. **`@ARUN` / `'ARUN` 自動起動**: 1 行目を `10 @ARUN`（または `10 'ARUN`）にして `SAVE 0` しておくと、ボタンを押さなくても電源オンだけで自動的に `LRUN 0` が始まります（実行停止は `ESC` キー）。
 
-## ビルド済みバイナリの書き込み（`esptool`）
+## ⬇️ ビルド済みバイナリの書き込み（`esptool`）
 1. M5Stamp C3U の中央ボタン（GPIO9）を押したまま USB-C を接続し、ダウンロードモードに入れます。
 2. 以下を実行します（ポート名は環境に合わせて変更してください）。
 
@@ -431,17 +431,14 @@ CardKB を繋いでいる間は、各機種の I2C ピン（SDA/SCL）が I2C �
 esptool.py --chip esp32c3 --port /dev/cu.usbmodem1101 --baud 921600 \
   --before default_reset --after hard_reset write_flash -z \
   --flash_mode dio --flash_freq 40m --flash_size 4MB \
-  0x0000 release/m5stamp_c3u/ichigojam_m5.ino.bootloader.bin \
-  0x8000 release/m5stamp_c3u/ichigojam_m5.ino.partitions.bin \
-  0xe000 release/m5stamp_c3u/boot_app0.bin \
-  0x10000 release/m5stamp_c3u/ichigojam_m5.ino.bin
+  0x0 docs/firmware/m5stamp_c3u_1k_merged.bin
 ```
 
 3. 書き込み後、ボタンを何も押さずに USB-C を一度抜いて差し直すと通常起動します。
 
-## ソースからのビルド（`arduino-cli`）
+## 🔨 ソースからのビルド（`arduino-cli`）
 ```bash
-cd ichigojam_m5
+cd ijm5stack
 arduino-cli compile \
   --fqbn m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,FlashFreq=40,PartitionScheme=huge_app \
   --output-dir build/m5stamp_c3u \
@@ -450,16 +447,16 @@ arduino-cli compile \
   .
 ```
 
-### ビルドオプション（1K / 4K・外付け ILI9341 の 4 パターン）
+### ⚙️ ビルドオプション（1K / 4K・外付け ILI9341 の 4 パターン）
 `compiler.c.extra_flags` / `compiler.cpp.extra_flags` に以下を追加してビルドし分けられます：
 - **`-DIJ_4K_MODE=1`**（4K 拡張版）：プログラム領域を **4096 バイト（4KB）**、配列を **`[0]`〜`[1023]`（1024 個）** に拡張し、`SAVE 0〜9` / `LOAD 0〜9` の保存先を内蔵 SPIFFS（`/slots/slot0.bin`〜）に切り替えます（`#700` PCG・`#800` 変数・`#900` VRAM の互換アドレスは維持されます）。
 - **`-DIJ_EXT_ILI9341=1`**（外付け液晶版）：外付け ILI9341（SPI 320×240）へ出力します。
 - 両方を同時に指定（`-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1`）することで、**1K / 1K+ILI9341 / 4K / 4K+ILI9341** の 4 パターンを作成できます。
 
-## 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
-[MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換機能拡張版）をファームウェアに内蔵しており、BASIC プログラムやコマンドから `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。
+## 📡 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
+[MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換機能拡張版）をファームウェアに内蔵しており、BASIC プログラムやコマンドから `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。各コマンドの詳細な書式や引数・対応状況は **[MicJack コマンドリファレンス（MJRefer.md）](MJRefer.md)** / [HTML版](MJRefer.html) をご参照ください。
 
-### Wi-Fi 接続・AP 管理・本体情報
+### 📶 Wi-Fi 接続・AP 管理・本体情報
 - `?"MJ APL"`: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）
 - `?"MJ APC <SSID|番号> <PASSWORD>"`: Wi-Fi 接続＆NVS 保存（次回起動時に自動接続、空白は `\ `・`\\` でエスケープ可）
 - `?"MJ APC"` / `?"MJ APS"` / `?"MJ APS S"`: 保存済み設定で再接続 / 接続状態確認 / 接続中 SSID 名表示
@@ -474,7 +471,7 @@ arduino-cli compile \
 - `?"MJ LIP"` / `?"MJ MAC"` (`MACADDR`): ローカル IP / MAC アドレス取得
 - `?"MJ VER"` / `?"MJ MJVER"` / `?"MJ CONF"` / `?"MJ RESET"`: バージョン / 状態・ピン設定一覧 / リセット原因表示
 
-### HTTP / HTTPS 通信・Kidspod; 連携
+### 🌐 HTTP / HTTPS 通信・Kidspod; 連携
 - `?"MJ GET <url>"` / `?"MJ GETS <url>"`: HTTP / HTTPS GET
 - `?"MJ POST START <url>"` 〜 `?"MJ POST END"`: HTTP POST（中止: `CANCEL` / `STOP` / `ESC`）
 - `?"MJ POSTS START <url>"` 〜 `?"MJ POSTS END"`: HTTPS POST（中止: `CANCEL` / `STOP` / `ESC`）
@@ -485,7 +482,7 @@ arduino-cli compile \
 - `?"MJ SPW"` / `?"MJ SPW <token>"`: Kidspod; トークン確認 / 設定
 - `?"MJ GKP <id>"` / `?"MJ PKP <title>"`: Kidspod; からプログラム取得 / 投稿（HTTPS）
 
-### UDP / Web サーバー
+### 🖥️ UDP / Web サーバー・拡張設定
 - `?"MJ UDP START [port]"` / `?"MJ UDP STOP"`: UDP 受信開始 / 停止
 - `?"MJ UDP <host> <port> <msg>"` / `?"MJ UDP MSG <msg>"`: UDP 送信 / ブロードキャスト送信
 - `?"MJ SVR"` (`?"MJ SERVER"`): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）
@@ -501,15 +498,15 @@ arduino-cli compile \
 - `?"MJ ENV [T|H|P|T10|H10|P1]"`: M5 ENV / II / III（DHT12・SHT30・BMP280）から温度・湿度・気圧を取得
 - `?"MJ IR [<hex>|NEC2 <a> <c>|AEHA <hex>|SONY <hex> [bits]|RAW ...|RX [ms]|REPLAY|GROVE|PIN <tx> <rx>|DEFAULT]"`: 赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（PIN 設定は NVS 保存）
 
-### SPIFFS 保存・ファイル操作
+### 💾 SPIFFS 保存・ファイル操作
 - `?"MJ SAVE <slot|name>"` / `?"MJ LOAD <slot|name>"` / `?"MJ DELETE <slot|name>"`: SPIFFS へ保存 / 読込 / 削除
 - `?"MJ FILES"` / `?"MJ DIR"`: 保存済みファイル一覧表示
 
-### RTC / NTP 時刻同期
+### 🕒 RTC / NTP 時刻同期
 - `?"MJ NTP"` / `?"MJ GETRTC [mode]"`: NTP（JST）時刻同期＆現在時刻取得
 - `?"MJ SETRTC ..."`: 時刻設定
 
-### Tello ドローン操作（`TJ` / `FP`）
+### 🚁 Tello ドローン操作（`TJ` / `FP`）
 - `?"TJ INIT"` (`START`) / `?"TJ CLOSE"`: Tello UDP 接続開始 / 終了
 - `?"TJ RESON"` / `?"TJ RESOFF"` / `?"TJ STATE"`: 応答表示 ON/OFF / 機体状態取得
 - `?"TJ S <cmd>"` / `?"TJ <cmd>"` / `?"FP <cmd>"`: コマンド送信（省略記法 `TO`, `LD`, `EM`, `U/D/F/B/L/R`, `TR/TL`, `FL` に対応）
@@ -517,7 +514,7 @@ arduino-cli compile \
 
 ---
 
-## ライセンス・商標（License / Trademarks）
+## 📄 ライセンス・商標（License / Trademarks）
 - **ファームウェア / ソースコード（MIT License）**: 本プロジェクト（**IJM5Stack**）のコア部分は [IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm)（`IchigoJam_BASIC/`）のライセンスを継承し、移植コード・ドキュメント・サンプル・変換基板データ一式を含め **MIT License** で無償公開しています（詳細は [LICENSE](LICENSE) を参照）。
 - **内蔵機能・使用ライブラリ**: [MicJack](https://github.com/micutil/MicJack)（MIT）、M5Unified（MIT）、M5GFX / LovyanGFX（FreeBSD / MIT）、NimBLE-Arduino（Apache-2.0）、Arduino-ESP32（LGPL-2.1 / Apache-2.0）等は各作者・プロジェクトのライセンスに従います。
 - **ドキュメント・サンプル・変換基板データ**: 本リポジトリ内のドキュメント、サンプルプログラム、変換基板のガーバーデータ・配線図（`docs/pcb/`）も無償で自由に利用・改変・再配布いただけます（いずれも無保証・自己責任となります）。
@@ -526,7 +523,7 @@ arduino-cli compile \
   - **M5Stack 製品群**: 「M5Stack」「M5Stick」「M5StickC」「M5StickS3」「M5Atom」「M5AtomS3」「M5Stamp」「M5Cardputer」「M5Stack FACES」および各ユニット製品名は **M5Stack Technology Co., Ltd.** の商標または登録商標・製品名です。本プロジェクトは M5Stack 社の公式製品・公式ファームウェアではありません。
   - **その他商標**: 「ESP32」「ESP32-S3」「ESP32-C3」は Espressif Systems (Shanghai) Co., Ltd. の商標、「MixJuice」は関連開発者の製品名称です。その他記載の社名・製品名は各社の商標または登録商標です。
 
-## 免責事項（Disclaimer）
+## ⚠️ 免責事項（Disclaimer）
 本ソフトウェア（ファームウェア・Web インストーラ・ビルド済みバイナリ）、サンプルプログラム、ドキュメント、および変換基板のガーバーデータ・配線図は **現状のまま（AS-IS）** 提供され、動作の完全性・安全性・特定目的への適合性を保証するものではありません。すべて **利用者ご自身の責任** においてご利用ください。
 
 1. **ファームウェアの書き込み・利用**: 本ファームウェアの書き込みや実行により発生したマイコン本体の起動不能、フラッシュメモリ破損、保存データ（NVS / SPIFFS 等）の消失、その他いかなる損害についても、開発者および関係者は一切の責任を負いません。

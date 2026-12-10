@@ -1,6 +1,6 @@
 .DS_Store
-ichigojam_m5/build/
-ichigojam_m5/.pio/
+ijm5stack/build/
+ijm5stack/.pio/
 *.o
 *.elf
 *.map

@@ -1,10 +1,10 @@
-# IJM5Stack 外付けパーツ I/O テストガイド
+# 🔌 IJM5Stack 外付けパーツ I/O テストガイド
 
 外付けパーツ（ブザー、LED、スイッチ、可変抵抗、I2Cセンサー、外部UART等）を接続して確認するときのテスト手順とサンプルコード集です。
 
 ---
 
-## M5Stamp C3U Mate 接続＆テスト一覧
+## <img src="images/stamp-color-128.png" height="24" align="absmiddle" alt=""> M5Stamp C3U Mate 接続＆テスト一覧
 
 | 機能 | 繋ぐもの | 接続ピン（C3U） | テスト用 BASIC コード |
 | :--- | :--- | :--- | :--- |
@@ -20,7 +20,7 @@
 
 ---
 
-## 他機種の主要ピンメモ（[board_config.h](ichigojam_m5/src/board_config.h) 準拠）
+## 📌 他機種の主要ピンメモ（[board_config.h](ijm5stack/src/board_config.h) 準拠）
 - **M5Atom Lite / Matrix**: `OUT1〜6` = G22, G19, G23, G33, G21, G25 / `I2C` = G26(SDA), G32(SCL) / `BEEP` = G23
 - **M5AtomS3**: `OUT1〜6` = G5, G6, G7, G8, G38, G39 / `I2C` = G2(SDA), G1(SCL) / `BEEP` = G7
 - **M5StickC Plus**: `OUT1〜6` = G0, G26, G2, G25, G32, G33 / `I2C` = G32(SDA), G33(SCL) / 内蔵ブザー = G2

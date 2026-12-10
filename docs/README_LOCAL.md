@@ -1,4 +1,4 @@
-# IJM5Stack 1.4 ローカル Web インストーラ
+# 💻 IJM5Stack 1.4 ローカル Web インストーラ
 
 このフォルダ一式をそのまま展開し、お使いの OS に合わせて以下をダブルクリックしてください（Google Chrome または Microsoft Edge が必要です）。
 
@@ -9,7 +9,7 @@
 
 ブラウザが開いたら、**機種・プログラムサイズ（1K / 4K）・外付け液晶（ILI9341）の有無** を選んで **CONNECT** を押し、シリアルポートを選択して書き込んでください。
 
-## 同梱ドキュメント（`manuals/` フォルダ）
+## 📚 同梱ドキュメント（`manuals/` フォルダ）
 
 - [全体説明書（README.html）](manuals/README.html) / [README.md](manuals/README.md)
 - [サンプルプログラム集（SAMPLES.html）](manuals/SAMPLES.html) / [SAMPLES.md](manuals/SAMPLES.md)

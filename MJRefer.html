@@ -83,17 +83,17 @@
       <a href="SAMPLES.html">サンプルプログラム集</a>
       <a href="MJRefer.html">MicJack コマンドリファレンス</a>
     </nav>
-    <h1 id="micjack-コマンドリファレンスijm5stack-対応状況付き">MicJack コマンドリファレンス（<code>IJM5Stack</code> 対応状況付き）</h1>
+    <h1 id="micjack-コマンドリファレンスijm5stack-対応状況付き">📡 MicJack コマンドリファレンス（<code>IJM5Stack</code> 対応状況付き）</h1>
 <p>元資料：<a href="https://github.com/micutil/MicJack">MicJack</a> 同梱 <code>MJRefer.pdf</code> をベースに、<strong><code>IJM5Stack</code> 内蔵 MicJack での対応状況</strong> を追記したリファレンスです。</p>
 <ul>
-<li><strong>✅ 対応</strong>: <code>IJM5Stack</code>（<a href="ichigojam_m5/src/ij_micjack.cpp">ij_micjack.cpp</a>）でそのまま動作します</li>
+<li><strong>✅ 対応</strong>: <code>IJM5Stack</code>（<a href="ijm5stack/src/ij_micjack.cpp">ij_micjack.cpp</a>）でそのまま動作します</li>
 <li><strong>❌ 対象外 / 未対応</strong>: 外付け ESP-WROOM-02 モジュール専用や IchigonQuest 専用などのため、<code>IJM5Stack</code> では対象外です（代替機能がある場合は注記）</li>
 <li><strong>🆕 M5内蔵拡張</strong>: <code>IJM5Stack</code> で追加・拡張したコマンドです</li>
 </ul>
 <blockquote><strong>プログラム内での返答取得について</strong>：<br><code>MJ</code> コマンドの応答（<code>&#x27;</code> で始まるコメント行や HTTP 受信データ）は IJM5Stack のキーボード入力バッファに届きます。ダイレクト実行時はそのまま画面に表示されますが、<code>RUN</code> 中に結果を受け取る場合は <code>INKEY()</code> や <code>INPUT</code> で読み取ってください。</blockquote>
 <hr />
-<h2 id="コマンド一覧ijm5stack-対応状況">コマンド一覧（<code>IJM5Stack</code> 対応状況）</h2>
-<h3 id="1-wi-fi-接続管理本体情報">1. Wi-Fi 接続・管理・本体情報</h3>
+<h2 id="コマンド一覧ijm5stack-対応状況">📋 コマンド一覧（<code>IJM5Stack</code> 対応状況）</h2>
+<h3 id="1-wi-fi-接続管理本体情報">1. 📶 Wi-Fi 接続・管理・本体情報</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-apc--tj-apc--fp-apc"><code>MJ APC</code> / <code>TJ APC</code> / <code>FP APC</code></a></td><td>Wi-Fi アクセスポイントに接続</td><td>✅ 対応（NVS 自動保存）</td></tr>
 <tr><td><a href="#mj-apchex"><code>MJ APCHEX</code></a></td><td>16進文字列で SSID/パスワードを指定接続</td><td>🆕✅ 対応</td></tr>
@@ -115,7 +115,7 @@
 <tr><td><a href="#mj-conf"><code>MJ CONF</code></a></td><td>機種名・Wi-Fi・BLE・ピン設定を一覧表示</td><td>🆕✅ 対応</td></tr>
 <tr><td><a href="#mj-reset"><code>MJ RESET</code></a></td><td>前回の起動・リセット原因を表示</td><td>🆕✅ 対応</td></tr>
 </tbody></table>
-<h3 id="2-http-https-通信kidspod">2. HTTP / HTTPS 通信・Kidspod;</h3>
+<h3 id="2-http-https-通信kidspod">2. 🌐 HTTP / HTTPS 通信・周辺機器拡張</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-get"><code>MJ GET</code></a></td><td>HTTP で GET 通信</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-gets"><code>MJ GETS</code></a></td><td>HTTPS（TLS）で GET 通信</td><td>✅ 対応（<code>setInsecure()</code>）</td></tr>
@@ -138,7 +138,7 @@
 <tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
 <tr><td><a href="#mj-spw"><code>MJ SPW</code></a></td><td>GET 受信時の文字・改行送信遅延設定</td><td>✅ 対応</td></tr>
 </tbody></table>
-<h3 id="3-サーバーudp">3. サーバー・UDP</h3>
+<h3 id="3-サーバーudp">3. 🖥️ サーバー・UDP・センサー／ピン設定</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-svr-mj-server"><code>MJ SVR</code> (<code>MJ SERVER</code>)</a></td><td>簡易 Web サーバーを起動（Port 80）</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-svr-stop-mj-server-stop"><code>MJ SVR STOP</code> (<code>MJ SERVER STOP</code>)</a></td><td>簡易 Web サーバーを停止</td><td>🆕✅ 対応</td></tr>
@@ -154,7 +154,7 @@
 <tr><td><a href="#mj-udp-msg"><code>MJ UDP MSG</code></a></td><td>最後のリモート IP/Port に UDP 送信</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-udp"><code>MJ UDP</code></a></td><td>指定 IP/Port に UDP 送信</td><td>✅ 対応</td></tr>
 </tbody></table>
-<h3 id="4-spiffs-保存ファイル操作">4. SPIFFS 保存・ファイル操作</h3>
+<h3 id="4-spiffs-保存ファイル操作">4. 💾 SPIFFS / microSD 保存・ファイル操作</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-save"><code>MJ SAVE</code></a></td><td>SPIFFS (<code>/files/</code>) にプログラム保存</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-load"><code>MJ LOAD</code></a></td><td>SPIFFS (<code>/files/</code>) からプログラム読込</td><td>✅ 対応</td></tr>
@@ -169,7 +169,7 @@
 <tr><td><a href="#mj-sdwrite"><code>MJ SDWRITE</code></a></td><td>microSD へ 1 行テキスト追記</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
 <tr><td><a href="#mj-sdread"><code>MJ SDREAD</code></a></td><td>microSD からテキスト読出</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
 </tbody></table>
-<h3 id="5-rtc-ntp-時刻同期その他">5. RTC / NTP 時刻同期・その他</h3>
+<h3 id="5-rtc-ntp-時刻同期その他">5. 🕒 RTC / NTP 時刻同期・その他</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-setrtc"><code>MJ SETRTC</code></a></td><td>タイムサーバーから時刻同期</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-getrtc--mj-ntp"><code>MJ GETRTC</code> / <code>MJ NTP</code></a></td><td>現在日時を取得（<code>MJ NTP</code> はエイリアス）</td><td>✅ 対応（🆕 <code>MJ NTP</code> 追加）</td></tr>
@@ -177,7 +177,7 @@
 <tr><td><a href="#mj-sleep"><code>MJ SLEEP</code></a></td><td>ディープスリープ（<code>0</code>: 無期限、<code>1〜4000</code> 秒でタイマー復帰）</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-pmode--dwrt--dread--awrt--aread"><code>MJ PMODE</code> / <code>DWRT</code> / <code>DREAD</code> / <code>AWRT</code> / <code>AREAD</code></a></td><td>ESP-WROOM-02 の GPIO 操作</td><td>❌ 対象外（本機 <code>OUT/IN/ANA/PWM</code> を使用）</td></tr>
 </tbody></table>
-<h3 id="6-tello-ドローン操作tj-fp">6. Tello ドローン操作（<code>TJ</code> / <code>FP</code>）</h3>
+<h3 id="6-tello-ドローン操作tj-fp">6. 🚁 Tello ドローン操作（<code>TJ</code> / <code>FP</code>）</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#tj-init--tj-start--fp-init--fp-start"><code>TJ INIT</code> / <code>TJ START</code> / <code>FP INIT</code> / <code>FP START</code></a></td><td>Tello 操作を開始（<code>192.168.10.1:8889</code>）</td><td>✅ 対応</td></tr>
 <tr><td><a href="#tj-close"><code>TJ CLOSE</code></a></td><td>Tello 操作を終了</td><td>✅ 対応</td></tr>
@@ -186,7 +186,7 @@
 <tr><td><a href="#tj-qxxx"><code>TJ Qxxx</code></a></td><td>FP 準拠の Queue コマンド登録・実行</td><td>✅ 対応</td></tr>
 <tr><td><a href="#tj-xxxx--tj-s-xxxx--fp-xxxx"><code>TJ xxxx</code> / <code>TJ S xxxx</code> / <code>FP xxxx</code></a></td><td>Tello コマンド / FP 短縮コマンド送信</td><td>✅ 対応</td></tr>
 </tbody></table>
-<h3 id="7-ble-キーボード連携bj">7. BLE キーボード連携（<code>BJ</code>）🆕</h3>
+<h3 id="7-ble-キーボード連携bj">7. ⌨️ BLE キーボード連携（<code>BJ</code>）🆕</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#bj--bj-stat"><code>BJ</code> / <code>BJ STAT</code> (<code>STATUS</code> / <code>L</code>)</a></td><td>BLE キーボード接続状態・保存先を確認</td><td>🆕✅ 対応</td></tr>
 <tr><td><a href="#bj-scan"><code>BJ SCAN</code> (<code>S</code>)</a></td><td>周囲の BLE HID キーボードをスキャン</td><td>🆕✅ 対応</td></tr>
@@ -195,7 +195,7 @@
 <tr><td><a href="#bj-forget"><code>BJ FORGET</code> (<code>F</code> / <code>CLR</code>)</a></td><td>保存済みペアリング情報を削除（<code>MJ BT*</code> エイリアスも可）</td><td>🆕✅ 対応</td></tr>
 </tbody></table>
 <hr />
-<h2 id="各コマンド詳細">各コマンド詳細</h2>
+<h2 id="各コマンド詳細">📖 各コマンド詳細</h2>
 <h3 id="mj-apc-tj-apc-fp-apc">MJ APC / TJ APC / FP APC</h3>
 <ul>
 <li><strong><code>IJM5Stack</code></strong>: ✅ 対応（接続成功時に SSID/パスワードを NVS に保存し、次回起動時に自動接続）</li>

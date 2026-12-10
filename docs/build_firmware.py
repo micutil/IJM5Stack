@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SKETCH_DIR = os.path.join(REPO_ROOT, "ichigojam_m5")
+SKETCH_DIR = os.path.join(REPO_ROOT, "ijm5stack")
 DOCS_DIR = os.path.join(REPO_ROOT, "docs")
 FW_DIR = os.path.join(DOCS_DIR, "firmware")
 MANIFEST_DIR = os.path.join(DOCS_DIR, "manifests")
@@ -636,6 +636,129 @@ VARIANTS = [
         "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5Stamp Pico",
         "version": "1.4-4K-LCD",
     },
+    # Generic ESP32 (ESP-WROOM-32 / DevKitC, UART0) - 4 variants
+    {
+        "id": "generic_esp32_1k",
+        "board": "Generic ESP32",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32",
+        "boot_offset": 0x1000,
+        "name": "IJM5Stack 1.4 (1K) for Generic ESP32",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "generic_esp32_1k_ili9341",
+        "board": "Generic ESP32",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x1000,
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for Generic ESP32",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "generic_esp32_4k",
+        "board": "Generic ESP32",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32 -DIJ_4K_MODE=1",
+        "boot_offset": 0x1000,
+        "name": "IJM5Stack 1.4 (4K) for Generic ESP32",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "generic_esp32_4k_ili9341",
+        "board": "Generic ESP32",
+        "chipFamily": "ESP32",
+        "fqbn": "m5stack:esp32:stamp_pico:PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x1000,
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for Generic ESP32",
+        "version": "1.4-4K-LCD",
+    },
+    # Generic ESP32-C3 (SuperMini / XIAO ESP32C3 / DevKitM, USB-CDC) - 4 variants
+    {
+        "id": "generic_esp32c3_1k",
+        "board": "Generic ESP32-C3",
+        "chipFamily": "ESP32-C3",
+        "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32C3",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (1K) for Generic ESP32-C3",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "generic_esp32c3_1k_ili9341",
+        "board": "Generic ESP32-C3",
+        "chipFamily": "ESP32-C3",
+        "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32C3 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for Generic ESP32-C3",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "generic_esp32c3_4k",
+        "board": "Generic ESP32-C3",
+        "chipFamily": "ESP32-C3",
+        "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32C3 -DIJ_4K_MODE=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (4K) for Generic ESP32-C3",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "generic_esp32c3_4k_ili9341",
+        "board": "Generic ESP32-C3",
+        "chipFamily": "ESP32-C3",
+        "fqbn": "m5stack:esp32:stamp_c3:CDCOnBoot=cdc,FlashMode=dio,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32C3 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for Generic ESP32-C3",
+        "version": "1.4-4K-LCD",
+    },
+    # Generic ESP32-S3 (DevKitC-1, USB-CDC) - 4 variants
+    {
+        "id": "generic_esp32s3_1k",
+        "board": "Generic ESP32-S3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32S3",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (1K) for Generic ESP32-S3",
+        "version": "1.4-1K",
+    },
+    {
+        "id": "generic_esp32s3_1k_ili9341",
+        "board": "Generic ESP32-S3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32S3 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (1K + Ext ILI9341) for Generic ESP32-S3",
+        "version": "1.4-1K-LCD",
+    },
+    {
+        "id": "generic_esp32s3_4k",
+        "board": "Generic ESP32-S3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32S3 -DIJ_4K_MODE=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (4K) for Generic ESP32-S3",
+        "version": "1.4-4K",
+    },
+    {
+        "id": "generic_esp32s3_4k_ili9341",
+        "board": "Generic ESP32-S3",
+        "chipFamily": "ESP32-S3",
+        "fqbn": "m5stack:esp32:stamp_s3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=huge_app",
+        "flags": "-DIJ_BOARD_GENERIC_ESP32S3 -DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1",
+        "boot_offset": 0x0,
+        "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for Generic ESP32-S3",
+        "version": "1.4-4K-LCD",
+    },
 ]
 
 
@@ -704,9 +827,9 @@ def main():
             print(f"FAILED: {vid}", file=sys.stderr)
             sys.exit(res.returncode)
 
-        bootloader = os.path.join(out_dir, "ichigojam_m5.ino.bootloader.bin")
-        partitions = os.path.join(out_dir, "ichigojam_m5.ino.partitions.bin")
-        app_bin = os.path.join(out_dir, "ichigojam_m5.ino.bin")
+        bootloader = os.path.join(out_dir, "ijm5stack.ino.bootloader.bin")
+        partitions = os.path.join(out_dir, "ijm5stack.ino.partitions.bin")
+        app_bin = os.path.join(out_dir, "ijm5stack.ino.bin")
 
         total_size = merge_bins(
             [

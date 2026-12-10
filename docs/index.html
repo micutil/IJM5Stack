@@ -90,10 +90,17 @@
       cursor: not-allowed;
     }
     .opt-name {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 7px;
       font-weight: 700;
       font-size: 0.98rem;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .opt-icon {
+      height: 22px;
+      width: auto;
+      flex: none;
     }
     .opt-desc {
       display: block;
@@ -188,75 +195,88 @@
     </div>
     <header>
       <h1>🍓 IJM5Stack 1.4</h1>
-      <p>IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）を Web ブラウザから書き込めます</p>
+      <p>IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
+      <p style="margin-top:4px;font-size:0.9rem;">＊ここ（要：Google Chrome または Microsoft Edge）でファームを書き込めます</p>
     </header>
 
     <div class="card">
       <div class="step-title">STEP 1. 機種を選択</div>
       <div class="grid" id="board-grid">
         <button class="opt-btn selected" data-board="m5stack_core">
-          <span class="opt-name">M5Stack Core</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack Core</span>
           <span class="opt-desc">ESP32 / 320×240 内蔵LCD / スピーカー</span>
         </button>
-        <button class="opt-btn" data-board="m5stamp_s3">
-          <span class="opt-name">M5StampS3</span>
-          <span class="opt-desc">ESP32-S3 / コンパクト / USB-C</span>
-        </button>
-        <button class="opt-btn" data-board="m5cardputer">
-          <span class="opt-name">M5Cardputer</span>
-          <span class="opt-desc">初代 V1.0/V1.1 / 240×135 LCD / KB</span>
-        </button>
-        <button class="opt-btn" data-board="m5cardputer_adv">
-          <span class="opt-name">M5Cardputer-Adv</span>
-          <span class="opt-desc">14P 拡張端子 / I2C KB / 240×135 LCD</span>
-        </button>
-        <button class="opt-btn" data-board="m5stickc_plus2">
-          <span class="opt-name">M5StickC Plus2</span>
-          <span class="opt-desc">ESP32 / 1.14" 135×240 LCD / ブザー</span>
-        </button>
-        <button class="opt-btn" data-board="m5stick_s3">
-          <span class="opt-name">M5StickS3</span>
-          <span class="opt-desc">ESP32-S3 / 1.14" IPS / ES8311音声</span>
-        </button>
         <button class="opt-btn" data-board="m5stack_core2">
-          <span class="opt-name">M5Stack Core2</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack Core2</span>
           <span class="opt-desc">ESP32 / 320×240 LCD / タッチBtn / I2S音声</span>
         </button>
         <button class="opt-btn" data-board="m5stack_cores3">
-          <span class="opt-name">M5Stack CoreS3</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack CoreS3</span>
           <span class="opt-desc">ESP32-S3 / 320×240 LCD / タッチBtn / 音声</span>
         </button>
-        <button class="opt-btn" data-board="m5atom_echo">
-          <span class="opt-name">M5Atom Echo</span>
-          <span class="opt-desc">ESP32 / 内蔵I2Sスピーカー / RGB LED</span>
-        </button>
-        <button class="opt-btn" data-board="m5stickc_plus">
-          <span class="opt-name">M5StickC Plus</span>
-          <span class="opt-desc">ESP32 / 1.14" LCD / ブザー / 赤LED</span>
-        </button>
         <button class="opt-btn" data-board="m5stickc">
-          <span class="opt-name">M5StickC (無印)</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC (無印)</span>
           <span class="opt-desc">ESP32 / 0.96" LCD / 赤LED / HAT対応</span>
         </button>
+        <button class="opt-btn" data-board="m5stickc_plus">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC Plus</span>
+          <span class="opt-desc">ESP32 / 1.14" LCD / ブザー / 赤LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stickc_plus2">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickC Plus2</span>
+          <span class="opt-desc">ESP32 / 1.14" 135×240 LCD / ブザー</span>
+        </button>
+        <button class="opt-btn" data-board="m5stick_s3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stick-color-128.png" alt="" />M5StickS3</span>
+          <span class="opt-desc">ESP32-S3 / 1.14" IPS / ES8311音声</span>
+        </button>
         <button class="opt-btn" data-board="m5atom">
-          <span class="opt-name">M5Atom Lite / Matrix</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5Atom Lite / Matrix</span>
           <span class="opt-desc">ESP32 / SK6812 (1個 / 5×5) / USB-C</span>
         </button>
+        <button class="opt-btn" data-board="m5atom_echo">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5Atom Echo</span>
+          <span class="opt-desc">ESP32 / 内蔵I2Sスピーカー / RGB LED</span>
+        </button>
         <button class="opt-btn" data-board="m5atoms3">
-          <span class="opt-name">M5AtomS3</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/atom-color-128.png" alt="" />M5AtomS3</span>
           <span class="opt-desc">ESP32-S3 / 0.85" 128×128 LCD / USB-C</span>
         </button>
-        <button class="opt-btn" data-board="m5stamp_c3u">
-          <span class="opt-name">M5Stamp C3U</span>
-          <span class="opt-desc">ESP32-C3 / USB-CDC / RGB LED</span>
+        <button class="opt-btn" data-board="m5stamp_pico">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp Pico</span>
+          <span class="opt-desc">ESP32 / 外付けUART / 超小型</span>
         </button>
         <button class="opt-btn" data-board="m5stamp_c3">
-          <span class="opt-name">M5Stamp C3 (初代)</span>
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp C3 (初代)</span>
           <span class="opt-desc">ESP32-C3 / USB-UART / RGB LED</span>
         </button>
-        <button class="opt-btn" data-board="m5stamp_pico">
-          <span class="opt-name">M5Stamp Pico</span>
-          <span class="opt-desc">ESP32 / 外付けUART / 超小型</span>
+        <button class="opt-btn" data-board="m5stamp_c3u">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5Stamp C3U</span>
+          <span class="opt-desc">ESP32-C3 / USB-CDC / RGB LED</span>
+        </button>
+        <button class="opt-btn" data-board="m5stamp_s3">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/stamp-color-128.png" alt="" />M5StampS3</span>
+          <span class="opt-desc">ESP32-S3 / コンパクト / USB-C</span>
+        </button>
+        <button class="opt-btn" data-board="m5cardputer">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/cardputer-color-128.png" alt="" />M5Cardputer</span>
+          <span class="opt-desc">初代 V1.0/V1.1 / 240×135 LCD / KB</span>
+        </button>
+        <button class="opt-btn" data-board="m5cardputer_adv">
+          <span class="opt-name"><img class="opt-icon" src="manuals/images/cardputer-color-128.png" alt="" />M5Cardputer-Adv</span>
+          <span class="opt-desc">14P 拡張端子 / I2C KB / 240×135 LCD</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32">
+          <span class="opt-name">🔌 汎用 ESP32</span>
+          <span class="opt-desc">WROOM-32 / DevKitC (UART0)</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32c3">
+          <span class="opt-name">🔌 汎用 ESP32-C3</span>
+          <span class="opt-desc">SuperMini / XIAO / DevKitM (USB-CDC)</span>
+        </button>
+        <button class="opt-btn" data-board="generic_esp32s3">
+          <span class="opt-name">🔌 汎用 ESP32-S3</span>
+          <span class="opt-desc">DevKitC-1 等 (USB-CDC / RGB G48)</span>
         </button>
       </div>
     </div>
@@ -324,7 +344,7 @@
     </div>
 
     <div class="card info-box">
-      <strong>使い方のヒント</strong>
+      <strong>💡 使い方のヒント</strong>
       <ul>
         <li>Google Chrome または Microsoft Edge で開いてください（Safari / Firefox は Web Serial 非対応）。</li>
         <li>4K 版では <code>SAVE 0〜9</code> / <code>LOAD 0〜9</code> の保存先が内蔵 SPIFFS になります（初回保存時のみフォーマットのため数秒かかります）。</li>
@@ -334,7 +354,7 @@
     </div>
 
     <div class="card info-box">
-      <strong>同梱ドキュメント（マニュアル・サンプル）</strong>
+      <strong>📚 同梱ドキュメント（マニュアル・サンプル）</strong>
       <ul>
         <li><a href="manuals/README.html" target="_blank" style="color: var(--accent);">全体説明書（ピン配置・各種接続方法・4K 仕様）</a>（<a href="manuals/README.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
         <li><a href="manuals/SAMPLES.html" target="_blank" style="color: var(--accent);">サンプルプログラム集</a>（<a href="manuals/SAMPLES.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
@@ -345,7 +365,7 @@
     </div>
 
     <div class="card info-box" style="border-color: rgba(248, 113, 113, 0.35);">
-      <strong>ライセンス・免責事項（ご利用前に必ずお読みください）</strong>
+      <strong>📄 ライセンス・免責事項（ご利用前に必ずお読みください）</strong>
       <ul>
         <li><strong>ライセンス</strong>: 本ファームウェア（<strong>IJM5Stack</strong>）は <a href="https://github.com/IchigoJam/ichigojam-firm" target="_blank" style="color: var(--accent);">IchigoJam/ichigojam-firm</a> のライセンスを継承し、<strong>MIT License</strong> で公開しています。内蔵ライブラリ（MicJack / M5Unified / M5GFX / LovyanGFX / NimBLE-Arduino / Arduino-ESP32 等）は各作者のライセンスに従います。</li>
         <li><strong>商標・非公式について</strong>: 「IchigoJam」は株式会社jig.jpの登録商標です。「M5Stack」「M5Stick」「M5Atom」「M5Stamp」「Cardputer」等は M5Stack Technology Co., Ltd. の商標または製品名です。本プロジェクトはコミュニティによる非公式の移植・互換ファームウェアであり、各社の公式製品ではありません。</li>
@@ -382,7 +402,10 @@
       m5atoms3: "M5AtomS3",
       m5stamp_c3u: "M5Stamp C3U",
       m5stamp_c3: "M5Stamp C3 (初代)",
-      m5stamp_pico: "M5Stamp Pico"
+      m5stamp_pico: "M5Stamp Pico",
+      generic_esp32: "汎用 ESP32",
+      generic_esp32c3: "汎用 ESP32-C3",
+      generic_esp32s3: "汎用 ESP32-S3"
     };
 
     const BOOT_GUIDES = {
@@ -401,7 +424,10 @@
       m5atoms3: "M5AtomS3 で接続できない場合は、側面リセットボタンを長押し（緑LED点灯）してから USB-C 接続して実行してください。",
       m5stamp_c3u: "M5Stamp C3U で接続できない場合は、中央ボタン（G9）を押しながら USB-C を挿してダウンロードモードにして実行してください。",
       m5stamp_c3: "M5Stamp C3（初代）は通常そのまま USB-C 接続して「INSTALL」を押すだけで書き込めます。",
-      m5stamp_pico: "M5Stamp Pico は外付け USB-UART 変換器（3.3V）を G1/G3/GND/3V3 に接続し、G0 を GND に落として起動して書き込んでください。"
+      m5stamp_pico: "M5Stamp Pico は外付け USB-UART 変換器（3.3V）を G1/G3/GND/3V3 に接続し、G0 を GND に落として起動して書き込んでください。",
+      generic_esp32: "汎用 ESP32（DevKitC 等）は USB 接続して「INSTALL」を押してください。書き込めない場合は BOOT ボタン（G0）を押しながら実行してください。",
+      generic_esp32c3: "汎用 ESP32-C3（SuperMini / XIAO 等）で接続できない場合は、BOOT ボタン（G9）を押しながら USB-C を挿して書き込みモードにしてから実行してください（完了後は抜き差しで再起動）。",
+      generic_esp32s3: "汎用 ESP32-S3（DevKitC-1 等）で接続できない場合は、BOOT ボタン（G0）を押しながら USB-C を挿して書き込みモードにしてから実行してください（完了後は抜き差しで再起動）。"
     };
 
     const WIRING = {
@@ -460,6 +486,18 @@
       m5stamp_pico: [
         ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
         ["MOSI (SDI)", "G26"], ["DC (RS)", "G21"], ["CS", "G22"], ["RST", "G25"]
+      ],
+      generic_esp32: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G18"],
+        ["MOSI (SDI)", "G23"], ["DC (RS)", "G27"], ["CS", "G5"], ["RST", "G33"]
+      ],
+      generic_esp32c3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G4"],
+        ["MOSI (SDI)", "G6"], ["DC (RS)", "G5"], ["CS", "G7"], ["RST", "G3"]
+      ],
+      generic_esp32s3: [
+        ["VCC / LED", "3.3V"], ["GND", "GND"], ["SCK", "G12"],
+        ["MOSI (SDI)", "G11"], ["DC (RS)", "G13"], ["CS", "G10"], ["RST", "G14"]
       ]
     };
 

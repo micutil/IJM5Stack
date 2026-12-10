@@ -1,8 +1,8 @@
-# MicJack コマンドリファレンス（`IJM5Stack` 対応状況付き）
+# 📡 MicJack コマンドリファレンス（`IJM5Stack` 対応状況付き）
 
 元資料：[MicJack](https://github.com/micutil/MicJack) 同梱 `MJRefer.pdf` をベースに、**`IJM5Stack` 内蔵 MicJack での対応状況** を追記したリファレンスです。
 
-- **✅ 対応**: `IJM5Stack`（[ij_micjack.cpp](ichigojam_m5/src/ij_micjack.cpp)）でそのまま動作します
+- **✅ 対応**: `IJM5Stack`（[ij_micjack.cpp](ijm5stack/src/ij_micjack.cpp)）でそのまま動作します
 - **❌ 対象外 / 未対応**: 外付け ESP-WROOM-02 モジュール専用や IchigonQuest 専用などのため、`IJM5Stack` では対象外です（代替機能がある場合は注記）
 - **🆕 M5内蔵拡張**: `IJM5Stack` で追加・拡張したコマンドです
 
@@ -11,9 +11,9 @@
 
 ---
 
-## コマンド一覧（`IJM5Stack` 対応状況）
+## 📋 コマンド一覧（`IJM5Stack` 対応状況）
 
-### 1. Wi-Fi 接続・管理・本体情報
+### 1. 📶 Wi-Fi 接続・管理・本体情報
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ APC` / `TJ APC` / `FP APC`](#mj-apc--tj-apc--fp-apc) | Wi-Fi アクセスポイントに接続 | ✅ 対応（NVS 自動保存） |
@@ -36,7 +36,7 @@
 | [`MJ CONF`](#mj-conf) | 機種名・Wi-Fi・BLE・ピン設定を一覧表示 | 🆕✅ 対応 |
 | [`MJ RESET`](#mj-reset) | 前回の起動・リセット原因を表示 | 🆕✅ 対応 |
 
-### 2. HTTP / HTTPS 通信・Kidspod;
+### 2. 🌐 HTTP / HTTPS 通信・周辺機器拡張
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ GET`](#mj-get) | HTTP で GET 通信 | ✅ 対応 |
@@ -60,7 +60,7 @@
 | [`MJ QGKP` / `MJ QPKP` / `MJ QSEND`](#mj-qgkp--mj-qpkp--mj-qsend) | IchigonQuest 用取得・送信 | ❌ 対象外 |
 | [`MJ SPW`](#mj-spw) | GET 受信時の文字・改行送信遅延設定 | ✅ 対応 |
 
-### 3. サーバー・UDP
+### 3. 🖥️ サーバー・UDP・センサー／ピン設定
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ SVR` (`MJ SERVER`)](#mj-svr-mj-server) | 簡易 Web サーバーを起動（Port 80） | ✅ 対応 |
@@ -77,7 +77,7 @@
 | [`MJ UDP MSG`](#mj-udp-msg) | 最後のリモート IP/Port に UDP 送信 | ✅ 対応 |
 | [`MJ UDP`](#mj-udp) | 指定 IP/Port に UDP 送信 | ✅ 対応 |
 
-### 4. SPIFFS 保存・ファイル操作
+### 4. 💾 SPIFFS / microSD 保存・ファイル操作
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ SAVE`](#mj-save) | SPIFFS (`/files/`) にプログラム保存 | ✅ 対応 |
@@ -93,7 +93,7 @@
 | [`MJ SDWRITE`](#mj-sdwrite) | microSD へ 1 行テキスト追記 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
 | [`MJ SDREAD`](#mj-sdread) | microSD からテキスト読出 | 🆕✅ 対応（Core/Core2/CoreS3/Cardputer） |
 
-### 5. RTC / NTP 時刻同期・その他
+### 5. 🕒 RTC / NTP 時刻同期・その他
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ SETRTC`](#mj-setrtc) | タイムサーバーから時刻同期 | ✅ 対応 |
@@ -102,7 +102,7 @@
 | [`MJ SLEEP`](#mj-sleep) | ディープスリープ（`0`: 無期限、`1〜4000` 秒でタイマー復帰） | ✅ 対応 |
 | [`MJ PMODE` / `DWRT` / `DREAD` / `AWRT` / `AREAD`](#mj-pmode--dwrt--dread--awrt--aread) | ESP-WROOM-02 の GPIO 操作 | ❌ 対象外（本機 `OUT/IN/ANA/PWM` を使用） |
 
-### 6. Tello ドローン操作（`TJ` / `FP`）
+### 6. 🚁 Tello ドローン操作（`TJ` / `FP`）
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`TJ INIT` / `TJ START` / `FP INIT` / `FP START`](#tj-init--tj-start--fp-init--fp-start) | Tello 操作を開始（`192.168.10.1:8889`） | ✅ 対応 |
@@ -112,7 +112,7 @@
 | [`TJ Qxxx`](#tj-qxxx) | FP 準拠の Queue コマンド登録・実行 | ✅ 対応 |
 | [`TJ xxxx` / `TJ S xxxx` / `FP xxxx`](#tj-xxxx--tj-s-xxxx--fp-xxxx) | Tello コマンド / FP 短縮コマンド送信 | ✅ 対応 |
 
-### 7. BLE キーボード連携（`BJ`）🆕
+### 7. ⌨️ BLE キーボード連携（`BJ`）🆕
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`BJ` / `BJ STAT` (`STATUS` / `L`)](#bj--bj-stat) | BLE キーボード接続状態・保存先を確認 | 🆕✅ 対応 |
@@ -123,7 +123,7 @@
 
 ---
 
-## 各コマンド詳細
+## 📖 各コマンド詳細
 
 ### MJ APC / TJ APC / FP APC
 - **`IJM5Stack`**: ✅ 対応（接続成功時に SSID/パスワードを NVS に保存し、次回起動時に自動接続）

@@ -1,4 +1,4 @@
-# IJM5Stack サンプルプログラム集
+# 🎮 IJM5Stack サンプルプログラム集
 
 **IJM5Stack** でそのまま動かせる BASIC（IchigoJam BASIC 1.4 MIT版互換）のサンプル集です。  
 全機種で動く基本サンプルから、各機種の特徴（3ボタン・`M5.DISP 2`・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。
@@ -15,7 +15,7 @@ RUN                ' 実行する
 
 ---
 
-## 1. 全機種共通で使えるサンプル
+## 1. ✨ 全機種共通で使えるサンプル
 
 ### 1-1. ボタンで L チカ（動作確認用）
 - **名称**: ボタンで L チカ（動作確認用）
@@ -112,9 +112,9 @@ RUN                ' 実行する
 
 ---
 
-## 2. 機種の特徴を活かしたサンプル
+## 2. 🕹️ 機種の特徴を活かしたサンプル
 
-### 2-1. M5Stack Core 川下りゲーム
+### <img src="images/core-color-128.png" height="24" align="absmiddle" alt=""> 2-1. M5Stack Core 川下りゲーム
 - **名称**: M5Stack Core 川下りゲーム
 - **説明**: M5Stack Core / Core2 / CoreS3 の 3 ボタンと 32×24 画面表示を活かした定番の川下りゲームです。
 - **操作方法**: RUN 実行後、中央ボタン（BtnB）でスタート／ポーズ／リトライします。左ボタン（BtnA）または ← キーで左移動、右ボタン（BtnC）または → キーで右移動します。
@@ -262,7 +262,7 @@ RUN                ' 実行する
 230 GOTO 20
 ```
 
-### 2-5. M5Atom Matrix フルカラーランナー
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 2-5. M5Atom Matrix フルカラーランナー
 - **名称**: M5Atom Matrix フルカラーランナー
 - **説明**: M5Atom Matrix の 5×5 フルカラー LED を順番に点灯させて走らせるプログラムです。
 - **操作方法**: RUN で実行します。前面ボタン（BtnA）を押すたびに LED の色が緑→赤→青と切り替わります。
@@ -418,7 +418,7 @@ RUN                ' 実行する
 110 RETURN
 ```
 
-### 2-8. M5AtomS3 ジャンプ避けゲーム（16×16）
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 2-8. M5AtomS3 ジャンプ避けゲーム（16×16）
 - **名称**: M5AtomS3 ジャンプ避けゲーム（16×16）
 - **説明**: M5AtomS3 の 128×128 画面（M5.DISP 2 = 16×16 文字）と正面ボタンに合わせた 1 ボタン障害物避けゲームです。
 - **操作方法**: RUN で開始します。正面ボタン（BtnA）を押して障害物 # をジャンプで飛び越えてください。ゲームオーバー時はボタンを押すとリトライします。
@@ -444,7 +444,7 @@ RUN                ' 実行する
 230 WAIT 20:GOTO 10
 ```
 
-### 2-9. M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 2-9. M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）
 - **名称**: M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）
 - **説明**: M5.DISP 3（2倍拡大）の大きな文字で見やすく表示する 10.0 秒ぴったり止めチャレンジです。
 - **操作方法**: RUN 実行後、正面ボタン（BtnA）を押して計測スタートし、10.0 秒だと思ったタイミングで再度ボタンを押してストップします。
@@ -466,7 +466,7 @@ RUN                ' 実行する
 
 ---
 
-## 3. 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / BLE）を使ったサンプル
+## 3. 🌐 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / BLE）を使ったサンプル
 
 ### 3-1. ボタンで NTP 現在時刻を取得
 - **名称**: ボタンで NTP 現在時刻を取得
@@ -541,9 +541,9 @@ RUN                ' 実行する
 
 ---
 
-## 4. 機種ごとのハードウェア活用サンプル
+## 4. 🔧 機種ごとのハードウェア活用サンプル
 
-### 4-1. M5Atom Matrix 5×5 レインボーカラー
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4-1. M5Atom Matrix 5×5 レインボーカラー
 - **名称**: M5Atom Matrix 5×5 レインボーカラー
 - **説明**: M5Atom Matrix の前面 25 個のフルカラー LED をレインボー風にローテーション点灯させるデモです。
 - **操作方法**: RUN でアニメーションが開始します。前面ボタン（BtnA）を押すと全消灯して停止します。
@@ -565,7 +565,7 @@ RUN                ' 実行する
 130 FOR I=0 TO 74:[I]=0:NEXT:WS.LED 25
 ```
 
-### 4-2. M5Stack Core / Core2 / CoreS3 ハードデモ
+### <img src="images/core-color-128.png" height="24" align="absmiddle" alt=""> 4-2. M5Stack Core / Core2 / CoreS3 ハードデモ
 - **名称**: M5Stack Core / Core2 / CoreS3 ハードデモ
 - **説明**: 320×240 液晶表示（M5.DISP 2）と本体ボタン、仮想 LED、スピーカーを組み合わせた基本動作確認デモです。
 - **操作方法**: RUN で実行し、左ボタン（BtnA）を押している間ビープ音が鳴り、仮想 LED（赤）が点灯します。ESC キーで終了します。
@@ -581,7 +581,7 @@ RUN                ' 実行する
 70 WAIT 5:GOTO @LOOP
 ```
 
-### 4-3. M5StickC / Plus / StickS3 ミニモニター
+### <img src="images/stick-color-128.png" height="24" align="absmiddle" alt=""> 4-3. M5StickC / Plus / StickS3 ミニモニター
 - **名称**: M5StickC / Plus / StickS3 ミニモニター
 - **説明**: 小型液晶（135×240）で見やすい M5.DISP 2 表示を使い、ボタン状態とアナログ入力値（ANA(0)）をリアルタイム表示します。
 - **操作方法**: RUN でモニター表示を開始します。本体正面の「M5」ボタン（BtnA）を押すと数値変化と LED 点灯が確認できます。
@@ -597,7 +597,7 @@ RUN                ' 実行する
 70 WAIT 10:GOTO @LOOP
 ```
 
-### 4-4. M5AtomS3 / AtomS3R ビッグカウンター
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4-4. M5AtomS3 / AtomS3R ビッグカウンター
 - **名称**: M5AtomS3 / AtomS3R ビッグカウンター
 - **説明**: 0.85 インチ超小型液晶でもくっきり読める 2 倍拡大表示（M5.DISP 3）のデジタルカウンターです。
 - **操作方法**: RUN で起動し、液晶表面のボタン（BtnA）を押すたびにカウントが +1 されます。
@@ -612,7 +612,7 @@ RUN                ' 実行する
 60 WAIT 3:GOTO @LOOP
 ```
 
-### 4-5. M5Cardputer / Adv ミニピアノ
+### <img src="images/cardputer-color-128.png" height="24" align="absmiddle" alt=""> 4-5. M5Cardputer / Adv ミニピアノ
 - **名称**: M5Cardputer / Adv ミニピアノ
 - **説明**: 本体キーボードの数字キー 1〜8 でドレミファソラシドを演奏できるミニ電子ピアノです。
 - **操作方法**: RUN で起動後、キーボードの 1〜8 キーを押すと音階が鳴ります。ESC キーで終了します。
@@ -635,7 +635,7 @@ RUN                ' 実行する
 140 GOTO @LOOP
 ```
 
-### 4-6. M5StickC 系＋JoyC 視覚モニター
+### <img src="images/stick-color-128.png" height="24" align="absmiddle" alt=""> 4-6. M5StickC 系＋JoyC 視覚モニター
 - **名称**: M5StickC 系＋JoyC 視覚モニター
 - **説明**: M5StickC / Plus / Plus2 に JoyC HAT を装着した状態で、左右アナログスティックの動き（3×3 マップ＆0〜200 換算値＆方向テキスト）と押し込みボタン・M5 ボタンの状態をリアルタイム表示します。縦向き（9文字幅）でも画面ズレせずに表示できます。
 - **操作方法**: RUN で自動縦向き（MJ ROT 0）に切り替わって開始します。JoyC の左右スティックを倒す／押し込む、または M5 ボタンを押して各値の反応を確認できます。ESC キーで終了します。
@@ -674,7 +674,7 @@ RUN                ' 実行する
 380 RTN
 ```
 
-### 4-7. M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
+### <img src="images/stick-color-128.png" height="24" align="absmiddle" alt=""> 4-7. M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
 - **名称**: M5StickC 系＋JoyC スペースシューター (JOYC SHOT)
 - **説明**: JoyC の左右スティックとボタンを使って遊ぶ、M5StickC 縦画面（1K モード完全対応）向けの本格シューティングゲームです。隕石 # を撃ち落とすと +2 点（かわすと +1 点）、ボーナス星 $ を取ると +5 点になります。
 - **操作方法**: RUN で自動縦向き（MJ ROT 0）で起動し、スティック押し込みまたは M5 ボタンでスタートします。左スティックで自機 A を移動し、右スティックを倒すかボタンを押してレーザー | を発射します（10 @ARUN にして SAVE 0 すると電源オン自動起動で遊べます）。
@@ -826,7 +826,7 @@ NEW
 70 WAIT 5:GOTO @LOOP
 ```
 
-### 4-11. M5Stack FACES 4パネル別サンプル（QWERTY / GameBoy / 電卓 / ジョイスティック）
+### <img src="images/core-color-128.png" height="24" align="absmiddle" alt=""> 4-11. M5Stack FACES 4パネル別サンプル（QWERTY / GameBoy / 電卓 / ジョイスティック）
 
 #### ① FACES QWERTY キーボードテスト（`faces_kbd`）
 - **説明**: `?"MJ FACES KBD"` を有効にし、打った文字と文字コード（ASCII・矢印・BS・Enter 等）を画面に表示します。
@@ -980,7 +980,7 @@ NEW
 120 GOTO @LOOP
 ```
 
-### 4-13. ATOMIC GPS Base NMEA 生データモニター（`gps_mon`）
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4-13. ATOMIC GPS Base NMEA 生データモニター（`gps_mon`）
 - **名称**: ATOMIC GPS Base NMEA 生データモニター
 - **説明**: M5Atom Lite ＋ ATOMIC GPS Base（非 v2.0 系、`GPS TX → G22`）から届く生の NMEA-0183 センテンスを受信表示します。受信ごとに LED が青⇔シアンで切り替わり、`BTN()` 押下で `UART 0,0` を実行して綺麗に終了します。
 - **ダウンロード**: `?"MJ GSP gps_mon"`
@@ -996,7 +996,7 @@ NEW
 70 ?CHR$(K);:GOTO @LP
 ```
 
-### 4-14. ATOMIC GPS Base Google マップ座標モニター（`gps_map`）
+### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4-14. ATOMIC GPS Base Google マップ座標モニター（`gps_map`）
 - **名称**: ATOMIC GPS Base Google マップ座標モニター（5秒おき）
 - **説明**: M5Atom Lite ＋ ATOMIC GPS Base の `$GNRMC` を解析し、5 秒おきに測位状態（`A`/`V`）・JST 時刻・Google マップにそのまま貼り付けられる **10進数緯度経度（小数点以下6桁）** を表示します（LED は未測位 `V`=青 / 測位 `A`=緑、本体ボタンで停止）。
 - **ダウンロード**: `?"MJ GSP gps_map"`
