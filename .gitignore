@@ -1,8 +1,6 @@
 .DS_Store
 ichigojam_m5/build/
 ichigojam_m5/.pio/
-ijutilities_app/IchigoJam_App
-ijutilities_app/IchigoJam_App.exe
 *.o
 *.elf
 *.map

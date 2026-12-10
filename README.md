@@ -20,8 +20,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 - `IchigoJam_BASIC/`: IchigoJam BASIC 1.4 C99 コア（[IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm) 由来）
 - `console/`: コンソール向け共通ヘッダ
 - `ichigojam_m5/`: IJM5Stack 共通 Arduino / PlatformIO ファームウェア（`src/board_config.h` で各機種に対応）
-- `ijutilities_app/`: IJUtilities 連携用アプリ版ターゲット（macOS / Windows）
-- `release/`: 各ボード向けビルド済みバイナリ一式
+- `docs/`: Web インストーラ（`index.html`）、結合済みファームウェア（`firmware/`）、サンプル（`samples/`）、変換基板ガーバー（`pcb/`）
 
 > [!CAUTION]
 > **⚠️ 重要（破損注意）：GPIO・外部接続はすべて 3.3V 専用（5V 入力厳禁）**
