@@ -1,4 +1,4 @@
-# 💻 IJM5Stack 1.4 ローカル Web インストーラ
+# <img src="manuals/images/ijm5stack-icon-256.png" height="30" align="absmiddle" alt=""> IJM5Stack 1.4 ローカル Web インストーラ
 
 このフォルダ一式をそのまま展開し、お使いの OS に合わせて以下をダブルクリックしてください（Google Chrome または Microsoft Edge が必要です）。
 

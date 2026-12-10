@@ -1,4 +1,4 @@
-# 🍓 IJM5Stack
+# <picture><source media="(prefers-color-scheme: dark)" srcset="images/ijm5stack-logo-white-512.png"><img alt="IJM5Stack" src="images/ijm5stack-logo-512.png" height="60"></picture>
 
 M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボード向けの **IchigoJam BASIC 1.4（MIT ライセンス版）互換ファームウェア**（コミュニティによる非公式移植・拡張プロジェクト）です。
 

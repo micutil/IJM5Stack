@@ -1,4 +1,4 @@
-# 🎮 IJM5Stack サンプルプログラム集
+# <img src="images/ijm5stack-icon-256.png" height="32" align="absmiddle" alt=""> IJM5Stack サンプルプログラム集
 
 **IJM5Stack** でそのまま動かせる BASIC（IchigoJam BASIC 1.4 MIT版互換）のサンプル集です。  
 全機種で動く基本サンプルから、各機種の特徴（3ボタン・`M5.DISP 2`・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。

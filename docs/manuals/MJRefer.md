@@ -1,4 +1,4 @@
-# 📡 MicJack コマンドリファレンス（`IJM5Stack` 対応状況付き）
+# <img src="images/ijm5stack-icon-256.png" height="30" align="absmiddle" alt=""> MicJack コマンドリファレンス（`IJM5Stack` 対応状況付き）
 
 元資料：[MicJack](https://github.com/micutil/MicJack) 同梱 `MJRefer.pdf` をベースに、**`IJM5Stack` 内蔵 MicJack での対応状況** を追記したリファレンスです。
 

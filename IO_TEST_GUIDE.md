@@ -1,4 +1,4 @@
-# 🔌 IJM5Stack 外付けパーツ I/O テストガイド
+# <img src="images/ijm5stack-icon-256.png" height="28" align="absmiddle" alt=""> IJM5Stack 外付けパーツ I/O テストガイド
 
 外付けパーツ（ブザー、LED、スイッチ、可変抵抗、I2Cセンサー、外部UART等）を接続して確認するときのテスト手順とサンプルコード集です。
 

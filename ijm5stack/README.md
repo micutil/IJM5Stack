@@ -1,4 +1,4 @@
-# 🛠️ IJM5Stack (RISC-V / ESP32) 開発ベース
+# <img src="../images/ijm5stack-icon-256.png" height="28" align="absmiddle" alt=""> IJM5Stack (RISC-V / ESP32) 開発ベース
 
 M5Stack 社の RISC-V マイコン（M5Stamp C3U Mate）および ESP32 シリーズ（M5Stack / AtomS3 / Stamp S3 等）向け **IJM5Stack**（IchigoJam BASIC 1.4 MIT版互換）ファームウェアの開発プロジェクトです。
 
