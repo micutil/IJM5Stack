@@ -516,6 +516,7 @@ arduino-cli compile \
 
 ## 📄 ライセンス・商標（License / Trademarks）
 - **ファームウェア / ソースコード（MIT License）**: 本プロジェクト（**IJM5Stack**）のコア部分は [IchigoJam/ichigojam-firm](https://github.com/IchigoJam/ichigojam-firm)（`IchigoJam_BASIC/`）のライセンスを継承し、移植コード・ドキュメント・サンプル・変換基板データ一式を含め **MIT License** で無償公開しています（詳細は [LICENSE](LICENSE) を参照）。
+- **一部ソースコードの帰属・ライセンス注記（CC BY-NC-SA 4.0）**: `IchigoJam_BASIC/screen.h` の一部は、福野泰介氏（@taisukef, http://fukuno.jig.jp/）の `screen.c` 由来であり、[CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja) のもとで利用しています。
 - **内蔵機能・使用ライブラリ**: [MicJack](https://github.com/micutil/MicJack)（MIT）、M5Unified（MIT）、M5GFX / LovyanGFX（FreeBSD / MIT）、NimBLE-Arduino（Apache-2.0）、Arduino-ESP32（LGPL-2.1 / Apache-2.0）等は各作者・プロジェクトのライセンスに従います。
 - **ドキュメント・サンプル・変換基板データ**: 本リポジトリ内のドキュメント、サンプルプログラム、変換基板のガーバーデータ・配線図（`docs/pcb/`）も無償で自由に利用・改変・再配布いただけます（いずれも無保証・自己責任となります）。
 - **商標・非公式表記について（Trademarks）**:
