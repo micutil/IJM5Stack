@@ -2,6 +2,10 @@
 
 M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボード向けの **IchigoJam BASIC 1.4（MIT ライセンス版）互換ファームウェア**（コミュニティによる非公式移植・拡張プロジェクト）です。
 
+> [!TIP]
+> **🚀 Web インストーラ（ブラウザから書き込み）**: [https://micutil.github.io/IJM5Stack/](https://micutil.github.io/IJM5Stack/)
+> （Google Chrome / Microsoft Edge を使って、USB 接続した M5Stack / ESP32 へそのままファームウェアを書き込めます）
+
 本家互換の BASIC 命令セットに加え、**[MixJuice](http://mixjuice.shizentai.jp/) の機能をベースに、さらに多彩な機能を追加した進化版である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存、スマホ Web キーボード、BLE キーボード連携、Tello ドローン操作などが利用できます。
 
 <img src="images/IJM5Atom.jpg" alt="IJM5Stack 動作イメージ（M5Atom Lite ＋ 外付け 2.4インチ SPI 液晶 ＋ CardKB）" width="380">
