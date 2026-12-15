@@ -1109,6 +1109,224 @@ RUN                ' 実行する</code></pre>
 210 FOR I=X TO Z-3:?CHR$(PEEK(A+I));:NEXT:".";:R=PEEK(A+Z-2)*10+PEEK(A+Z-1)-528
 220 FOR I=1 TO 6:W=0:IF Z+I&lt;Y W=PEEK(A+Z+I)-48
 230 R=R*10+W:?R/60;:R=R%60:NEXT:RTN</code></pre>
+
+      <h3>4-15. 0.96&quot; 2色 OLED 6アプリ切替ランチャー（<code>oled_launcher</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED 6アプリ切替ランチャー（<code>oled_launcher</code>）</li>
+        <li><strong>説明</strong>: 汎用 ESP32 ＋ 0.96インチ 2色 OLED（SSD1306 / I2C <code>0x3C</code>）向けの自動起動ランチャー（<code>SAVE 0</code> 用）。起動時に保存済み Wi-Fi へ自動接続し、<code>BOOT</code> ボタン短押しで選択・長押しで Slot 1〜6 のアプリを <code>LRUN</code> します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_launcher"</code></li>
+      </ul>
+      <pre><code>NEW
+1 &#x27;ARUN
+2 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+3 ?&quot;MJ APC&quot;
+4 CLS:LC2,0:?&quot;2C LAUNCHER&quot;:LC1,1:?&quot;TAP:+ HOLD:GO&quot;
+5 LC1,2:?&quot;1.JUMP!&quot;:LC1,3:?&quot;2.STACK!&quot;:LC1,4:?&quot;3.UFO SHOT!&quot;
+6 LC1,5:?&quot;4.2C SLOT!&quot;:LC1,6:?&quot;5.WIFI CLOCK&quot;:LC1,7:?&quot;6.WEATHER&quot;
+7 S=1:GSB18:X=0:Y=2:C=62:GSB19
+9 IF !BTN() WAIT2:GOTO9
+10 T=0
+11 WAIT2:T=T+1:IF BTN()*(T&lt;20) GOTO11
+12 IF T&gt;=20 BEEP10,8:GOTO15
+13 BEEP20,2:X=0:Y=1+S:C=32:GSB19:S=S%6+1:Y=1+S:C=62:GSB19:GOTO9
+15 WAIT2:IF BTN() GOTO15
+16 LRUN S
+18 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB19:NEXT:NEXT:RTN
+19 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+20 POKE#700,#40:FORJ=0TO7:B=0
+21 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN</code></pre>
+      <h3>4-16. 0.96&quot; 2色 OLED 1ボタン・ジャンプゲーム（<code>oled_jump</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED 1ボタン・ジャンプゲーム（<code>oled_jump</code>）</li>
+        <li><strong>説明</strong>: 黄色エリアにスコア／ハイスコア、青色エリアにプレイ画面を配置したチラつき削減版ジャンプゲーム（Slot 1 用）。<code>BOOT</code> ボタンまたは <code>Space</code> で障害物を飛び越えます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_jump"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLV:H=0:FORI=9TO16:POKE#700+I,0:NEXT
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC5,0:?&quot;JUMP!&quot;:LC4,1:?&quot;HI:&quot;;H:LC4,4:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;S:0&quot;:LC2,5:?&quot;&gt;&quot;:LC0,1:?&quot;================&quot;:GSB400
+60 P=5:V=0:E=15:F=5:S=0:BEEP10,5
+70 Q=P:IF (P=5)*(BTN()+(INKEY()=32)) V=-2:BEEP20,3
+80 P=P+V:IF V&lt;0 V=V+1 ELSE IF P&lt;5 P=P+1
+90 IF P&gt;=5 P=5:V=0
+100 IF P&lt;&gt;Q X=2:Y=Q:C=32:GSB500:Y=P:C=62:GSB500
+110 E=E-1:IF E&lt;0 X=0:Y=F:C=32:GSB500:E=15:F=5-RND(2):S=S+10:LC2,0:?S:GSB600
+120 X=E:Y=F:C=42:W=17-(E=15)*8:GSB500:W=9
+130 IF E=2 AND P=F GOTO150
+140 WAIT3:GOTO70
+150 BEEP30,20:IF S&gt;H H=S
+160 LC5,3:?&quot;OVER!&quot;:LC4,5:?&quot;RETRY?&quot;:GSB400:WAIT20
+170 IF !BTN()*(INKEY()&lt;&gt;32) GOTO170
+180 GOTO30
+400 W=9:FORY=0TO7:FORX=0TO15:C=PEEK(#900+Y*32+X):GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,W):RTN
+600 FORX=2TO5:Y=0:C=PEEK(#900+X):GSB500:NEXT:RTN</code></pre>
+      <h3>4-17. 0.96&quot; 2色 OLED ブロック積みゲーム（<code>oled_stack</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED ブロック積みゲーム（<code>oled_stack</code>）</li>
+        <li><strong>説明</strong>: 左右に動くブロックを <code>BOOT</code> ボタンで止めて積み上げ、上の黄色エリア（<code>Y=1</code>）を目指すタイミングゲーム（Slot 2 用）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_stack"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLV
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC4,0:?&quot;2C STACK!&quot;:LC2,3:?&quot;GOAL:YELLOW!&quot;
+35 LC3,5:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;STACK!  LV:1&quot;:GSB400
+60 Y=7:L=5:W=6:V=1
+70 P=0:D=1:FORX=0TOW-1:C=35:GSB500:NEXT
+80 WAIT 4+Y
+90 IF BTN() OR INKEY()=32 GOTO120
+100 Q=P:P=P+D
+105 IF D&gt;0 X=Q:C=32:GSB500:X=P+W-1:C=35:GSB500
+110 IF D&lt;0 X=Q+W-1:C=32:GSB500:X=P:C=35:GSB500
+115 IF P&lt;=0 OR P+W&gt;=16 D=-D
+118 GOTO80
+120 BEEP15,5:IF Y&lt;7 W=W-ABS(P-L):IF P&gt;L L=P
+125 IF Y=7 L=P
+130 IF W&lt;=0 BEEP30,20:LC3,0:?&quot;GAME OVER!&quot;:GSB400:GOTO200
+140 FORX=0TO15:C=32+(X&gt;=L)*(X&lt;L+W)*3:GSB500:NEXT
+150 Y=Y-1:IF Y&gt;=1 GOTO70
+160 BEEP10,30:LC2,0:?&quot;CLEAR! W=&quot;;W:GSB400
+200 WAIT20:IF BTN() OR INKEY()=32 GOTO200
+210 IF !BTN()*(INKEY()&lt;&gt;32) GOTO210
+220 GOTO30
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,9):RTN</code></pre>
+      <h3>4-18. 0.96&quot; 2色 OLED UFO撃ちシューティング（<code>oled_ufo</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED UFO撃ちシューティング（<code>oled_ufo</code>）</li>
+        <li><strong>説明</strong>: 上の黄色エリアを飛ぶ UFO（<code>W</code>）を、下の青色エリアの砲台 <code>A</code> から <code>BOOT</code> ボタンで撃ち落とす 1 ボタンシューティング（Slot 3 用）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_ufo"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLV
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC3,0:?&quot;UFO SHOT!&quot;:LC4,3:?&quot;HIT UFO!&quot;:LC4,5:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;S:0&quot;:LC10,0:?&quot;L:5&quot;:LC7,7:?&quot;A&quot;:GSB400
+60 S=0:L=5:U=7:D=1:M=0:W=4:BEEP10,5
+80 WAIT W
+90 IF !M*(BTN()+(INKEY()=32)) M=6:X=7:Y=6:C=124:GSB500:BEEP25,2
+100 Q=U:U=U+D:X=Q:Y=1:C=32:GSB500:X=U:C=87:GSB500:IF U&lt;=0 OR U&gt;=15 D=-D
+120 IF !M GOTO80
+130 X=7:Y=M:C=32:GSB500:M=M-1
+140 IF M&gt;1 X=7:Y=M:C=124:GSB500:GOTO80
+150 M=0:IF U=7 GOTO170
+160 BEEP40,10:L=L-1:X=12:Y=0:C=48+L:GSB500:IF L GOTO80
+165 GOTO190
+170 BEEP10,8:S=S+10:IF W&gt;1 W=W-1
+175 LC2,0:?S:FORX=2TO5:Y=0:C=PEEK(#900+X):GSB500:NEXT:GOTO80
+190 BEEP30,20:LC5,3:?&quot;OVER!&quot;:LC4,5:?&quot;RETRY?&quot;:GSB400
+200 WAIT20:IF !BTN()*(INKEY()&lt;&gt;32) GOTO200
+210 GOTO30
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,9):RTN</code></pre>
+      <h3>4-19. 0.96&quot; 2色 OLED スロットマシン（<code>oled_slot</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED スロットマシン（<code>oled_slot</code>）</li>
+        <li><strong>説明</strong>: 3 つのリールを <code>BOOT</code> ボタンで順番に止めて揃えるスロットマシン（Slot 4 用）。<code>777</code> で +500 コイン！</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_slot"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLV:M=100:T=&quot;7$*#@&quot;
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+30 CLS:LC5,0:?&quot;C:&quot;;M:LC4,1:?&quot;777:500&quot;
+40 LC2,3:?&quot;[ ] [ ] [ ]&quot;:LC5,6:?&quot;PUSH!&quot;:GSB400
+60 WAIT10:IF BTN()+(INKEY()=32) GOTO60
+65 M=M-10:GSB600:R=0:BEEP10,3
+70 FORI=R TO 2:[I]=([I]+1)%5:X=3+I*4:Y=3:C=PEEK(T+[I]):GSB500:NEXT
+80 WAIT4:IF !BTN()*(INKEY()&lt;&gt;32) GOTO70
+90 BEEP20,4:R=R+1
+100 WAIT10:IF BTN()+(INKEY()=32) GOTO100
+110 IF R&lt;3 GOTO70
+120 W=([0]=[1] OR [1]=[2] OR [0]=[2])*20
+125 IF [0]=[1] AND [1]=[2] W=100+([0]=0)*400
+130 M=M+W:BEEP10+(W=0)*30,10
+140 LC3,5:IF W ?&quot;WIN+&quot;;W ELSE ?&quot;MISS!&quot;
+150 GSB600:IF M&lt;=0 LC3,5:?&quot;OVER!&quot;:M=100
+160 FORX=3TO10:Y=5:C=PEEK(#900+160+X):GSB500:NEXT
+170 IF !BTN()*(INKEY()&lt;&gt;32) GOTO170
+180 GOTO60
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN
+600 LC7,0:?M;&quot; &quot;:Y=0:FORX=7TO10:C=PEEK(#900+X):GSB500:NEXT:RTN</code></pre>
+      <h3>4-20. 0.96&quot; 2色 OLED Wi-Fi NTP 2倍角デジタル時計（<code>oled_clock</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED Wi-Fi NTP 2倍角デジタル時計（<code>oled_clock</code>）</li>
+        <li><strong>説明</strong>: MicJack の <code>MJ NTP</code> で時刻を取得し、黄色エリアに日付、青色エリアに 2 倍角（16×16 ドット）のデジタル時刻を表示する卓上時計（Slot 5 用）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_clock"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+20 CLS:LC1,0:?&quot;2C WIFI CLOCK&quot;:LC4,7:?&quot;BTN:SYNC&quot;
+30 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT
+40 FORI=0TO25:POKE#740+I,0:NEXT
+50 ?&quot;MJ NTP&quot;:N=0:T=0
+60 K=INKEY():IF K=0 WAIT1:T=T+1:IF T&lt;400 GOTO60 ELSE GOTO50
+70 IF K=39 N=0:GOTO60
+80 IF K=10 GOTO100
+90 IF N&lt;24 POKE#720+N,K:N=N+1
+95 GOTO60
+100 IF N&lt;19 GOTO150
+110 FORI=0TO9:C=PEEK(#720+I):IF C&lt;&gt;PEEK(#740+I) POKE#740+I,C:X=3+I:Y=1:GSB500
+120 NEXT
+130 FORI=0TO7:C=PEEK(#72B+I):IF C&lt;&gt;PEEK(#74B+I) POKE#74B+I,C:X=I:GSB600
+140 NEXT
+150 WAIT 45:IF BTN() BEEP20,4
+160 GOTO50
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN
+600 FORP=0TO1:POKE#700,0,#21,X*16,127,#22,4+P,4+P:Z=I2CW(60,#700,7)
+610 POKE#700,#40:FORJ=0TO7:B=0:FORK=0TO3:IFPEEK(C*8+P*4+K)&amp;(128&gt;&gt;J) B=B|(3&lt;&lt;(K*2))
+620 NEXT:POKE#701+J*2,B:POKE#702+J*2,B:NEXT:Z=I2CW(60,#700,17):NEXT:RTN</code></pre>
+      <h3>4-21. 0.96&quot; 2色 OLED ネット天気・気温モニター（<code>oled_weather</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: 0.96&quot; 2色 OLED ネット天気・気温モニター（<code>oled_weather</code>）</li>
+        <li><strong>説明</strong>: <code>MJ GET</code> で <code>wttr.in</code> から現在の地域・天気（半角カタカナ変換）・気温・湿度を取得して 2 色 OLED に表示します（Slot 6 用、<code>BOOT</code> ボタンで再取得）。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP oled_weather"</code></li>
+      </ul>
+      <pre><code>NEW
+1 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+2 CLS:LC3,0:?&quot;2C WEATHER&quot;:LC0,3:?&quot;WTH :WAIT&quot;:GSB18
+3 ?&quot;MJ GET wttr.in/?format=%l|%C|%t|%h&quot;
+4 T=0:N=0:Y=1:X=0:CLS:LC3,0:?&quot;2C WEATHER&quot;:LC4,7:?&quot;BTN:RE&quot;
+5 LC0,3:?&quot;WTH :&quot;:LC0,5:?&quot;TEMP:&quot;:LC0,6:?&quot;HUM :&quot;
+6 K=INKEY():IF K=0 WAIT1:T=T+1:IF T&lt;400 GOTO6 ELSE GOTO12
+7 IF K=10 GOTO12
+8 IF K&gt;127 GOTO6
+9 IF K=124 N=N+1:X=6*(N&gt;0):Y=1+(N=1)*2+(N=2)*4+(N=3)*5:GOTO6
+10 IF X&lt;16 POKE#900+Y*32+X,K:X=X+1
+11 T=0:GOTO6
+12 A=PEEK(#966):W=A*256+PEEK(#967):LC5,3:?&quot;           &quot;:LC6,3
+13 IF W=21365 OR W=17260 ?CHR$(202,218)
+14 IF A=79 OR A=80 OR W=17263 ?CHR$(184,211,216)
+15 IF A=82 OR A=68 OR W=21352 ?CHR$(177,210)
+16 IF W=21358 ?CHR$(213,183)
+17 GSB18:WAIT2:IF !BTN()*(INKEY()&lt;&gt;32) GOTO17 ELSE BEEP20,4:GOTO2
+18 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB19:NEXT:NEXT:RTN
+19 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+20 POKE#700,#40:FORJ=0TO7:B=0
+21 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN</code></pre>
     </div>
   </div>
 </body>

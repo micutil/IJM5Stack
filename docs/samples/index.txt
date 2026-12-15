@@ -43,4 +43,11 @@
 'i2c_scan     : I2C 接続デバイススキャン（MJ I2C SCAN）
 'gps_mon      : ATOMIC GPS Base NMEA 生データモニター（Atom Lite）
 'gps_map      : ATOMIC GPS Base Google マップ座標モニター（5秒おき）
+'oled_launcher: 0.96" 2色 OLED 6アプリ切替ランチャー（Slot 0 自動起動）
+'oled_jump    : 0.96" 2色 OLED 1ボタン・ジャンプゲーム（Slot 1）
+'oled_stack   : 0.96" 2色 OLED ブロック積みゲーム（Slot 2）
+'oled_ufo     : 0.96" 2色 OLED UFO撃ちシューティング（Slot 3）
+'oled_slot    : 0.96" 2色 OLED スロットマシン（Slot 4）
+'oled_clock   : 0.96" 2色 OLED Wi-Fi NTP 2倍角デジタル時計（Slot 5）
+'oled_weather : 0.96" 2色 OLED ネット天気・気温モニター（Slot 6）
 'USAGE: ?"MJ GSP <name>" (ex: ?"MJ GSP lchika")

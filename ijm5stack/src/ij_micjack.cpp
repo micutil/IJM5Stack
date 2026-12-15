@@ -1,6 +1,7 @@
 #include "ij_micjack.h"
 #include "ij_ble_kbd.h"
 #include "ij_web_assets.h"
+#include "ij_version.h"
 #include "board_config.h"
 #include <Arduino.h>
 #include <WiFi.h>
@@ -1673,7 +1674,7 @@ static void mj_handle_command(const String& cmd_raw) {
     bool conn = (WiFi.status() == WL_CONNECTED);
     String ip = conn ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
     String ssid = conn ? WiFi.SSID() : WiFi.softAPSSID();
-    mj_reply_comment(String("BOARD: ") + IJ_BOARD_NAME + " (IJM5Stack)");
+    mj_reply_comment(String("BOARD: ") + IJ_BOARD_NAME + " (IJM5Stack " IJM5_VER_STR ")");
     mj_reply_comment(String("WIFI: ") + (conn ? "CONNECTED" : "OFF/AP") + " SSID=" + ssid + " IP=" + ip);
     mj_reply_comment(String("BLE: ") + (ij_ble_kbd_is_connected() ? "CONNECTED" : "OFF"));
     char pbuf[128];
