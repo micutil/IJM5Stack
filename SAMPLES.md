@@ -1033,6 +1033,8 @@ NEW
 - **説明**: 汎用 ESP32 ＋ 0.96インチ 2色 OLED（SSD1306 / I2C `0x3C`）向けの自動起動ランチャー（`SAVE 0` 用）。起動時に保存済み Wi-Fi へ自動接続し、`BOOT` ボタン短押しで選択・長押しで Slot 1〜6 のアプリを `LRUN` します。
 - **ダウンロード**: `?"MJ GSP oled_launcher"`
 
+<img src="images/oled_launcher.jpeg" alt="0.96" 2色 OLED 6アプリ切替ランチャー" width="320">
+
 ```basic
 NEW
 1 'ARUN
@@ -1060,6 +1062,8 @@ NEW
 - **名称**: 0.96" 2色 OLED 1ボタン・ジャンプゲーム（`oled_jump`）
 - **説明**: 黄色エリアにスコア／ハイスコア、青色エリアにプレイ画面を配置したチラつき削減版ジャンプゲーム（Slot 1 用）。`BOOT` ボタンまたは `Space` で障害物を飛び越えます。
 - **ダウンロード**: `?"MJ GSP oled_jump"`
+
+<img src="images/oled_jump.png" alt="0.96" 2色 OLED 1ボタン・ジャンプゲーム" width="320">
 
 ```basic
 NEW
@@ -1093,6 +1097,8 @@ NEW
 - **名称**: 0.96" 2色 OLED ブロック積みゲーム（`oled_stack`）
 - **説明**: 左右に動くブロックを `BOOT` ボタンで止めて積み上げ、上の黄色エリア（`Y=1`）を目指すタイミングゲーム（Slot 2 用）。
 - **ダウンロード**: `?"MJ GSP oled_stack"`
+
+<img src="images/oled_stack.png" alt="0.96" 2色 OLED ブロック積みゲーム" width="320">
 
 ```basic
 NEW
@@ -1132,6 +1138,8 @@ NEW
 - **説明**: 上の黄色エリアを飛ぶ UFO（`W`）を、下の青色エリアの砲台 `A` から `BOOT` ボタンで撃ち落とす 1 ボタンシューティング（Slot 3 用）。
 - **ダウンロード**: `?"MJ GSP oled_ufo"`
 
+<img src="images/oled_ufo.png" alt="0.96" 2色 OLED UFO撃ちシューティング" width="320">
+
 ```basic
 NEW
 10 CLV
@@ -1165,6 +1173,8 @@ NEW
 - **名称**: 0.96" 2色 OLED スロットマシン（`oled_slot`）
 - **説明**: 3 つのリールを `BOOT` ボタンで順番に止めて揃えるスロットマシン（Slot 4 用）。`777` で +500 コイン！
 - **ダウンロード**: `?"MJ GSP oled_slot"`
+
+<img src="images/oled_slot.png" alt="0.96" 2色 OLED スロットマシン" width="320">
 
 ```basic
 NEW
@@ -1200,6 +1210,8 @@ NEW
 - **説明**: MicJack の `MJ NTP` で時刻を取得し、黄色エリアに日付、青色エリアに 2 倍角（16×16 ドット）のデジタル時刻を表示する卓上時計（Slot 5 用）。
 - **ダウンロード**: `?"MJ GSP oled_clock"`
 
+<img src="images/oled_clock.png" alt="0.96" 2色 OLED Wi-Fi NTP 2倍角デジタル時計" width="320">
+
 ```basic
 NEW
 10 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
@@ -1232,6 +1244,8 @@ NEW
 - **名称**: 0.96" 2色 OLED ネット天気・気温モニター（`oled_weather`）
 - **説明**: `MJ GET` で `wttr.in` から現在の地域・天気（半角カタカナ変換）・気温・湿度を取得して 2 色 OLED に表示します（Slot 6 用、`BOOT` ボタンで再取得）。
 - **ダウンロード**: `?"MJ GSP oled_weather"`
+
+<img src="images/oled_weather.png" alt="0.96" 2色 OLED ネット天気・気温モニター" width="320">
 
 ```basic
 NEW
