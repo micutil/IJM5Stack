@@ -1370,27 +1370,91 @@ RUN                ' 実行する</code></pre>
 370 D=4:IF ABS(X-25)&lt;=2-(Y-17)/2 D=2+(Y&gt;19)
 375 POKE #900+X+Y*32,D
 380 NEXT:NEXT:LC 2,2:?&quot;.   *   .&quot;:LC 5,6:?&quot;*&quot;:LC 10,4:?&quot;.&quot;:RTN</code></pre>
-      <h3>4-23. タッチパネルもぐら叩きゲーム（<code>touch_mogura</code>）</h3>
+      <h3>4-23. タッチパネル 3×3 穴あきモグラ＆爆弾叩き（<code>touch_mogura</code>）</h3>
       <ul>
-        <li><strong>名称</strong>: タッチパネルもぐら叩きゲーム（<code>touch_mogura</code>）</li>
+        <li><strong>名称</strong>: タッチパネル 3×3 穴あきモグラ＆爆弾叩き（<code>touch_mogura</code>）</li>
         <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
-        <li><strong>説明</strong>: 画面のあちこちに出現するもぐら（<code>@</code>）を、制限時間（30秒）内にタッチして叩くシンプルゲームです。上下左右 &plusmn;1 文字分の当たり判定があり、タッチペンでも指でもテンポよく遊べます。</li>
+        <li><strong>説明</strong>: 画面いっぱいに並んだ 3×3 の穴（土台グラデーション付き）から、宇宙人キャラと爆弾が飛び出します。キャラを叩くと <code>*HIT*</code>（+1点）、爆弾を叩くと <code>BOOM!</code>（-2点）になる見た目もゲーム性も豪華なモグラ叩きです。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_mogura"</code></li>
       </ul>
       <pre><code>NEW
-10 CLS:S=0:T=300:LC 7,10:?&quot;TOUCH MOGURA!&quot;:LC 6,12:?&quot;TOUCH TO START&quot;
+10 CLS:S=0:T=300:LC 4,8:?&quot;=== TOUCH MOGURA DX ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
 20 IF !ANA(10) WAIT 2:GOTO 20
-30 BEEP 20,5:WAIT 15:CLS
-40 X=RND(28)+2:Y=RND(18)+3:LC X,Y:?&quot;@&quot;;:W=22
-50 LC 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/10;&quot;  &quot;
-60 IF ANA(10) IF ABS(ANA(13)-X)&lt;=1&amp;&amp;ABS(ANA(14)-Y)&lt;=1 S=S+1:BEEP 10,3:GOTO 90
-70 WAIT 2:T=T-1:W=W-1:IF T&lt;=0 GOTO 100
-80 IF W&gt;0 GOTO 50
-90 LC X,Y:?&quot; &quot;;:IF T&gt;0 GOTO 40
-100 CLS:LC 9,10:?&quot;TIME UP!&quot;:LC 8,12:?&quot;SCORE: &quot;;S
-110 LC 6,14:?&quot;TOUCH TO RETRY&quot;:BEEP 30,10:WAIT 30
-120 IF !ANA(10) WAIT 2:GOTO 120
-130 GOTO 10</code></pre>
+30 BEEP 20,4:WAIT 15:CLS:GSB 200
+40 H=RND(9):X=5+(H%3)*10:Y=5+(H/3)*6:B=(RND(5)=0):C=236-B*3
+50 LC X-1,Y:?CHR$(32,C,32);:W=20
+60 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);&quot;   TIME:&quot;;DEC$(T/10,2);&quot;  &quot;
+70 IF ANA(10) IF ABS(ANA(13)-X)&lt;=3&amp;&amp;ABS(ANA(14)-Y)&lt;=2 GOTO 110
+80 WAIT 2:T=T-1:W=W-1:IF T&lt;=0 GOTO 150
+90 IF W&gt;0 GOTO 60
+100 LC X-1,Y:?&quot;   &quot;;:IF T&gt;0 GOTO 40
+110 IF B S=S-(S&gt;1)*2:LC X-2,Y:?&quot;BOOM!&quot;:BEEP 50,12 ELSE S=S+1:LC X-2,Y:?&quot;*HIT*&quot;:BEEP 10,3
+120 WAIT 6:LC X-2,Y:?&quot;     &quot;;:GOTO 40
+150 CLS:LC 10,9:?&quot;TIME UP!&quot;:LC 9,11:?&quot;SCORE: &quot;;S
+160 LC 7,14:?&quot;TOUCH TO RETRY&quot;:BEEP 30,10:WAIT 30
+170 IF !ANA(10) WAIT 2:GOTO 170
+180 GOTO 10
+200 FOR I=0 TO 8:X=5+(I%3)*10:Y=5+(I/3)*6
+210 LC X-3,Y-1:?&quot; .---. &quot;:LC X-3,Y:?&quot;|     |&quot;:LC X-3,Y+1:?&quot;&#x27;-----&#x27;&quot;
+220 FOR K=X-3 TO X+3:POKE #900+K+(Y+2)*32,3:NEXT:NEXT:RTN</code></pre>
+      <h3>4-24. タッチパネル白鍵8本・黒鍵5本ピアノ（<code>touch_piano</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: タッチパネル白鍵8本・黒鍵5本ピアノ（<code>touch_piano</code>）</li>
+        <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+        <li><strong>説明</strong>: 画面いっぱいに白鍵 8 本（<code>C〜C</code>）と黒鍵 5 本（<code>C#, D#, F#, G#, A#</code>）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って <code>BEEP</code> で音程を鳴らせるタッチピアノです。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_piano"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLS:LC 6,1:?&quot;=== TOUCH PIANO ===&quot;:GSB 200:O=-1
+20 IF !ANA(10) IF O&gt;=0 K=O:O=-1:GSB 300
+30 IF !ANA(10) WAIT 1:GOTO 20
+40 X=ANA(13):Y=ANA(14):IF Y&lt;4 GOTO 20
+50 K=X/4:IF Y&lt;13 GSB 150
+60 IF K&lt;&gt;O IF O&gt;=0 T=K:K=O:O=-1:GSB 300:K=T
+70 IF K&lt;&gt;O O=K:GSB 300
+80 P=PEEK(#700+K):BEEP P,3:WAIT 2:GOTO 20
+150 FOR I=0 TO 4:Z=(I&gt;1)+I:IF ABS(X-(Z*4+3))&lt;=1 K=8+I
+160 NEXT:RTN
+200 FOR I=0 TO 12:POKE #700+I,24-I-(I&lt;3)-(I&lt;7):NEXT
+210 O=-1:FOR K=0 TO 7:GSB 300:NEXT
+220 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:GSB 320:NEXT:RTN
+300 IF K&gt;7 I=K-8:Z=(I&gt;1)+I:C=4-(O=K)*2:GSB 320:RTN
+310 C=2-(O=K):FOR Y=4 TO 22:FOR X=K*4 TO K*4+2:POKE #900+X+Y*32,C:NEXT:NEXT
+315 LC K*4+1,21:?CHR$(65+(K+2)%7);:IF O=K RTN
+318 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:IF Z=K OR Z+1=K GSB 320
+319 NEXT:RTN
+320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN</code></pre>
+      <h3>4-25. タッチパネル流星迎撃ミサイル防衛（<code>touch_defense</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: タッチパネル流星迎撃ミサイル防衛（<code>touch_defense</code>）</li>
+        <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+        <li><strong>説明</strong>: 画面下部にグラデーションの地面と 5 つの街（<code>###</code>）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（<code>*</code> 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_defense"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLS:S=0:L=5:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
+40 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,4);&quot;   CITY:&quot;;L;&quot;  &quot;
+50 IF ANA(10) GSB 150
+60 FOR I=0 TO 3:LC [I],[I+4]:?&quot; &quot;;:[I+4]=[I+4]+1
+70 [I]=[I]+[I+8]:IF [I]&lt;1 OR [I]&gt;30 [I+8]=-[I+8]:[I]=[I]+[I+8]
+80 IF [I+4]&gt;=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
+90 NEXT:IF L&lt;=0 GOTO 400
+100 WAIT 4:GOTO 40
+150 TX=ANA(13):TY=ANA(14):IF TY&lt;1 OR TY&gt;20 RTN
+160 LC TX,TY:?&quot;*&quot;;:BEEP 15,2
+170 FOR J=0 TO 3:IF ABS(TX-[J])&lt;=2&amp;&amp;ABS(TY-[J+4])&lt;=2 S=S+10:LC [J],[J+4]:?&quot; &quot;;:I=J:GSB 200:BEEP 8,3
+180 NEXT:WAIT 2:LC TX,TY:?&quot; &quot;;:RTN
+200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
+250 C=([I]-1)/6:IF C&gt;=0&amp;&amp;C&lt;5 IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?&quot;   &quot;:BEEP 50,10
+260 GSB 200:RTN
+300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
+310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN
+400 CLS:LC 10,9:?&quot;GAME OVER&quot;:LC 9,11:?&quot;SCORE: &quot;;S
+410 LC 7,14:?&quot;TOUCH TO RETRY&quot;:BEEP 40,12:WAIT 30
+420 IF !ANA(10) WAIT 2:GOTO 420
+430 GOTO 10</code></pre>
     </div>
   </div>
 </body>

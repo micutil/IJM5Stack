@@ -1311,25 +1311,93 @@ NEW
 380 NEXT:NEXT:LC 2,2:?".   *   .":LC 5,6:?"*":LC 10,4:?".":RTN
 ```
 
-### 4-23. タッチパネルもぐら叩きゲーム（`touch_mogura`）
-- **名称**: タッチパネルもぐら叩きゲーム（`touch_mogura`）
+### 4-23. タッチパネル 3×3 穴あきモグラ＆爆弾叩き（`touch_mogura`）
+- **名称**: タッチパネル 3×3 穴あきモグラ＆爆弾叩き（`touch_mogura`）
 - **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
-- **説明**: 画面のあちこちに出現するもぐら（`@`）を、制限時間（30秒）内にタッチして叩くシンプルゲームです。上下左右 ±1 文字分の当たり判定があり、タッチペンでも指でもテンポよく遊べます。
+- **説明**: 画面いっぱいに並んだ 3×3 の穴（土台グラデーション付き）から、宇宙人キャラと爆弾が飛び出します。キャラを叩くと `*HIT*`（+1点）、爆弾を叩くと `BOOM!`（-2点）になる見た目もゲーム性も豪華なモグラ叩きです。
 - **ダウンロード**: `?"MJ GSP touch_mogura"`
 
 ```basic
 NEW
-10 CLS:S=0:T=300:LC 7,10:?"TOUCH MOGURA!":LC 6,12:?"TOUCH TO START"
+10 CLS:S=0:T=300:LC 4,8:?"=== TOUCH MOGURA DX ===":LC 8,12:?"TOUCH TO START"
 20 IF !ANA(10) WAIT 2:GOTO 20
-30 BEEP 20,5:WAIT 15:CLS
-40 X=RND(28)+2:Y=RND(18)+3:LC X,Y:?"@";:W=22
-50 LC 0,0:?"SCORE:";S;"  TIME:";T/10;"  "
-60 IF ANA(10) IF ABS(ANA(13)-X)<=1&&ABS(ANA(14)-Y)<=1 S=S+1:BEEP 10,3:GOTO 90
-70 WAIT 2:T=T-1:W=W-1:IF T<=0 GOTO 100
-80 IF W>0 GOTO 50
-90 LC X,Y:?" ";:IF T>0 GOTO 40
-100 CLS:LC 9,10:?"TIME UP!":LC 8,12:?"SCORE: ";S
-110 LC 6,14:?"TOUCH TO RETRY":BEEP 30,10:WAIT 30
-120 IF !ANA(10) WAIT 2:GOTO 120
-130 GOTO 10
+30 BEEP 20,4:WAIT 15:CLS:GSB 200
+40 H=RND(9):X=5+(H%3)*10:Y=5+(H/3)*6:B=(RND(5)=0):C=236-B*3
+50 LC X-1,Y:?CHR$(32,C,32);:W=20
+60 LC 0,0:?"SCORE:";DEC$(S,3);"   TIME:";DEC$(T/10,2);"  "
+70 IF ANA(10) IF ABS(ANA(13)-X)<=3&&ABS(ANA(14)-Y)<=2 GOTO 110
+80 WAIT 2:T=T-1:W=W-1:IF T<=0 GOTO 150
+90 IF W>0 GOTO 60
+100 LC X-1,Y:?"   ";:IF T>0 GOTO 40
+110 IF B S=S-(S>1)*2:LC X-2,Y:?"BOOM!":BEEP 50,12 ELSE S=S+1:LC X-2,Y:?"*HIT*":BEEP 10,3
+120 WAIT 6:LC X-2,Y:?"     ";:GOTO 40
+150 CLS:LC 10,9:?"TIME UP!":LC 9,11:?"SCORE: ";S
+160 LC 7,14:?"TOUCH TO RETRY":BEEP 30,10:WAIT 30
+170 IF !ANA(10) WAIT 2:GOTO 170
+180 GOTO 10
+200 FOR I=0 TO 8:X=5+(I%3)*10:Y=5+(I/3)*6
+210 LC X-3,Y-1:?" .---. ":LC X-3,Y:?"|     |":LC X-3,Y+1:?"'-----'"
+220 FOR K=X-3 TO X+3:POKE #900+K+(Y+2)*32,3:NEXT:NEXT:RTN
+```
+
+### 4-24. タッチパネル白鍵8本・黒鍵5本ピアノ（`touch_piano`）
+- **名称**: タッチパネル白鍵8本・黒鍵5本ピアノ（`touch_piano`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: 画面いっぱいに白鍵 8 本（`C〜C`）と黒鍵 5 本（`C#, D#, F#, G#, A#`）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って `BEEP` で音程を鳴らせるタッチピアノです。
+- **ダウンロード**: `?"MJ GSP touch_piano"`
+
+```basic
+NEW
+10 CLS:LC 6,1:?"=== TOUCH PIANO ===":GSB 200:O=-1
+20 IF !ANA(10) IF O>=0 K=O:O=-1:GSB 300
+30 IF !ANA(10) WAIT 1:GOTO 20
+40 X=ANA(13):Y=ANA(14):IF Y<4 GOTO 20
+50 K=X/4:IF Y<13 GSB 150
+60 IF K<>O IF O>=0 T=K:K=O:O=-1:GSB 300:K=T
+70 IF K<>O O=K:GSB 300
+80 P=PEEK(#700+K):BEEP P,3:WAIT 2:GOTO 20
+150 FOR I=0 TO 4:Z=(I>1)+I:IF ABS(X-(Z*4+3))<=1 K=8+I
+160 NEXT:RTN
+200 FOR I=0 TO 12:POKE #700+I,24-I-(I<3)-(I<7):NEXT
+210 O=-1:FOR K=0 TO 7:GSB 300:NEXT
+220 FOR I=0 TO 4:Z=(I>1)+I:C=4:GSB 320:NEXT:RTN
+300 IF K>7 I=K-8:Z=(I>1)+I:C=4-(O=K)*2:GSB 320:RTN
+310 C=2-(O=K):FOR Y=4 TO 22:FOR X=K*4 TO K*4+2:POKE #900+X+Y*32,C:NEXT:NEXT
+315 LC K*4+1,21:?CHR$(65+(K+2)%7);:IF O=K RTN
+318 FOR I=0 TO 4:Z=(I>1)+I:C=4:IF Z=K OR Z+1=K GSB 320
+319 NEXT:RTN
+320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN
+```
+
+### 4-25. タッチパネル流星迎撃ミサイル防衛（`touch_defense`）
+- **名称**: タッチパネル流星迎撃ミサイル防衛（`touch_defense`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: 画面下部にグラデーションの地面と 5 つの街（`###`）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（`*` 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。
+- **ダウンロード**: `?"MJ GSP touch_defense"`
+
+```basic
+NEW
+10 CLS:S=0:L=5:LC 4,8:?"=== TOUCH DEFENSE ===":LC 8,12:?"TOUCH TO START"
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
+40 LC 0,0:?"SCORE:";DEC$(S,4);"   CITY:";L;"  "
+50 IF ANA(10) GSB 150
+60 FOR I=0 TO 3:LC [I],[I+4]:?" ";:[I+4]=[I+4]+1
+70 [I]=[I]+[I+8]:IF [I]<1 OR [I]>30 [I+8]=-[I+8]:[I]=[I]+[I+8]
+80 IF [I+4]>=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
+90 NEXT:IF L<=0 GOTO 400
+100 WAIT 4:GOTO 40
+150 TX=ANA(13):TY=ANA(14):IF TY<1 OR TY>20 RTN
+160 LC TX,TY:?"*";:BEEP 15,2
+170 FOR J=0 TO 3:IF ABS(TX-[J])<=2&&ABS(TY-[J+4])<=2 S=S+10:LC [J],[J+4]:?" ";:I=J:GSB 200:BEEP 8,3
+180 NEXT:WAIT 2:LC TX,TY:?" ";:RTN
+200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
+250 C=([I]-1)/6:IF C>=0&&C<5 IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?"   ":BEEP 50,10
+260 GSB 200:RTN
+300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
+310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?"###";:NEXT:RTN
+400 CLS:LC 10,9:?"GAME OVER":LC 9,11:?"SCORE: ";S
+410 LC 7,14:?"TOUCH TO RETRY":BEEP 40,12:WAIT 30
+420 IF !ANA(10) WAIT 2:GOTO 420
+430 GOTO 10
 ```
