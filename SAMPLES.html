@@ -1344,6 +1344,7 @@ RUN                ' 実行する</code></pre>
         <li><strong>説明</strong>: <code>ANA(10)</code>（押下判定）と <code>ANA(13), ANA(14)</code>（画面の文字座標）を使って、画面上をタッチペンや指でなぞってお絵描きできるツールです。IchigoJam フォントのグラデーションブロック（文字コード <code>1</code>=100%白、<code>2</code>=75%、<code>3</code>=50%、<code>4</code>=25%、<code>[ERS]</code>=黒/消去）を画面下のパレットからタッチで切り替えられます（<code>POKE #900+...</code> で描画するため右端・右下でもスクロールしません）。起動時はグラデーションを活かした「月夜と富士山と海」を描画します。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_paint"</code></li>
       </ul>
+      <p><img src="images/touch_paint.png" alt="タッチパネルお絵描きツール" style="max-width:200px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
       <pre><code>NEW
 10 CLS:P=1:GSB 300:GSB 200
 20 IF BTN() LRUN 0
@@ -1378,6 +1379,7 @@ RUN                ' 実行する</code></pre>
         <li><strong>説明</strong>: 画面いっぱいに並んだ 3×3 の穴（土台グラデーション付き）から、宇宙人キャラと爆弾が飛び出します。キャラを叩くと <code>*HIT*</code>（+1点）、爆弾を叩くと <code>BOOM!</code>（-2点）になる見た目もゲーム性も豪華なモグラ叩きです。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_mogura"</code></li>
       </ul>
+      <p><img src="images/touch_mogura.png" alt="タッチパネル 3×3 穴あきモグラ＆爆弾叩き" style="max-width:200px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
       <pre><code>NEW
 10 CLS:S=0:T=300:LC 4,8:?&quot;=== TOUCH MOGURA DX ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
 20 IF BTN() LRUN 0
@@ -1408,6 +1410,7 @@ RUN                ' 実行する</code></pre>
 - <strong>説明</strong>: 画面いっぱいに白鍵 8 本（<code>C〜C</code>）と黒鍵 5 本（<code>C#, D#, F#, G#, A#</code>）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って <code>PLAY</code>（MML）で正確な12音階を鳴らせるタッチピアノです。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_piano"</code></li>
       </ul>
+      <p><img src="images/touch_piano.png" alt="タッチパネル白鍵8本・黒鍵5本ピアノ" style="max-width:200px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
       <pre><code>NEW
 10 CLS:PLAY&quot;T180L8O4&quot;:LC 10,1:?&quot;TOUCH PIANO&quot;:LC 29,0:?&quot;[X]&quot;:GSB 200
 20 IF !ANA(10) IF O&gt;=0 K=O:O=-1:GSB 300
@@ -1449,6 +1452,7 @@ RUN                ' 実行する</code></pre>
         <li><strong>説明</strong>: 画面下部にグラデーションの地面と 5 つの街（<code>###</code>）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（<code>*</code> 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_defense"</code></li>
       </ul>
+      <p><img src="images/touch_defense.png" alt="タッチパネル流星迎撃ミサイル防衛" style="max-width:200px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
       <pre><code>NEW
 10 CLS:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:IF S LC 9,10:?&quot;SCORE: &quot;;S
 15 S=0:L=5:LC 8,12:?&quot;TOUCH TO START&quot;
@@ -1480,6 +1484,7 @@ RUN                ' 実行する</code></pre>
         <li><strong>説明</strong>: Slot 0 に保存（<code>SAVE 0</code>）しておくと <code>1 'ARUN</code> により電源オンで自動起動し、画面の 4 つの立体タッチボタンから Slot 1〜4（1:<code>touch_paint</code> / 2:<code>touch_mogura</code> / 3:<code>touch_piano</code> / 4:<code>touch_defense</code>）をワンタッチで起動できるランチャーです。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_launcher"</code></li>
       </ul>
+      <p><img src="images/touch_launcher.png" alt="タッチパネル 4 アプリ切替ランチャー" style="max-width:200px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px;margin:8px 0;" /></p>
       <pre><code>NEW
 1 &#x27;ARUN
 10 CLS:LC 4,1:?&quot;=== TOUCH LAUNCHER ===&quot;:GSB 200

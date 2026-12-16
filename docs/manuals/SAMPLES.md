@@ -1282,6 +1282,8 @@ NEW
 - **説明**: `ANA(10)`（押下判定）と `ANA(13), ANA(14)`（画面の文字座標）を使って、画面上をタッチペンや指でなぞってお絵描きできるツールです。IchigoJam フォントのグラデーションブロック（文字コード `1`=100%白、`2`=75%、`3`=50%、`4`=25%、`[ERS]`=黒/消去）を画面下のパレットからタッチで切り替えられます（`POKE #900+...` で描画するため右端・右下でもスクロールしません）。
 - **ダウンロード**: `?"MJ GSP touch_paint"`
 
+<img src="images/touch_paint.png" alt="タッチパネルお絵描きツール" width="200">
+
 ```basic
 NEW
 10 CLS:P=1:GSB 300:GSB 200
@@ -1318,6 +1320,8 @@ NEW
 - **説明**: 画面いっぱいに並んだ 3×3 の穴（土台グラデーション付き）から、宇宙人キャラと爆弾が飛び出します。キャラを叩くと `*HIT*`（+1点）、爆弾を叩くと `BOOM!`（-2点）になる見た目もゲーム性も豪華なモグラ叩きです。
 - **ダウンロード**: `?"MJ GSP touch_mogura"`
 
+<img src="images/touch_mogura.png" alt="タッチパネル 3×3 穴あきモグラ＆爆弾叩き" width="200">
+
 ```basic
 NEW
 10 CLS:S=0:T=300:LC 4,8:?"=== TOUCH MOGURA DX ===":LC 8,12:?"TOUCH TO START"
@@ -1349,6 +1353,8 @@ NEW
 - **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
 - **説明**: 画面いっぱいに白鍵 8 本（`C〜C`）と黒鍵 5 本（`C#, D#, F#, G#, A#`）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って `PLAY`（MML）で正確な12音階を鳴らせるタッチピアノです。
 - **ダウンロード**: `?"MJ GSP touch_piano"`
+
+<img src="images/touch_piano.png" alt="タッチパネル白鍵8本・黒鍵5本ピアノ" width="200">
 
 ```basic
 NEW
@@ -1393,6 +1399,8 @@ NEW
 - **説明**: 画面下部にグラデーションの地面と 5 つの街（`###`）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（`*` 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。
 - **ダウンロード**: `?"MJ GSP touch_defense"`
 
+<img src="images/touch_defense.png" alt="タッチパネル流星迎撃ミサイル防衛" width="200">
+
 ```basic
 NEW
 10 CLS:LC 4,8:?"=== TOUCH DEFENSE ===":IF S LC 9,10:?"SCORE: ";S
@@ -1425,6 +1433,8 @@ NEW
 - **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
 - **説明**: Slot 0 に保存（`SAVE 0`）しておくと `1 'ARUN` により電源オンで自動起動し、画面の 4 つの立体タッチボタンから Slot 1〜4（1:`touch_paint` / 2:`touch_mogura` / 3:`touch_piano` / 4:`touch_defense`）をワンタッチで起動できるランチャーです。
 - **ダウンロード**: `?"MJ GSP touch_launcher"`
+
+<img src="images/touch_launcher.png" alt="タッチパネル 4 アプリ切替ランチャー" width="200">
 
 ```basic
 NEW
