@@ -801,16 +801,19 @@ RUN                ' 実行する</code></pre>
 180 LC X,Y:?&quot;*&quot;;:LED 1:LC 0,6:?&quot;GAME OVER&quot;:LC 0,9:?&quot;PUSH BTN&quot;:WAIT 15:LED 0:GOTO 45</code></pre>
     </div>
     <div class="sample-card">
-      <h3>4-8. 外付け SPI 液晶 3 種切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code>）</h3>
+      <h3>4-8. 外付け SPI 液晶切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code> / <code>ST7789</code>）</h3>
       <ul class="meta">
         <li><strong>名称</strong>: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）</li>
-        <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式）を切り替えます。</li>
+        <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式・反転）を切り替えます。</li>
         <li><strong>操作方法</strong>: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は <code>M5.DISP 2</code> で全画面表示できます）。</li>
         <li><strong>ダウンロード</strong>: ダイレクトコマンドのためダウンロード不要</li>
       </ul>
       <pre><code>?"MJ EXTLCD 0   ' ILI9341 (320x240)
 ?"MJ EXTLCD 1   ' ST7796  (480x320)
-?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)</code></pre>
+?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)
+?"MJ EXTLCD 3   ' ST7789  (240x320)
+?"MJ EXTLCD 4   ' ST7789  (240x320, 色反転パネル用)
+?"MJ EXTLCD 5   ' ST7796  (480x320, 色反転パネル用)</code></pre>
     </div>
     <div class="sample-card">
       <h3>4-9. 赤外線リモコン送受信（<code>MJ IR</code> / NEC・AEHA・SONY・学習再生）</h3>
@@ -1334,6 +1337,60 @@ RUN                ' 実行する</code></pre>
 20 POKE#700,#40:FORJ=0TO7:B=0
 21 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
 22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN</code></pre>
+      <h3>4-22. タッチパネルお絵描きツール（<code>touch_paint</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: タッチパネルお絵描きツール（<code>touch_paint</code>）</li>
+        <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+        <li><strong>説明</strong>: <code>ANA(10)</code>（押下判定）と <code>ANA(13), ANA(14)</code>（画面の文字座標）を使って、画面上をタッチペンや指でなぞってお絵描きできるツールです。IchigoJam フォントのグラデーションブロック（文字コード <code>1</code>=100%白、<code>2</code>=75%、<code>3</code>=50%、<code>4</code>=25%、<code>[ERS]</code>=黒/消去）を画面下のパレットからタッチで切り替えられます（<code>POKE #900+...</code> で描画するため右端・右下でもスクロールしません）。起動時はグラデーションを活かした「月夜と富士山と海」を描画します。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_paint"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLS:P=1:GSB 300:GSB 200
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14)
+40 IF Y=23 GSB 100:GOTO 20
+50 POKE #900+X+Y*32,P:WAIT 1:GOTO 20
+100 IF X&lt;5 CLS:GSB 200:BEEP 10,3:WAIT 15:RTN
+110 IF X&gt;=6&amp;&amp;X&lt;9 P=1:BEEP 20,2
+120 IF X&gt;=10&amp;&amp;X&lt;13 P=2:BEEP 20,2
+130 IF X&gt;=14&amp;&amp;X&lt;17 P=3:BEEP 20,2
+140 IF X&gt;=18&amp;&amp;X&lt;21 P=4:BEEP 20,2
+150 IF X&gt;=22&amp;&amp;X&lt;27 P=32:BEEP 15,2
+160 GSB 200:WAIT 10:RTN
+200 LC 0,23:?&quot;[CLR] [ ] [ ] [ ] [ ] [ERS] P: &quot;;
+210 FOR I=1 TO 4:POKE #900+23*32+3+I*4,I:NEXT
+220 POKE #900+23*32+30,P:RTN
+300 FOR Y=12 TO 19:W=Y-12
+310 FOR X=8-W TO 10+W:D=(Y&gt;14)+(Y&gt;16)+(Y&gt;18)+1
+320 POKE #900+X+Y*32,D:NEXT:NEXT
+330 FOR Y=3 TO 7:FOR X=23 TO 27
+340 R=ABS(X-25)+ABS(Y-5):IF R&lt;=2 POKE #900+X+Y*32,(R=2)*2+1
+350 NEXT:NEXT
+360 FOR Y=17 TO 21:FOR X=0 TO 31:IF Y&lt;20&amp;&amp;X&lt;18 GOTO 380
+370 D=4:IF ABS(X-25)&lt;=2-(Y-17)/2 D=2+(Y&gt;19)
+375 POKE #900+X+Y*32,D
+380 NEXT:NEXT:LC 2,2:?&quot;.   *   .&quot;:LC 5,6:?&quot;*&quot;:LC 10,4:?&quot;.&quot;:RTN</code></pre>
+      <h3>4-23. タッチパネルもぐら叩きゲーム（<code>touch_mogura</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: タッチパネルもぐら叩きゲーム（<code>touch_mogura</code>）</li>
+        <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+        <li><strong>説明</strong>: 画面のあちこちに出現するもぐら（<code>@</code>）を、制限時間（30秒）内にタッチして叩くシンプルゲームです。上下左右 &plusmn;1 文字分の当たり判定があり、タッチペンでも指でもテンポよく遊べます。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_mogura"</code></li>
+      </ul>
+      <pre><code>NEW
+10 CLS:S=0:T=300:LC 7,10:?&quot;TOUCH MOGURA!&quot;:LC 6,12:?&quot;TOUCH TO START&quot;
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,5:WAIT 15:CLS
+40 X=RND(28)+2:Y=RND(18)+3:LC X,Y:?&quot;@&quot;;:W=22
+50 LC 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/10;&quot;  &quot;
+60 IF ANA(10) IF ABS(ANA(13)-X)&lt;=1&amp;&amp;ABS(ANA(14)-Y)&lt;=1 S=S+1:BEEP 10,3:GOTO 90
+70 WAIT 2:T=T-1:W=W-1:IF T&lt;=0 GOTO 100
+80 IF W&gt;0 GOTO 50
+90 LC X,Y:?&quot; &quot;;:IF T&gt;0 GOTO 40
+100 CLS:LC 9,10:?&quot;TIME UP!&quot;:LC 8,12:?&quot;SCORE: &quot;;S
+110 LC 6,14:?&quot;TOUCH TO RETRY&quot;:BEEP 30,10:WAIT 30
+120 IF !ANA(10) WAIT 2:GOTO 120
+130 GOTO 10</code></pre>
     </div>
   </div>
 </body>

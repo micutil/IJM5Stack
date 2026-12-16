@@ -5,7 +5,7 @@ M5Stack 社の RISC-V マイコン（M5Stamp C3U Mate）および ESP32 シリ�
 ## 📁 構成
 - `ijm5stack.ino`: Arduino エントリポイント（FreeRTOS タスクから `ichigojam_main()` を起動）
 - `platformio.ini`: PlatformIO 用ターゲットボード設定（`m5stamp_c3u` / ESP32-C3 RISC-V）
-- `src/config.h`: タイトル・バージョン定数設定（`IJM5Stack 1.4`）
+- `src/config.h`: タイトル・バージョン定数設定（`IJM5Stack 1.0.0`）
 - `src/system.h` / `src/keyboard.h` / `src/flashstorage.h`: ハードウェア抽象化レイヤ（USB-CDC シリアル、`DRAW` の `0x16` MonWin 同期、NVS 保存）
 - `src/ij_core.c`: `../IchigoJam_BASIC/main.c` の C99 ビルド用ラッパー
 - `src/ij_port.cpp` / `src/ij_micjack.cpp`: Arduino I/O・I2C・IR・内蔵 MicJack ブリッジ

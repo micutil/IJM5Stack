@@ -801,16 +801,19 @@ RUN                ' 実行する</code></pre>
 180 LC X,Y:?&quot;*&quot;;:LED 1:LC 0,6:?&quot;GAME OVER&quot;:LC 0,9:?&quot;PUSH BTN&quot;:WAIT 15:LED 0:GOTO 45</code></pre>
     </div>
     <div class="sample-card">
-      <h3>4-8. 外付け SPI 液晶 3 種切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code>）</h3>
+      <h3>4-8. 外付け SPI 液晶切り替え（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code> / <code>ST7789</code>）</h3>
       <ul class="meta">
         <li><strong>名称</strong>: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）</li>
-        <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式）を切り替えます。</li>
+        <li><strong>説明</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式・反転）を切り替えます。</li>
         <li><strong>操作方法</strong>: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は <code>M5.DISP 2</code> で全画面表示できます）。</li>
         <li><strong>ダウンロード</strong>: ダイレクトコマンドのためダウンロード不要</li>
       </ul>
       <pre><code>?"MJ EXTLCD 0   ' ILI9341 (320x240)
 ?"MJ EXTLCD 1   ' ST7796  (480x320)
-?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)</code></pre>
+?"MJ EXTLCD 2   ' ILI9488 (480x320, 18bit)
+?"MJ EXTLCD 3   ' ST7789  (240x320)
+?"MJ EXTLCD 4   ' ST7789  (240x320, 色反転パネル用)
+?"MJ EXTLCD 5   ' ST7796  (480x320, 色反転パネル用)</code></pre>
     </div>
     <div class="sample-card">
       <h3>4-9. 赤外線リモコン送受信（<code>MJ IR</code> / NEC・AEHA・SONY・学習再生）</h3>
