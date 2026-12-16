@@ -1405,31 +1405,43 @@ RUN                ' 実行する</code></pre>
       <ul>
         <li><strong>名称</strong>: タッチパネル白鍵8本・黒鍵5本ピアノ（<code>touch_piano</code>）</li>
         <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
-        <li><strong>説明</strong>: 画面いっぱいに白鍵 8 本（<code>C〜C</code>）と黒鍵 5 本（<code>C#, D#, F#, G#, A#</code>）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って <code>BEEP</code> で音程を鳴らせるタッチピアノです。</li>
+- <strong>説明</strong>: 画面いっぱいに白鍵 8 本（<code>C〜C</code>）と黒鍵 5 本（<code>C#, D#, F#, G#, A#</code>）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って <code>PLAY</code>（MML）で正確な12音階を鳴らせるタッチピアノです。</li>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_piano"</code></li>
       </ul>
       <pre><code>NEW
-10 CLS:LC 6,1:?&quot;=== TOUCH PIANO ===&quot;:LC 29,0:?&quot;[X]&quot;:GSB 200:O=-1
+10 CLS:PLAY&quot;T180L8O4&quot;:LC 10,1:?&quot;TOUCH PIANO&quot;:LC 29,0:?&quot;[X]&quot;:GSB 200
 20 IF !ANA(10) IF O&gt;=0 K=O:O=-1:GSB 300
 25 IF BTN() LRUN 0
 30 IF !ANA(10) WAIT 1:GOTO 20
-40 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
+40 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 LRUN 0
 45 IF Y&lt;4 GOTO 20
 50 K=X/4:IF Y&lt;13 GSB 150
 60 IF K&lt;&gt;O IF O&gt;=0 T=K:K=O:O=-1:GSB 300:K=T
-70 IF K&lt;&gt;O O=K:GSB 300
-80 P=PEEK(#700+K):BEEP P,3:WAIT 2:GOTO 20
+70 IF K&lt;&gt;O O=K:GSB 300:GSB 400+K
+80 WAIT 2:GOTO 20
 150 FOR I=0 TO 4:Z=(I&gt;1)+I:IF ABS(X-(Z*4+3))&lt;=1 K=8+I
 160 NEXT:RTN
-200 FOR I=0 TO 12:POKE #700+I,24-I-(I&lt;3)-(I&lt;7):NEXT
-210 O=-1:FOR K=0 TO 7:GSB 300:NEXT
+200 O=-1:FOR K=0 TO 7:GSB 300:NEXT
 220 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:GSB 320:NEXT:RTN
 300 IF K&gt;7 I=K-8:Z=(I&gt;1)+I:C=4-(O=K)*2:GSB 320:RTN
 310 C=2-(O=K):FOR Y=4 TO 22:FOR X=K*4 TO K*4+2:POKE #900+X+Y*32,C:NEXT:NEXT
 315 LC K*4+1,21:?CHR$(65+(K+2)%7);:IF O=K RTN
 318 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:IF Z=K OR Z+1=K GSB 320
 319 NEXT:RTN
-320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN</code></pre>
+320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN
+400 PLAY&quot;C&quot;:RTN
+401 PLAY&quot;D&quot;:RTN
+402 PLAY&quot;E&quot;:RTN
+403 PLAY&quot;F&quot;:RTN
+404 PLAY&quot;G&quot;:RTN
+405 PLAY&quot;A&quot;:RTN
+406 PLAY&quot;B&quot;:RTN
+407 PLAY&quot;&lt;C&gt;&quot;:RTN
+408 PLAY&quot;C#&quot;:RTN
+409 PLAY&quot;D#&quot;:RTN
+410 PLAY&quot;F#&quot;:RTN
+411 PLAY&quot;G#&quot;:RTN
+412 PLAY&quot;A#&quot;:RTN</code></pre>
       <h3>4-25. タッチパネル流星迎撃ミサイル防衛（<code>touch_defense</code>）</h3>
       <ul>
         <li><strong>名称</strong>: タッチパネル流星迎撃ミサイル防衛（<code>touch_defense</code>）</li>
