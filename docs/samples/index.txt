@@ -53,5 +53,6 @@
 'touch_paint  : タッチパネルお絵描きツール（Core2 / CoreS3 / XPT2046）
 'touch_mogura : タッチパネル3x3穴あきモグラ＆爆弾叩き（Core2 / CoreS3 / XPT2046）
 'touch_piano  : タッチパネル白鍵8本・黒鍵5本ピアノ（Core2 / CoreS3 / XPT2046）
-'touch_defense: タッチパネル流星迎撃ミサイル防衛（Core2 / CoreS3 / XPT2046）
+'touch_defense : タッチパネル流星迎撃ミサイル防衛（Core2 / CoreS3 / XPT2046）
+'touch_launcher: タッチパネル4アプリ切替ランチャー（Slot 0 自動起動用）
 'USAGE: ?"MJ GSP <name>" (ex: ?"MJ GSP lchika")

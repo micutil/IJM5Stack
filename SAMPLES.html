@@ -1452,6 +1452,29 @@ RUN                ' 実行する</code></pre>
 260 GSB 200:RTN
 300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
 310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN</code></pre>
+      <h3>4-26. タッチパネル 4 アプリ切替ランチャー（<code>touch_launcher</code>）</h3>
+      <ul>
+        <li><strong>名称</strong>: タッチパネル 4 アプリ切替ランチャー（<code>touch_launcher</code>）</li>
+        <li><strong>対象機種</strong>: M5Stack Core2 / CoreS3、または <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+        <li><strong>説明</strong>: Slot 0 に保存（<code>SAVE 0</code>）しておくと <code>1 'ARUN</code> により電源オンで自動起動し、画面の 4 つの立体タッチボタンから Slot 1〜4（1:<code>touch_paint</code> / 2:<code>touch_mogura</code> / 3:<code>touch_piano</code> / 4:<code>touch_defense</code>）をワンタッチで起動できるランチャーです。</li>
+        <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_launcher"</code></li>
+      </ul>
+      <pre><code>NEW
+1 &#x27;ARUN
+10 CLS:LC 4,1:?&quot;=== TOUCH LAUNCHER ===&quot;:GSB 200
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14):IF X&lt;2 OR X&gt;29 GOTO 20
+40 S=0:FOR I=1 TO 4:T=I*5-1:IF Y&gt;=T&amp;&amp;Y&lt;=T+3 S=I
+50 NEXT:IF S=0 GOTO 20
+60 BEEP 20,4:WAIT 10:CLS:LRUN S
+200 FOR I=1 TO 4:T=I*5-1:LC 2,T:?&quot;+--------------------------+&quot;
+210 LC 2,T+1:?&quot;| [&quot;;I;&quot;] &quot;;:GSB 290+I*10:LC 29,T+1:?&quot;|&quot;
+220 LC 2,T+2:?&quot;+--------------------------+&quot;
+230 FOR K=3 TO 29:POKE #900+K+(T+3)*32,3:NEXT:NEXT:RTN
+300 ?&quot;TOUCH PAINT&quot;;:RTN
+310 ?&quot;MOGURA DX&quot;;:RTN
+320 ?&quot;TOUCH PIANO&quot;;:RTN
+330 ?&quot;TOUCH DEFENSE&quot;;:RTN</code></pre>
     </div>
   </div>
 </body>

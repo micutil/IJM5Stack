@@ -1398,3 +1398,87 @@ NEW
 300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
 310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?"###";:NEXT:RTN
 ```
+
+### 4-24. タッチパネル白鍵8本・黒鍵5本ピアノ（`touch_piano`）
+- **名称**: タッチパネル白鍵8本・黒鍵5本ピアノ（`touch_piano`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: 画面いっぱいに白鍵 8 本（`C〜C`）と黒鍵 5 本（`C#, D#, F#, G#, A#`）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って `BEEP` で音程を鳴らせるタッチピアノです。
+- **ダウンロード**: `?"MJ GSP touch_piano"`
+
+```basic
+NEW
+10 CLS:LC 6,1:?"=== TOUCH PIANO ===":GSB 200:O=-1
+20 IF !ANA(10) IF O>=0 K=O:O=-1:GSB 300
+30 IF !ANA(10) WAIT 1:GOTO 20
+40 X=ANA(13):Y=ANA(14):IF Y<4 GOTO 20
+50 K=X/4:IF Y<13 GSB 150
+60 IF K<>O IF O>=0 T=K:K=O:O=-1:GSB 300:K=T
+70 IF K<>O O=K:GSB 300
+80 P=PEEK(#700+K):BEEP P,3:WAIT 2:GOTO 20
+150 FOR I=0 TO 4:Z=(I>1)+I:IF ABS(X-(Z*4+3))<=1 K=8+I
+160 NEXT:RTN
+200 FOR I=0 TO 12:POKE #700+I,24-I-(I<3)-(I<7):NEXT
+210 O=-1:FOR K=0 TO 7:GSB 300:NEXT
+220 FOR I=0 TO 4:Z=(I>1)+I:C=4:GSB 320:NEXT:RTN
+300 IF K>7 I=K-8:Z=(I>1)+I:C=4-(O=K)*2:GSB 320:RTN
+310 C=2-(O=K):FOR Y=4 TO 22:FOR X=K*4 TO K*4+2:POKE #900+X+Y*32,C:NEXT:NEXT
+315 LC K*4+1,21:?CHR$(65+(K+2)%7);:IF O=K RTN
+318 FOR I=0 TO 4:Z=(I>1)+I:C=4:IF Z=K OR Z+1=K GSB 320
+319 NEXT:RTN
+320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN
+```
+
+### 4-25. タッチパネル流星迎撃ミサイル防衛（`touch_defense`）
+- **名称**: タッチパネル流星迎撃ミサイル防衛（`touch_defense`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: 画面下部にグラデーションの地面と 5 つの街（`###`）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（`*` 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。
+- **ダウンロード**: `?"MJ GSP touch_defense"`
+
+```basic
+NEW
+10 CLS:LC 4,8:?"=== TOUCH DEFENSE ===":IF S LC 9,10:?"SCORE: ";S
+15 S=0:L=5:LC 8,12:?"TOUCH TO START"
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
+40 LC 0,0:?"SCORE:";DEC$(S,4);"   CITY:";L;"  "
+50 IF ANA(10) GSB 150
+60 FOR I=0 TO 3:LC [I],[I+4]:?" ";:[I+4]=[I+4]+1
+70 [I]=[I]+[I+8]:IF [I]<1 OR [I]>30 [I+8]=-[I+8]:[I]=[I]+[I+8]
+80 IF [I+4]>=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
+90 NEXT:IF L<=0 BEEP 40,12:WAIT 30:GOTO 10
+100 WAIT 4:GOTO 40
+150 X=ANA(13):Y=ANA(14):IF Y<1 OR Y>20 RTN
+160 LC X,Y:?"*";:BEEP 15,2
+170 FOR J=0 TO 3:IF ABS(X-[J])<=2&&ABS(Y-[J+4])<=2 S=S+10:LC [J],[J+4]:?" ";:I=J:GSB 200:BEEP 8,3
+180 NEXT:WAIT 2:LC X,Y:?" ";:RTN
+200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
+250 C=([I]-1)/6:IF C>=0&&C<5 IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?"   ":BEEP 50,10
+260 GSB 200:RTN
+300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
+310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?"###";:NEXT:RTN
+```
+
+### 4-26. タッチパネル 4 アプリ切替ランチャー（`touch_launcher`）
+- **名称**: タッチパネル 4 アプリ切替ランチャー（`touch_launcher`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: Slot 0 に保存（`SAVE 0`）しておくと `1 'ARUN` により電源オンで自動起動し、画面の 4 つの立体タッチボタンから Slot 1〜4（1:`touch_paint` / 2:`touch_mogura` / 3:`touch_piano` / 4:`touch_defense`）をワンタッチで起動できるランチャーです。
+- **ダウンロード**: `?"MJ GSP touch_launcher"`
+
+```basic
+NEW
+1 'ARUN
+10 CLS:LC 4,1:?"=== TOUCH LAUNCHER ===":GSB 200
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14):IF X<2 OR X>29 GOTO 20
+40 S=0:FOR I=1 TO 4:T=I*5-1:IF Y>=T&&Y<=T+3 S=I
+50 NEXT:IF S=0 GOTO 20
+60 BEEP 20,4:WAIT 10:CLS:LRUN S
+200 FOR I=1 TO 4:T=I*5-1:LC 2,T:?"+--------------------------+"
+210 LC 2,T+1:?"| [";I;"] ";:GSB 290+I*10:LC 29,T+1:?"|"
+220 LC 2,T+2:?"+--------------------------+"
+230 FOR K=3 TO 29:POKE #900+K+(T+3)*32,3:NEXT:NEXT:RTN
+300 ?"TOUCH PAINT";:RTN
+310 ?"MOGURA DX";:RTN
+320 ?"TOUCH PIANO";:RTN
+330 ?"TOUCH DEFENSE";:RTN
+```
