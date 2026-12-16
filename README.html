@@ -235,50 +235,66 @@
 <li><strong>信号線（<code>SCK</code> / <code>MOSI</code> / <code>DC</code> / <code>CS</code> / <code>RST</code>）</strong> → すべて <strong>3.3V ロジック</strong></li>
 </ul>
 <blockquote><p><strong>⚠️ 外付け液晶使用時の GPIO 自動保護仕様</strong><br />外付け液晶で使用中のピン（および同じピンに割り当てられた <code>OUT</code> / <code>IN</code> / <code>ANA</code> / <code>PWM</code> / <code>BEEP</code> / <code>UART</code>）はファームウェア側で自動保護され、上書きされません。そのため液晶利用中は衝突する番号の <code>OUT</code> やブザー <code>BEEP</code> は無効化されます。</p></blockquote>
-<h3 id="液晶ドライバピン配置表示向きの切り替えコマンド">🎛️ 液晶ドライバ・ピン配置・表示向きの切り替えコマンド</h3>
-<pre><code class="language-basic">?"MJ EXTLCD"        ' 現在の液晶設定を確認
-?"MJ EXTLCD 0"      ' ILI9341 (320×240) ※デフォルト
-?"MJ EXTLCD 1"      ' ST7796  (480×320)
-?"MJ EXTLCD 2"      ' ILI9488 (480×320, 18bit)
-?"MJ EXTLCDPIN STD" ' 各機種標準 SPI ピンを使用（デフォルト）
-?"MJ EXTLCDPIN OUT" ' OUT1..OUT5 (SCK/MOSI/DC/CS/RST) を使用（28P共通基板用）
-?"MJ ROT 1"         ' 画面の向き（0〜3 の 90°単位）</code></pre>
+<h3 id="液晶ドライバピン配置表示向きの切り替えコマンド">🎛️ 液晶ドライバ・ピン配置・タッチ・表示向きの切り替えコマンド</h3>
+<pre><code class="language-basic">?"MJ EXTLCD"                  ' 現在の液晶設定を確認
+?"MJ EXTLCD 0"                ' ILI9341 (320×240) ※デフォルト
+?"MJ EXTLCD 1"                ' ST7796  (480×320)
+?"MJ EXTLCD 2"                ' ILI9488 (480×320, 18bit)
+?"MJ EXTLCD 3"                ' ST7789  (240×320)
+?"MJ EXTLCD 4"                ' ST7789  (240×320, 色反転パネル用)
+?"MJ EXTLCD 5"                ' ST7796  (480×320, 色反転パネル用)
+?"MJ EXTLCDPIN STD"           ' 各機種標準 SPI ピンを使用（デフォルト）
+?"MJ EXTLCDPIN OUT"           ' OUT1..OUT5 (SCK/MOSI/DC/CS/RST) を使用（28P共通基板用）
+?"MJ EXTLCDPIN 18 23 2 15 4 32" ' カスタムピン指定 (&lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl])
+?"MJ TOUCHPIN 14 27 19 13"    ' XPT2046 タッチピン指定 (&lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd_cs] | OFF)
+?"MJ TOUCHCAL"                ' タッチパネル4点キャリブレーション実行（NVS 保存）
+?"MJ ROT 1"                   ' 画面の向き（0〜3 の 90°単位）</code></pre>
 <ul>
-<li><code>MJ EXTLCD</code> / <code>MJ EXTLCDPIN</code> を実行すると NVS に保存され、自動で再起動して切り替わります。</li>
+<li><code>MJ EXTLCD</code> / <code>MJ EXTLCDPIN</code> / <code>MJ TOUCHPIN</code> を実行すると NVS に保存され、自動で再起動して切り替わります。</li>
 <li><code>?"MJ EXTLCDPIN OUT"</code> を有効にすると、SPI 液晶ピンを機種デフォルトから <code>OUT1=SCK / OUT2=MOSI / OUT3=DC / OUT4=CS / OUT5=RST</code> に変更でき、全機種の IchigoJam-T 変換基板を共通の <a href="docs/pcb/ext_lcd_base/index.html">28P DIP 外付け液晶ベース基板</a> へそのまま差し込んで利用できます（<code>STD</code> で標準に戻ります）。</li>
 <li><code>320×240</code> では <code>32×24</code> 文字（<code>256×192 px</code>）を中央へ等倍表示、<code>480×320</code> では画面サイズに合わせて自動フィット拡大されます（<code>VIDEO 3</code> 等でも自動拡大）。</li>
+<li><strong>タッチパネル入力（<code>ANA(10..14)</code> / <code>MJ TOUCH</code>）</strong>: <code>M5Stack Core2 / CoreS3</code> の内蔵タッチおよび <code>MJ TOUCHPIN</code> で設定した外付け <code>XPT2046</code> タッチパネルに対応し、IchigoJam BASIC から <code>ANA(10)</code>（押下 0/1）、<code>ANA(11)</code>（Xピクセル）、<code>ANA(12)</code>（Yピクセル）、<code>ANA(13)</code>（文字桁 <code>0..31</code>）、<code>ANA(14)</code>（文字行 <code>0..23</code>）でそのまま読み取れます（表示位置の余白・拡大率・画面回転に自動追従）。
+  <ul>
+    <li><strong>外付けタッチ（<code>XPT2046</code>）対応機種</strong>: 汎用 ESP32 / 汎用 ESP32-S3、M5Stack Core / CoreS3、M5Stamp Pico / S3 / C3U、M5Cardputer-Adv、および M5Atom Lite / Matrix / AtomS3（※Atom 系は CardKB 非併用時、または液晶 <code>RST</code> を <code>3V3</code> 固定にした場合）。</li>
+    <li><strong>外付けタッチ非対応機種</strong>: <strong>M5StickC / Plus / Plus2</strong>、<strong>M5StickS3</strong>（CardKB 併用時）、<strong>M5Cardputer（初代）</strong> は空きピン不足のため外付けタッチには非対応です（<code>M5Stack Core2 / CoreS3</code> は内蔵タッチをご利用ください）。</li>
+  </ul>
+</li>
 </ul>
-<h3 id="機種別-接続可否対応ピン表-dij_ext_ili93411">🔌 機種別 接続可否・対応ピン表（<code>-DIJ_EXT_ILI9341=1</code>）</h3>
-<table><thead><tr><th>機種</th><th>外付け版</th><th>SCK</th><th>MOSI (SDI)</th><th>DC (RS)</th><th>CS</th><th>RST</th><th>接続箇所・備考</th></tr></thead><tbody>
-<tr><td><strong>M5Stack Core</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G26</td><td>G5</td><td>G13</td><td>背面 M-Bus 使用（CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Stack Core2</strong></td><td>✅ 可</td><td>G33</td><td>G27</td><td>G25</td><td>G26</td><td>G13</td><td>背面 M-Bus 使用（I2C=G32/G33 のため CardKB 併用 ❌ 不可）</td></tr>
-<tr><td><strong>M5Stack CoreS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G9</td><td>背面 M-Bus 使用（Port.A=G2/G1 のため CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5StickC / Plus / Plus2</strong></td><td>✅ 可</td><td>G26</td><td>G25</td><td>G32</td><td>G33</td><td><code>3.3V</code> (<code>-1</code>)</td><td>上部 HAT (<code>G26/G25</code>)＋Grove (<code>G32/G33</code>) 4本使用（CardKB ❌ 不可）</td></tr>
-<tr><td><strong>M5StickS3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>拡張ピン使用（Grove=G9/G10 のため CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>底面ピン使用（Grove=G26/G32 のため CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5AtomS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G38</td><td>底面・側面ピン使用（Grove=G2/G1 のため CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Stamp Pico</strong></td><td>✅ 可</td><td>G18</td><td>G26</td><td>G21</td><td>G22</td><td>G25</td><td>2.54mm 端子（CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時（CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>USB-CDC 使用時（CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>M5Cardputer（初代）</strong></td><td>❌ 不可</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>外部ピンが Grove 2 本のみのため内蔵 LCD 専用</td></tr>
-<tr><td><strong>M5Cardputer-Adv</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G13</td><td>G15</td><td>上部 14P 拡張端子使用（本体キーボード・CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>汎用 ESP32</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G27</td><td>G5</td><td>G33</td><td>標準 VSPI ピン構成（CardKB 併用 ✅ 可）</td></tr>
-<tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>USB-CDC 使用時（I2C=G4/G5 と競合）</td></tr>
-<tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>USB-CDC 使用時（CardKB 併用 ✅ 可）</td></tr>
+<h3 id="機種別-接続可否対応ピン表-dij_ext_ili93411">🔌 機種別 接続可否・対応ピン表（外付け液晶＋タッチ兼用 / <code>-DIJ_EXT_ILI9341=1</code>）</h3>
+<table><thead><tr><th>機種</th><th>外付け液晶</th><th>SCK (<code>T_CLK</code>)</th><th>MOSI (<code>T_DIN</code>)</th><th>DC</th><th>CS</th><th>RST</th><th>タッチ (<code>T_CS</code> / <code>T_DO</code>)</th><th>接続箇所・備考</th></tr></thead><tbody>
+<tr><td><strong>M5Stack Core</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G26</td><td>G5</td><td>G13</td><td>✅ 可（空きGPIO＋G19等）</td><td>背面 M-Bus 使用（CardKB 併用 ✅ 可）</td></tr>
+<tr><td><strong>M5Stack Core2</strong></td><td>✅ 可</td><td>G33</td><td>G27</td><td>G25</td><td>G26</td><td>G13</td><td>内蔵タッチ利用</td><td>背面 M-Bus 使用（CardKB 併用 ❌ 不可）</td></tr>
+<tr><td><strong>M5Stack CoreS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G9</td><td>内蔵 / 空きGPIO</td><td>背面 M-Bus 使用（CardKB 併用 ✅ 可）</td></tr>
+<tr><td><strong>M5StickC / Plus / Plus2</strong></td><td>✅ 可</td><td>G26</td><td>G25</td><td>G32</td><td>G33</td><td><code>-1</code></td><td>❌ 非対応</td><td>HAT＋Grove でピン上限（CardKB ❌ 不可）</td></tr>
+<tr><td><strong>M5StickS3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>❌ 非対応（CardKB時）</td><td>拡張ピン＋Grove（CardKB 併用 ✅ 可）</td></tr>
+<tr><td><strong>M5Atom Lite / Matrix</strong></td><td>✅ 可</td><td>G22</td><td>G19</td><td>G23</td><td>G33</td><td>G21</td><td>△ <code>G25 / G26</code>（CardKBなし時）</td><td>底面＋Grove <code>G26</code>（<code>MJ I2C OFF</code>＋<code>RST</code>直結ならCardKBも可）</td></tr>
+<tr><td><strong>M5AtomS3</strong></td><td>✅ 可</td><td>G5</td><td>G6</td><td>G7</td><td>G8</td><td>G38</td><td>△ CardKBなし時可</td><td>底面・側面（CardKBなしなら <code>G1/G2</code> 空き）</td></tr>
+<tr><td><strong>M5Stamp Pico</strong></td><td>✅ 可</td><td>G18</td><td>G26</td><td>G21</td><td>G22</td><td>G25</td><td>✅ 可（空きGPIO＋G19等）</td><td>2.54mm 端子（CardKB 併用 ✅ 可）</td></tr>
+<tr><td><strong>M5Stamp C3U Mate</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>✅ 可（<code>G0 / G1</code>）</td><td><code>?"MJ TOUCHPIN 0 -1 1"</code>（CardKB ✅ 可）</td></tr>
+<tr><td><strong>M5Stamp S3 / S3A</strong></td><td>✅ 可</td><td>G7</td><td>G9</td><td>G5</td><td>G11</td><td>G3</td><td>✅ 可（<code>G1 / G2</code>, <code>IRQ:G4</code>）</td><td><code>?"MJ TOUCHPIN 1 4 2"</code>（CardKB ✅ 可）</td></tr>
+<tr><td><strong>M5Cardputer（初代）</strong></td><td>❌ 不可</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>❌ 非対応</td><td>外部ピンが Grove 2 本のみのため内蔵 LCD 専用</td></tr>
+<tr><td><strong>M5Cardputer-Adv</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G13</td><td>G15</td><td>✅ 可（上部14P空きピン）</td><td>上部 14P 拡張端子使用（本体キーボード ✅ 可）</td></tr>
+<tr><td><strong>汎用 ESP32</strong></td><td>✅ 可</td><td>G18</td><td>G23</td><td>G27</td><td>G5</td><td>G33</td><td>✅ 可（空きGPIO＋G19等）</td><td>標準 VSPI ピン構成（CardKB 併用 ✅ 可）</td></tr>
+<tr><td><strong>汎用 ESP32-C3</strong></td><td>✅ 可</td><td>G4</td><td>G6</td><td>G5</td><td>G7</td><td>G3</td><td>✅ 可（空きGPIO使用）</td><td>USB-CDC 使用時（I2C=<code>G4/G5</code> と競合）</td></tr>
+<tr><td><strong>汎用 ESP32-S3</strong></td><td>✅ 可</td><td>G12</td><td>G11</td><td>G13</td><td>G10</td><td>G14</td><td>✅ 可（空きGPIO使用）</td><td>USB-CDC 使用時（CardKB 併用 ✅ 可）</td></tr>
 </tbody></table>
-<h3 id="m5atom-lite-裏面ピン配置図ブレッドボード配線例"><img src="images/atom-color-128.png" alt="" style="height:24px;width:auto;vertical-align:middle;margin-right:6px;" />M5Atom Lite 裏面ピン配置図（ブレッドボード配線例）</h3>
+<blockquote><p>※ タッチを使う場合は <code>T_CLK</code> を <code>SCK</code> に、<code>T_DIN</code> を <code>MOSI</code> にそれぞれ共有接続し、<code>T_CS</code> と <code>T_DO (MISO)</code> を空き GPIO へ接続して <code>?"MJ TOUCHPIN &lt;T_CS&gt; &lt;T_IRQ|-1&gt; &lt;T_DO&gt;"</code> を実行してください（<code>T_IRQ</code> は未接続 <code>-1</code> でも動作します）。</p></blockquote>
+<h3 id="m5atom-lite-裏面ピン配置図ブレッドボード配線例"><img src="images/atom-color-128.png" alt="" style="height:24px;width:auto;vertical-align:middle;margin-right:6px;" />M5Atom Lite 裏面ピン配置表（ブレッドボード配線例・タッチ対応）</h3>
 <p>M5Atom Lite の実機は <strong>USB-C と Grove 端子が同じ下側</strong> にあり、<strong><code>3V3</code> だけが上側（<code>ATOM LITE</code> ロゴ側）に 1 本飛び出した 5 ピン＋4 ピン構成</strong> です。</p>
-<pre><code class="language-text">  [裏面（シール面）を見たとき]           [表面（ボタン側）を上にして挿すとき]
-         [上: ATOM LITE ロゴ]                    [上: 液晶側]
-  ┌──────────────────────────────┐     ┌──────────────────────────────┐
-  │ 液晶 LED  ← (3V3) │  (空き)  │     │  (空き)  │ (3V3) → 液晶 LED  │
-  │ 液晶 SCK  ← (G22) │ (G21)→RST│     │ RST←(G21)│ (G22) → 液晶 SCK  │
-  │ 液晶 MOSI ← (G19) │ (G25)(空)│     │ (空)(G25)│ (G19) → 液晶 MOSI │
-  │ 液晶 D/C  ← (G23) │ (5V) →VCC│     │ VCC←( 5V)│ (G23) → 液晶 D/C  │
-  │ 液晶 CS   ← (G33) │ ( G )→GND│     │ GND←( G )│ (G33) → 液晶 CS   │
-  └──────────────────────────────┘     └──────────────────────────────┘
-         [下: USB-C / Grove 側]                  [下: USB-C / Grove 側]</code></pre>
-<p>※ 液晶側 <code>J1</code> がオープンなら <code>VCC</code> を <code>5V</code> へ、<code>J1</code> ショート済みなら <code>3V3</code> へ繋いでください。<code>LED</code> は常に <code>3V3</code> です。また、M5Atom Lite 裏面の穴はケース表面よりやや奥にあるため、ブレッドボード用ピンヘッダは長い側を上向きにして奥まで差し込んでください。</p>
+<p><strong>裏面（シール面）を見たとき（上＝<code>ATOM LITE</code> ロゴ側 ／ 下＝USB-C・Grove 側）</strong></p>
+<table><thead><tr><th>左列の接続先</th><th>左ピン</th><th>右ピン</th><th>右列の接続先</th></tr></thead><tbody>
+<tr><td>液晶 <code>LED</code></td><td><code>3V3</code></td><td><em>(空き)</em></td><td>—</td></tr>
+<tr><td>液晶 <code>SCK</code>（＋タッチ <code>T_CLK</code>）</td><td><code>G22</code></td><td><code>G21</code></td><td>液晶 <code>RST</code></td></tr>
+<tr><td>液晶 <code>MOSI</code>（＋タッチ <code>T_DIN</code>）</td><td><code>G19</code></td><td><code>G25</code></td><td><em>(液晶のみ時は空き)</em> ／ タッチ時: <strong><code>T_CS</code></strong></td></tr>
+<tr><td>液晶 <code>D/C</code></td><td><code>G23</code></td><td><code>5V</code></td><td>液晶 <code>VCC</code>（<code>J1</code> オープン時）</td></tr>
+<tr><td>液晶 <code>CS</code></td><td><code>G33</code></td><td><code>GND</code></td><td>液晶 <code>GND</code></td></tr>
+</tbody></table>
+<ul>
+<li><strong>タッチも繋ぐ場合（CardKB なし）</strong>: 上表の <code>G25</code> を <strong><code>T_CS</code></strong> に繋ぎ、下側 Grove 端子の <strong><code>G26</code>（黄線）</strong> の 1 本だけを <strong><code>T_DO (MISO)</code></strong> に繋いで以下を実行します（<code>T_IRQ</code> は未接続で可）。
+<pre><code class="language-basic">?"MJ I2C OFF"
+?"MJ TOUCHPIN 25 -1 26"</code></pre></li>
+<li>※ 液晶側 <code>J1</code> がオープンなら <code>VCC</code> を <code>5V</code> へ、<code>J1</code> ショート済みなら <code>3V3</code> へ繋いでください。<code>LED</code> は常に <code>3V3</code> です。また、M5Atom Lite 裏面の穴はケース表面よりやや奥にあるため、ブレッドボード用ピンヘッダは長い側を上向きにして奥まで差し込んでください。</li>
+</ul>
 <h2 id="キーボードの接続文字入力方法">⌨️ キーボードの接続・文字入力方法</h2>
 <h3>✅ 標準で使える入力方法（全機種・追加設定不要）</h3>
 <ol>
@@ -482,8 +498,10 @@ arduino-cli compile \
 <li><code>?&quot;MJ SVR&quot;</code> (<code>?&quot;MJ SERVER&quot;</code>): 簡易 Web サーバー（スマホ Web キーボード）起動（ポート 80）</li>
 <li><code>?&quot;MJ SVR STOP&quot;</code> (<code>?&quot;MJ SERVER STOP&quot;</code>): Web サーバー（および自動起動した SoftAP）を停止</li>
 <li><code>?&quot;MJ VOL&quot;</code> / <code>?&quot;MJ VOL &lt;0..100&gt;&quot;</code>: サウンド音量確認 / 設定（<code>0</code>＝消音、<code>100</code>＝最大、初期値 <code>13</code>、NVS 保存）</li>
-<li><code>?&quot;MJ EXTLCD&quot;</code> / <code>?&quot;MJ EXTLCD &lt;0|1|2&gt;&quot;</code>: 外付け SPI 液晶ドライバ切替（<code>0</code>:ILI9341, <code>1</code>:ST7796, <code>2</code>:ILI9488、NVS 保存）</li>
-<li><code>?&quot;MJ EXTLCDPIN&quot;</code> / <code>?&quot;MJ EXTLCDPIN [STD|OUT]&quot;</code>: 外付け液晶ピン配置の切替（<code>STD</code>:標準ピン、<code>OUT</code>:<code>OUT1..OUT5</code>、NVS 保存）</li>
+<li><code>?&quot;MJ EXTLCD&quot;</code> / <code>?&quot;MJ EXTLCD &lt;0|1|2|3|4|5&gt;&quot;</code>: 外付け SPI 液晶ドライバ切替（<code>0</code>:ILI9341, <code>1</code>:ST7796, <code>2</code>:ILI9488, <code>3</code>:ST7789, <code>4</code>:ST7789 Inv, <code>5</code>:ST7796 Inv、NVS 保存）</li>
+<li><code>?&quot;MJ EXTLCDPIN&quot;</code> / <code>?&quot;MJ EXTLCDPIN [STD|OUT|&lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl]]&quot;</code>: 外付け液晶ピン配置の切替（<code>STD</code>:標準ピン、<code>OUT</code>:<code>OUT1..OUT5</code>、カスタムピン＋バックライト、NVS 保存）</li>
+<li><code>?&quot;MJ TOUCH&quot;</code> / <code>?&quot;MJ TOUCHPIN [&lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd_cs] | OFF]&quot;</code>: タッチ状態取得 / 外付け XPT2046 タッチピン設定（NVS 保存）。BASIC からは <code>ANA(10..14)</code>（押下 / X / Y / 桁 / 行）でも参照可能</li>
+<li><code>?&quot;MJ TOUCHCAL&quot;</code> / <code>?&quot;MJ TOUCHCAL RESET&quot;</code>: タッチパネル4点キャリブレーション実行（NVS 保存） / 初期化</li>
 <li><code>?&quot;MJ FACES [KBD|GB|GBKEY|OFF]&quot;</code>: M5Stack FACES パネル切替（NVS 保存）</li>
 <li><code>?&quot;MJ ROT&quot;</code> / <code>?&quot;MJ ROT &lt;0..3|90|180|270|RESET&gt;&quot;</code>: LCD 画面の向き変更（NVS 保存）</li>
 <li><code>?&quot;MJ PIN [OUTn|INn|ANAn|UART ...|RESET]&quot;</code>: <code>OUT1..6</code> / <code>IN1..4</code> / <code>ANA0..5</code> / <code>UART</code> の GPIO 割り当て変更（NVS 保存）</li>
