@@ -53,8 +53,11 @@
 | [`MJ GKP`](#mj-gkp) | kidspod.club からプログラムを GET | ✅ 対応（HTTPS） |
 | [`MJ PKP`](#mj-pkp) | kidspod.club へプログラムを POST | ✅ 対応（HTTPS） |
 | [`MJ GSP`](#mj-gsp) | GitHub 公式サンプルプログラムを取得 | 🆕✅ 対応（HTTPS） |
-| [`MJ EXTLCD`](#mj-extlcd) | 外付け SPI 液晶ドライバ切り替え（0/1/2） | 🆕✅ 対応（外付け液晶版） |
-| [`MJ EXTLCDPIN`](#mj-extlcdpin) | 外付け SPI 液晶ピン配置切替（`STD` / `OUT`） | 🆕✅ 対応（外付け液晶版） |
+| [`MJ EXTLCD`](#mj-extlcd) | 外付け SPI 液晶ドライバ切り替え（`0..5`: ILI9341/ST7796/ILI9488/ST7789/反転） | 🆕✅ 対応（外付け液晶版） |
+| [`MJ EXTLCDPIN`](#mj-extlcdpin) | 外付け SPI 液晶ピン配置切替（`STD` / `OUT` / カスタム＋BL） | 🆕✅ 対応（外付け液晶版） |
+| [`MJ TOUCH`](#mj-touch) | タッチパネル押下状態・座標取得（`ANA(10..14)` でも参照可） | 🆕✅ 対応（Core2/CoreS3/外付けXPT2046） |
+| [`MJ TOUCHPIN`](#mj-touchpin) | 外付け SPI タッチ（XPT2046）ピン設定 | 🆕✅ 対応（外付け液晶版・NVS保存） |
+| [`MJ TOUCHCAL`](#mj-touchcal) | 外付けタッチパネル 4 点キャリブレーション実行 / リセット | 🆕✅ 対応（外付け液晶版・NVS保存） |
 | [`MJ FACES`](#mj-faces) | M5Stack FACES パネル切替（`KBD`/`GB`/`GBKEY`/`OFF`） | 🆕✅ 対応（M5Stack Core） |
 | [`MJ IR`](#mj-ir) | 赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（`U002` 対応） | 🆕✅ 対応（PIN 変更は NVS 保存） |
 | [`MJ QGKP` / `MJ QPKP` / `MJ QSEND`](#mj-qgkp--mj-qpkp--mj-qsend) | IchigonQuest 用取得・送信 | ❌ 対象外 |
@@ -304,13 +307,28 @@
 
 ### MJ EXTLCD
 - **`IJM5Stack`**: 🆕✅ 対応（`*_ili9341` 外付け液晶対応版のみ）
-- **書式**: `?"MJ EXTLCD [<0|1|2>]"`
-- **解説**: 外付け SPI 液晶のドライバ（`0`: ILI9341 320×240 / `1`: ST7796 480×320 / `2`: ILI9488 480×320 18bit）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。
+- **書式**: `?"MJ EXTLCD [<0|1|2|3|4|5>]"`
+- **解説**: 外付け SPI 液晶のドライバ（`0`: ILI9341 320×240 / `1`: ST7796 480×320 / `2`: ILI9488 480×320 18bit / `3`: ST7789 240×320 / `4`: ST7789 反転 240×320 / `5`: ST7796 反転 480×320）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。
 
 ### MJ EXTLCDPIN
 - **`IJM5Stack`**: 🆕✅ 対応（`*_ili9341` 外付け液晶対応版のみ・NVS 自動保存）
-- **書式**: `?"MJ EXTLCDPIN [STD|OUT]"`（`0`/`1` でも指定可）
-- **解説**: 外付け SPI 液晶の配線ピンを標準構成（`STD`/`0`）から、IchigoJam-T コネクタの **`OUT1..OUT5`（`OUT1=SCK, OUT2=MOSI, OUT3=DC, OUT4=CS, OUT5=RST`）**（`OUT`/`1`）へ切り替え、NVS に保存して再起動します。これにより、各種 28P IchigoJam-T 変換基板を共通の 28P 外付け液晶ベース基板（`ext_lcd_base`）に差し込むだけで利用できます。引数省略時は現在のモードと GPIO 番号を表示します。
+- **書式**: `?"MJ EXTLCDPIN [STD|OUT|<sck> <mosi> <dc> <cs> <rst> [bl]]"`（`0`/`1` でも指定可）
+- **解説**: 外付け SPI 液晶の配線ピンを標準構成（`STD`/`0`）、IchigoJam-T コネクタ **`OUT1..OUT5`**（`OUT`/`1`）、または **任意の GPIO＋バックライトピン（`bl`）** へ切り替え、NVS に保存して再起動します（例：`?"MJ EXTLCDPIN 18 23 2 15 4 32"`）。使用中の GPIO（`DC=GPIO2` や `BL` 等）は `LED` / `OUT` 等からの上書きから自動保護されます。引数省略時は現在のモードと GPIO 番号を表示します。
+
+### MJ TOUCH
+- **`IJM5Stack`**: 🆕✅ 対応（Core2 / CoreS3 内蔵タッチ、および `MJ TOUCHPIN` 有効化時の外付け XPT2046）
+- **書式**: `?"MJ TOUCH"`
+- **解説**: 現在のタッチ押下状態と画面ピクセル座標をコメント行 `'1,<x>,<y>`（未押下時は `'0,0,0`）として返します。BASIC からは **`ANA(10)`（押下 `0/1`）・`ANA(11)`（X px）・`ANA(12)`（Y px）・`ANA(13)`（文字桁 `0..31`）・`ANA(14)`（文字行 `0..23`）** でも高速に読み取れます（描画余白・拡大率・画面回転に自動追従）。
+
+### MJ TOUCHPIN
+- **`IJM5Stack`**: 🆕✅ 対応（`*_ili9341` 外付け液晶対応版のみ・NVS 自動保存）
+- **書式**: `?"MJ TOUCHPIN [<cs> <irq> <miso> [sd_cs] | OFF]"`
+- **解説**: 液晶と SPI（`SCK`/`MOSI`）を共有する外付け抵抗膜式タッチコントローラ **XPT2046** のピンを設定し、NVS に保存して再起動します。`T_IRQ` を繋がない場合は `-1` を指定でき、同一 SPI バス上に SD カード（`sd_cs`）がある場合は未使用時に HIGH 固定して干渉を防ぎます（例：`?"MJ TOUCHPIN 14 27 19 13"`、`OFF` で無効化）。
+
+### MJ TOUCHCAL
+- **`IJM5Stack`**: 🆕✅ 対応（`*_ili9341` 外付け液晶対応版・`MJ TOUCHPIN` 有効時・NVS 自動保存）
+- **書式**: `?"MJ TOUCHCAL [RESET]"`
+- **解説**: 画面の四隅に順に表示される矢印をタッチして、XPT2046 タッチパネルの 4 点キャリブレーションを実行し、補正データを NVS に保存します。`RESET` を指定すると保存済みキャリブレーションを消去して初期値に戻し再起動します。
 
 ### MJ IR
 - **`IJM5Stack`**: 🆕✅ 対応（RMT 38kHz / 40kHz 変調：NEC / AEHA / SONY / RAW 送受信・学習再生、ピン設定は NVS 自動保存）

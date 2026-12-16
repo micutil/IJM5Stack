@@ -132,8 +132,11 @@
 <tr><td><a href="#mj-gkp"><code>MJ GKP</code></a></td><td>kidspod.club からプログラムを GET</td><td>✅ 対応（HTTPS）</td></tr>
 <tr><td><a href="#mj-pkp"><code>MJ PKP</code></a></td><td>kidspod.club へプログラムを POST</td><td>✅ 対応（HTTPS）</td></tr>
 <tr><td><a href="#mj-gsp"><code>MJ GSP</code></a></td><td>GitHub 公式サンプルプログラムを取得</td><td>🆕✅ 対応（HTTPS）</td></tr>
-<tr><td><a href="#mj-extlcd"><code>MJ EXTLCD</code></a></td><td>外付け SPI 液晶ドライバ切り替え（0/1/2）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
-<tr><td><a href="#mj-extlcdpin"><code>MJ EXTLCDPIN</code></a></td><td>外付け SPI 液晶ピン配置切替（<code>STD</code> / <code>OUT</code>）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
+<tr><td><a href="#mj-extlcd"><code>MJ EXTLCD</code></a></td><td>外付け SPI 液晶ドライバ切り替え（<code>0..5</code>: ILI9341/ST7796/ILI9488/ST7789/反転）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
+<tr><td><a href="#mj-extlcdpin"><code>MJ EXTLCDPIN</code></a></td><td>外付け SPI 液晶ピン配置切替（<code>STD</code> / <code>OUT</code> / カスタム＋BL）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
+<tr><td><a href="#mj-touch"><code>MJ TOUCH</code></a></td><td>タッチパネル押下状態・座標取得（<code>ANA(10..14)</code> でも参照可）</td><td>🆕✅ 対応（Core2/CoreS3/外付けXPT2046）</td></tr>
+<tr><td><a href="#mj-touchpin"><code>MJ TOUCHPIN</code></a></td><td>外付け SPI タッチ（XPT2046）ピン設定</td><td>🆕✅ 対応（外付け液晶版・NVS保存）</td></tr>
+<tr><td><a href="#mj-touchcal"><code>MJ TOUCHCAL</code></a></td><td>外付けタッチパネル 4 点キャリブレーション実行 / リセット</td><td>🆕✅ 対応（外付け液晶版・NVS保存）</td></tr>
 <tr><td><a href="#mj-faces"><code>MJ FACES</code></a></td><td>M5Stack FACES パネル切替（<code>KBD</code>/<code>GB</code>/<code>GBKEY</code>/<code>OFF</code>）</td><td>🆕✅ 対応（M5Stack Core）</td></tr>
 <tr><td><a href="#mj-ir"><code>MJ IR</code></a></td><td>赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（<code>U002</code> 対応）</td><td>🆕✅ 対応（PIN 変更は NVS 保存）</td></tr>
 <tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
@@ -409,14 +412,32 @@
 <h3 id="mj-extlcd">MJ EXTLCD</h3>
 <ul>
 <li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ）</li>
-<li><strong>書式</strong>: <code>?&quot;MJ EXTLCD [&lt;0|1|2&gt;]&quot;</code></li>
-<li><strong>解説</strong>: 外付け SPI 液晶のドライバ（<code>0</code>: ILI9341 320×240 / <code>1</code>: ST7796 480×320 / <code>2</code>: ILI9488 480×320 18bit）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。</li>
+<li><strong>書式</strong>: <code>?&quot;MJ EXTLCD [&lt;0|1|2|3|4|5&gt;]&quot;</code></li>
+<li><strong>解説</strong>: 外付け SPI 液晶のドライバ（<code>0</code>: ILI9341 320×240 / <code>1</code>: ST7796 480×320 / <code>2</code>: ILI9488 480×320 18bit / <code>3</code>: ST7789 240×320 / <code>4</code>: ST7789 反転 240×320 / <code>5</code>: ST7796 反転 480×320）を切り替え、NVS に保存して再起動します。引数省略時は現在の設定番号を表示します。</li>
 </ul>
 <h3 id="mj-extlcdpin">MJ EXTLCDPIN</h3>
 <ul>
 <li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ・NVS 自動保存）</li>
-<li><strong>書式</strong>: <code>?&quot;MJ EXTLCDPIN [STD|OUT]&quot;</code>（<code>0</code>/<code>1</code> でも指定可）</li>
-<li><strong>解説</strong>: 外付け SPI 液晶の配線ピンを標準構成（<code>STD</code>/<code>0</code>）から、IchigoJam-T コネクタの <strong><code>OUT1..OUT5</code>（<code>OUT1=SCK, OUT2=MOSI, OUT3=DC, OUT4=CS, OUT5=RST</code>）</strong>（<code>OUT</code>/<code>1</code>）へ切り替え、NVS に保存して再起動します。これにより、各種 28P IchigoJam-T 変換基板を共通の 28P 外付け液晶ベース基板（<code>ext_lcd_base</code>）に差し込むだけで利用できます。引数省略時は現在のモードと GPIO 番号を表示します。</li>
+<li><strong>書式</strong>: <code>?&quot;MJ EXTLCDPIN [STD|OUT|&lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl]]&quot;</code>（<code>0</code>/<code>1</code> でも指定可）</li>
+<li><strong>解説</strong>: 外付け SPI 液晶の配線ピンを標準構成（<code>STD</code>/<code>0</code>）、IchigoJam-T コネクタ <strong><code>OUT1..OUT5</code></strong>（<code>OUT</code>/<code>1</code>）、または <strong>任意の GPIO＋バックライトピン（<code>bl</code>）</strong> へ切り替え、NVS に保存して再起動します（例：<code>?&quot;MJ EXTLCDPIN 18 23 2 15 4 32&quot;</code>）。使用中の GPIO（<code>DC=GPIO2</code> や <code>BL</code> 等）は <code>LED</code> / <code>OUT</code> 等からの上書きから自動保護されます。引数省略時は現在のモードと GPIO 番号を表示します。</li>
+</ul>
+<h3 id="mj-touch">MJ TOUCH</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（Core2 / CoreS3 内蔵タッチ、および <code>MJ TOUCHPIN</code> 有効化時の外付け XPT2046）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ TOUCH&quot;</code></li>
+<li><strong>解説</strong>: 現在のタッチ押下状態と画面ピクセル座標をコメント行 <code>&#39;1,&lt;x&gt;,&lt;y&gt;</code>（未押下時は <code>&#39;0,0,0</code>）として返します。BASIC からは <strong><code>ANA(10)</code>（押下 <code>0/1</code>）・<code>ANA(11)</code>（X px）・<code>ANA(12)</code>（Y px）・<code>ANA(13)</code>（文字桁 <code>0..31</code>）・<code>ANA(14)</code>（文字行 <code>0..23</code>）</strong> でも高速に読み取れます（描画余白・拡大率・画面回転に自動追従）。</li>
+</ul>
+<h3 id="mj-touchpin">MJ TOUCHPIN</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版のみ・NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ TOUCHPIN [&lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd_cs] | OFF]&quot;</code></li>
+<li><strong>解説</strong>: 液晶と SPI（<code>SCK</code>/<code>MOSI</code>）を共有する外付け抵抗膜式タッチコントローラ <strong>XPT2046</strong> のピンを設定し、NVS に保存して再起動します。<code>T_IRQ</code> を繋がない場合は <code>-1</code> を指定でき、同一 SPI バス上に SD カード（<code>sd_cs</code>）がある場合は未使用時に HIGH 固定して干渉を防ぎます（例：<code>?&quot;MJ TOUCHPIN 14 27 19 13&quot;</code>、<code>OFF</code> で無効化）。</li>
+</ul>
+<h3 id="mj-touchcal">MJ TOUCHCAL</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（<code>*_ili9341</code> 外付け液晶対応版・<code>MJ TOUCHPIN</code> 有効時・NVS 自動保存）</li>
+<li><strong>書式</strong>: <code>?&quot;MJ TOUCHCAL [RESET]&quot;</code></li>
+<li><strong>解説</strong>: 画面の四隅に順に表示される矢印をタッチして、XPT2046 タッチパネルの 4 点キャリブレーションを実行し、補正データを NVS に保存します。<code>RESET</code> を指定すると保存済みキャリブレーションを消去して初期値に戻し再起動します。</li>
 </ul>
 <h3 id="mj-ir">MJ IR</h3>
 <ul>
