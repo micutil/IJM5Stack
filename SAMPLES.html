@@ -1346,8 +1346,9 @@ RUN                ' 実行する</code></pre>
       </ul>
       <pre><code>NEW
 10 CLS:P=1:GSB 300:GSB 200
-20 IF !ANA(10) WAIT 2:GOTO 20
-30 X=ANA(13):Y=ANA(14)
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
 40 IF Y=23 GSB 100:GOTO 20
 50 POKE #900+X+Y*32,P:WAIT 1:GOTO 20
 100 IF X&lt;5 CLS:GSB 200:BEEP 10,3:WAIT 15:RTN
@@ -1357,7 +1358,7 @@ RUN                ' 実行する</code></pre>
 140 IF X&gt;=18&amp;&amp;X&lt;21 P=4:BEEP 20,2
 150 IF X&gt;=22&amp;&amp;X&lt;27 P=32:BEEP 15,2
 160 GSB 200:WAIT 10:RTN
-200 LC 0,23:?&quot;[CLR] [ ] [ ] [ ] [ ] [ERS] P: &quot;;
+200 LC 29,0:?&quot;[X]&quot;;:LC 0,23:?&quot;[CLR] [ ] [ ] [ ] [ ] [ERS] P: &quot;;
 210 FOR I=1 TO 4:POKE #900+23*32+3+I*4,I:NEXT
 220 POKE #900+23*32+30,P:RTN
 300 FOR Y=12 TO 19:W=Y-12
@@ -1379,12 +1380,15 @@ RUN                ' 実行する</code></pre>
       </ul>
       <pre><code>NEW
 10 CLS:S=0:T=300:LC 4,8:?&quot;=== TOUCH MOGURA DX ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
-20 IF !ANA(10) WAIT 2:GOTO 20
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
 30 BEEP 20,4:WAIT 15:CLS:GSB 200
 40 H=RND(9):X=5+(H%3)*10:Y=5+(H/3)*6:B=(RND(5)=0):C=236-B*3
 50 LC X-1,Y:?CHR$(32,C,32);:W=20
-60 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);&quot;   TIME:&quot;;DEC$(T/10,2);&quot;  &quot;
-70 IF ANA(10) IF ABS(ANA(13)-X)&lt;=3&amp;&amp;ABS(ANA(14)-Y)&lt;=2 GOTO 110
+60 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);&quot;   TIME:&quot;;DEC$(T/10,2);&quot;      [X]&quot;;
+65 IF BTN() LRUN 0
+70 IF ANA(10) IF ANA(14)=0&amp;&amp;ANA(13)&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
+75 IF ANA(10) IF ABS(ANA(13)-X)&lt;=3&amp;&amp;ABS(ANA(14)-Y)&lt;=2 GOTO 110
 80 WAIT 2:T=T-1:W=W-1:IF T&lt;=0 GOTO 150
 90 IF W&gt;0 GOTO 60
 100 LC X-1,Y:?&quot;   &quot;;:IF T&gt;0 GOTO 40
@@ -1405,10 +1409,12 @@ RUN                ' 実行する</code></pre>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_piano"</code></li>
       </ul>
       <pre><code>NEW
-10 CLS:LC 6,1:?&quot;=== TOUCH PIANO ===&quot;:GSB 200:O=-1
+10 CLS:LC 6,1:?&quot;=== TOUCH PIANO ===&quot;:LC 29,0:?&quot;[X]&quot;:GSB 200:O=-1
 20 IF !ANA(10) IF O&gt;=0 K=O:O=-1:GSB 300
+25 IF BTN() LRUN 0
 30 IF !ANA(10) WAIT 1:GOTO 20
-40 X=ANA(13):Y=ANA(14):IF Y&lt;4 GOTO 20
+40 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
+45 IF Y&lt;4 GOTO 20
 50 K=X/4:IF Y&lt;13 GSB 150
 60 IF K&lt;&gt;O IF O&gt;=0 T=K:K=O:O=-1:GSB 300:K=T
 70 IF K&lt;&gt;O O=K:GSB 300
@@ -1434,21 +1440,24 @@ RUN                ' 実行する</code></pre>
       <pre><code>NEW
 10 CLS:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:IF S LC 9,10:?&quot;SCORE: &quot;;S
 15 S=0:L=5:LC 8,12:?&quot;TOUCH TO START&quot;
-20 IF !ANA(10) WAIT 2:GOTO 20
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
 30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
-40 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,4);&quot;   CITY:&quot;;L;&quot;  &quot;
-50 IF ANA(10) GSB 150
+40 LC 0,0:?&quot;SC:&quot;;S;&quot;  CITY:&quot;;L;&quot;            [X]&quot;;
+50 IF BTN() LRUN 0
+55 IF ANA(10) GSB 150
 60 FOR I=0 TO 3:LC [I],[I+4]:?&quot; &quot;;:[I+4]=[I+4]+1
 70 [I]=[I]+[I+8]:IF [I]&lt;1 OR [I]&gt;30 [I+8]=-[I+8]:[I]=[I]+[I+8]
 80 IF [I+4]&gt;=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
 90 NEXT:IF L&lt;=0 BEEP 40,12:WAIT 30:GOTO 10
 100 WAIT 4:GOTO 40
-150 X=ANA(13):Y=ANA(14):IF Y&lt;1 OR Y&gt;20 RTN
+150 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 LRUN 0
+155 IF Y&lt;1 OR Y&gt;20 RTN
 160 LC X,Y:?&quot;*&quot;;:BEEP 15,2
 170 FOR J=0 TO 3:IF ABS(X-[J])&lt;=2&amp;&amp;ABS(Y-[J+4])&lt;=2 S=S+10:LC [J],[J+4]:?&quot; &quot;;:I=J:GSB 200:BEEP 8,3
 180 NEXT:WAIT 2:LC X,Y:?&quot; &quot;;:RTN
 200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
-250 C=([I]-1)/6:IF C&gt;=0&amp;&amp;C&lt;5 IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?&quot;   &quot;:BEEP 50,10
+250 C=([I]-1)/6:IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?&quot;   &quot;:BEEP 50,10
 260 GSB 200:RTN
 300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
 310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN</code></pre>
