@@ -1036,7 +1036,7 @@ NEW
 - **説明**: 汎用 ESP32 ＋ 0.96インチ 2色 OLED（SSD1306 / I2C `0x3C`）向けの自動起動ランチャー（`SAVE 0` 用）。起動時に保存済み Wi-Fi へ自動接続し、`BOOT` ボタン短押しで選択・長押しで Slot 1〜6 のアプリを `LRUN` します。
 - **ダウンロード**: `?"MJ GSP oled_launcher"`
 
-<img src="images/oled_launcher.jpeg" alt="0.96インチ 2色 OLED 6アプリ切替ランチャー" width="320">
+<img src="images/oled_launcher.jpeg" alt="0.96インチ 2色 OLED 6アプリ切替ランチャー" width="210">
 
 ```basic
 NEW
