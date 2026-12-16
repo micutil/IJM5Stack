@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IJM5Stack 1.4 — Web Installer</title>
+  <title>IJM5Stack 1.0.0 — Web Installer</title>
   <link rel="icon" type="image/png" href="manuals/images/ijm5stack-icon-256.png" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
@@ -195,8 +195,8 @@
       <code>docs/</code> フォルダで <code>python3 -m http.server 8080</code> を起動し、Chrome / Edge で <code>http://localhost:8080</code> を開くか、GitHub Pages 上からご利用ください。
     </div>
     <header>
-      <h1><img src="manuals/images/ijm5stack-logo-white-256.png" alt="IJM5Stack" style="height:52px;width:auto;vertical-align:middle;" /> <span style="font-size:1.3rem;vertical-align:middle;color:var(--accent);">1.4</span></h1>
-      <p>IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
+      <h1><img src="manuals/images/ijm5stack-logo-white-256.png" alt="IJM5Stack" style="height:52px;width:auto;vertical-align:middle;" /> <span style="font-size:1.3rem;vertical-align:middle;color:var(--accent);">1.0.0</span></h1>
+      <p>IJM5Stack v1.0.0 — IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
       <p style="margin-top:4px;font-size:0.9rem;">＊ここ（要：Google Chrome または Microsoft Edge）でファームを書き込めます</p>
     </header>
 
@@ -297,19 +297,19 @@
     </div>
 
     <div class="card">
-      <div class="step-title">STEP 3. 外付け液晶（ILI9341 SPI 320×240）対応を選択</div>
+      <div class="step-title">STEP 3. 外付け SPI 液晶・タッチ対応を選択</div>
       <div class="grid" id="lcd-grid">
         <button class="opt-btn selected" data-lcd="none">
           <span class="opt-name">なし（通常版）</span>
-          <span class="opt-desc">本体 LCD またはシリアル / Webモニター出力</span>
+          <span class="opt-desc">本体 LCD（Core2 / CoreS3 は内蔵タッチ対応）またはシリアル / Webモニター出力</span>
         </button>
         <button class="opt-btn" data-lcd="ili9341" id="btn-ili9341">
-          <span class="opt-name">あり（外付け ILI9341）</span>
-          <span class="opt-desc">外部 SPI 320×240 カラー液晶へ出力</span>
+          <span class="opt-name">あり（外付け SPI 液晶・タッチ対応）</span>
+          <span class="opt-desc">ILI9341 / ST7789 (240×320)・ST7796 / ILI9488 (480×320)・XPT2046 タッチ対応（MJ EXTLCD で切替）</span>
         </button>
       </div>
       <div id="no-ili-note" class="notice hidden">
-        ※ 初代 M5Cardputer は外部ピンが Grove 2ピンのみのため、外付け ILI9341 には対応していません。
+        ※ 初代 M5Cardputer は外部ピンが Grove 2ピンのみのため、外付け SPI 液晶には対応していません。
       </div>
     </div>
 
@@ -335,8 +335,12 @@
       <div id="boot-guide" class="notice"></div>
 
       <div id="ili-wiring" class="info-box hidden" style="margin-top: 14px;">
-        <strong>外付け ILI9341 配線表（SPI）</strong>
+        <strong>外付け SPI 液晶 配線表（ILI9341 / ST7789 / ST7796 / ILI9488 共通）</strong>
         <table id="wiring-table"></table>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:8px;">
+          💡 液晶切替: <code>?"MJ EXTLCD 0..5"</code>（0:ILI9341 / 1:ST7796 / 2:ILI9488 / 3:ST7789 / 4:ST7789反転 / 5:ST7796反転）<br />
+          💡 カスタムピン: <code>?"MJ EXTLCDPIN &lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl]"</code> ／ XPT2046タッチ: <code>?"MJ TOUCHPIN &lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd]"</code>
+        </div>
       </div>
       <div class="notice" style="margin-top: 14px; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fecaca;">
         <strong>⚠️ 破損注意：GPIO・外部接続はすべて 3.3V 専用（5V 直結厳禁）</strong><br />
@@ -532,7 +536,7 @@
       const binPath = `firmware/${id}_merged.bin`;
 
       const memLabel = state.mem === "4k" ? "4K 拡張版" : "1K 標準版";
-      const lcdLabel = state.lcd === "ili9341" ? " + 外付け ILI9341" : "";
+      const lcdLabel = state.lcd === "ili9341" ? " + 外付け SPI 液晶・タッチ対応" : "";
       document.getElementById("selected-label").textContent = `${BOARD_NAMES[state.board]} / ${memLabel}${lcdLabel}`;
       document.getElementById("selected-manifest").textContent = manifest;
       applyManifestWithNvsOption(manifest);
@@ -543,7 +547,7 @@
       const wiringTable = document.getElementById("wiring-table");
       if (state.lcd === "ili9341" && WIRING[state.board]) {
         wiringBox.classList.remove("hidden");
-        wiringTable.innerHTML = "<tr><th>ILI9341 ピン</th><th>本体ピン</th></tr>" +
+        wiringTable.innerHTML = "<tr><th>外付け液晶ピン</th><th>本体ピン</th></tr>" +
           WIRING[state.board].map(([k, v]) => `<tr><td>${k}</td><td><code>${v}</code></td></tr>`).join("");
       } else {
         wiringBox.classList.add("hidden");
