@@ -36,7 +36,7 @@
 | [`MJ CONF`](#mj-conf) | 機種名・Wi-Fi・BLE・ピン設定を一覧表示 | 🆕✅ 対応 |
 | [`MJ RESET`](#mj-reset) | 前回の起動・リセット原因を表示 | 🆕✅ 対応 |
 
-### 2. 🌐 HTTP / HTTPS 通信・周辺機器拡張
+### 2. 🌐 HTTP / HTTPS 通信
 | コマンド | 概要 | `IJM5Stack` 対応 |
 | :--- | :--- | :--- |
 | [`MJ GET`](#mj-get) | HTTP で GET 通信 | ✅ 対応 |
@@ -53,6 +53,12 @@
 | [`MJ GKP`](#mj-gkp) | kidspod.club からプログラムを GET | ✅ 対応（HTTPS） |
 | [`MJ PKP`](#mj-pkp) | kidspod.club へプログラムを POST | ✅ 対応（HTTPS） |
 | [`MJ GSP`](#mj-gsp) | GitHub 公式サンプルプログラムを取得 | 🆕✅ 対応（HTTPS） |
+| [`MJ QGKP` / `MJ QPKP` / `MJ QSEND`](#mj-qgkp--mj-qpkp--mj-qsend) | IchigonQuest 用取得・送信 | ❌ 対象外 |
+| [`MJ SPW`](#mj-spw) | GET 受信時の文字・改行送信遅延設定 | ✅ 対応 |
+
+### 2-2. 📺 外付け液晶・タッチ・周辺機器拡張
+| コマンド | 概要 | `IJM5Stack` 対応 |
+| :--- | :--- | :--- |
 | [`MJ EXTLCD`](#mj-extlcd) | 外付け SPI 液晶ドライバ切り替え（`0..5`: ILI9341/ST7796/ILI9488/ST7789/反転） | 🆕✅ 対応（外付け液晶版） |
 | [`MJ EXTLCDPIN`](#mj-extlcdpin) | 外付け SPI 液晶ピン配置切替（`STD` / `OUT` / カスタム＋BL） | 🆕✅ 対応（外付け液晶版） |
 | [`MJ TOUCH`](#mj-touch) | タッチパネル押下状態・座標取得（`ANA(10..14)` でも参照可） | 🆕✅ 対応（Core2/CoreS3/外付けXPT2046） |
@@ -60,8 +66,6 @@
 | [`MJ TOUCHCAL`](#mj-touchcal) | 外付けタッチパネル 4 点キャリブレーション実行 / リセット | 🆕✅ 対応（外付け液晶版・NVS保存） |
 | [`MJ FACES`](#mj-faces) | M5Stack FACES パネル切替（`KBD`/`GB`/`GBKEY`/`OFF`） | 🆕✅ 対応（M5Stack Core） |
 | [`MJ IR`](#mj-ir) | 赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（`U002` 対応） | 🆕✅ 対応（PIN 変更は NVS 保存） |
-| [`MJ QGKP` / `MJ QPKP` / `MJ QSEND`](#mj-qgkp--mj-qpkp--mj-qsend) | IchigonQuest 用取得・送信 | ❌ 対象外 |
-| [`MJ SPW`](#mj-spw) | GET 受信時の文字・改行送信遅延設定 | ✅ 対応 |
 
 ### 3. 🖥️ サーバー・UDP・センサー／ピン設定
 | コマンド | 概要 | `IJM5Stack` 対応 |

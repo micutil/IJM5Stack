@@ -116,7 +116,7 @@
 <tr><td><a href="#mj-conf"><code>MJ CONF</code></a></td><td>機種名・Wi-Fi・BLE・ピン設定を一覧表示</td><td>🆕✅ 対応</td></tr>
 <tr><td><a href="#mj-reset"><code>MJ RESET</code></a></td><td>前回の起動・リセット原因を表示</td><td>🆕✅ 対応</td></tr>
 </tbody></table>
-<h3 id="2-http-https-通信kidspod">2. 🌐 HTTP / HTTPS 通信・周辺機器拡張</h3>
+<h3 id="2-http-https-通信kidspod">2. 🌐 HTTP / HTTPS 通信</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-get"><code>MJ GET</code></a></td><td>HTTP で GET 通信</td><td>✅ 対応</td></tr>
 <tr><td><a href="#mj-gets"><code>MJ GETS</code></a></td><td>HTTPS（TLS）で GET 通信</td><td>✅ 対応（<code>setInsecure()</code>）</td></tr>
@@ -132,6 +132,11 @@
 <tr><td><a href="#mj-gkp"><code>MJ GKP</code></a></td><td>kidspod.club からプログラムを GET</td><td>✅ 対応（HTTPS）</td></tr>
 <tr><td><a href="#mj-pkp"><code>MJ PKP</code></a></td><td>kidspod.club へプログラムを POST</td><td>✅ 対応（HTTPS）</td></tr>
 <tr><td><a href="#mj-gsp"><code>MJ GSP</code></a></td><td>GitHub 公式サンプルプログラムを取得</td><td>🆕✅ 対応（HTTPS）</td></tr>
+<tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
+<tr><td><a href="#mj-spw"><code>MJ SPW</code></a></td><td>GET 受信時の文字・改行送信遅延設定</td><td>✅ 対応</td></tr>
+</tbody></table>
+<h3 id="2-2-外付け液晶タッチ周辺機器拡張">2-2. 📺 外付け液晶・タッチ・周辺機器拡張</h3>
+<table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
 <tr><td><a href="#mj-extlcd"><code>MJ EXTLCD</code></a></td><td>外付け SPI 液晶ドライバ切り替え（<code>0..5</code>: ILI9341/ST7796/ILI9488/ST7789/反転）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
 <tr><td><a href="#mj-extlcdpin"><code>MJ EXTLCDPIN</code></a></td><td>外付け SPI 液晶ピン配置切替（<code>STD</code> / <code>OUT</code> / カスタム＋BL）</td><td>🆕✅ 対応（外付け液晶版）</td></tr>
 <tr><td><a href="#mj-touch"><code>MJ TOUCH</code></a></td><td>タッチパネル押下状態・座標取得（<code>ANA(10..14)</code> でも参照可）</td><td>🆕✅ 対応（Core2/CoreS3/外付けXPT2046）</td></tr>
@@ -139,8 +144,6 @@
 <tr><td><a href="#mj-touchcal"><code>MJ TOUCHCAL</code></a></td><td>外付けタッチパネル 4 点キャリブレーション実行 / リセット</td><td>🆕✅ 対応（外付け液晶版・NVS保存）</td></tr>
 <tr><td><a href="#mj-faces"><code>MJ FACES</code></a></td><td>M5Stack FACES パネル切替（<code>KBD</code>/<code>GB</code>/<code>GBKEY</code>/<code>OFF</code>）</td><td>🆕✅ 対応（M5Stack Core）</td></tr>
 <tr><td><a href="#mj-ir"><code>MJ IR</code></a></td><td>赤外線（NEC / AEHA / SONY / RAW）送受信・学習再生（<code>U002</code> 対応）</td><td>🆕✅ 対応（PIN 変更は NVS 保存）</td></tr>
-<tr><td><a href="#mj-qgkp--mj-qpkp--mj-qsend"><code>MJ QGKP</code> / <code>MJ QPKP</code> / <code>MJ QSEND</code></a></td><td>IchigonQuest 用取得・送信</td><td>❌ 対象外</td></tr>
-<tr><td><a href="#mj-spw"><code>MJ SPW</code></a></td><td>GET 受信時の文字・改行送信遅延設定</td><td>✅ 対応</td></tr>
 </tbody></table>
 <h3 id="3-サーバーudp">3. 🖥️ サーバー・UDP・センサー／ピン設定</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
