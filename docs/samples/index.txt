@@ -50,4 +50,6 @@
 'oled_slot    : 0.96" 2色 OLED スロットマシン（Slot 4）
 'oled_clock   : 0.96" 2色 OLED Wi-Fi NTP 2倍角デジタル時計（Slot 5）
 'oled_weather : 0.96" 2色 OLED ネット天気・気温モニター（Slot 6）
+'touch_paint  : タッチパネルお絵描きツール（Core2 / CoreS3 / XPT2046）
+'touch_mogura : タッチパネルもぐら叩きゲーム（Core2 / CoreS3 / XPT2046）
 'USAGE: ?"MJ GSP <name>" (ex: ?"MJ GSP lchika")

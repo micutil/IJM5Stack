@@ -1,6 +1,6 @@
 {
-  "name": "IJM5Stack 1.4 (4K + Ext ILI9341) for M5StickS3",
-  "version": "1.4-4K-LCD",
+  "name": "IJM5Stack 1.0.0 (4K + Ext ILI9341) for M5StickS3",
+  "version": "1.0.0-4K-LCD",
   "new_install_prompt_erase": true,
   "builds": [
     {

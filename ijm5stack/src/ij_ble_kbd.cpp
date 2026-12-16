@@ -338,7 +338,8 @@ static void ble_do_scan(void) {
 
 void ij_ble_kbd_init(void) {
   if (g_bt_prefs.begin("ij_bt", true)) {
-    g_saved_addr = g_bt_prefs.getString("addr", "");
+    // Check isKey() to avoid noisy ESP32 Preferences NOT_FOUND serial logs.
+    g_saved_addr = g_bt_prefs.isKey("addr") ? g_bt_prefs.getString("addr", "") : "";
     g_saved_type = g_bt_prefs.getUChar("type", 0);
     g_jis_mode = g_bt_prefs.getBool("jis", false);
     g_bt_prefs.end();

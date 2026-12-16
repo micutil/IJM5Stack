@@ -1,6 +1,6 @@
 {
-  "name": "IJM5Stack 1.4 (1K) for M5Cardputer",
-  "version": "1.4-1K",
+  "name": "IJM5Stack 1.0.0 (1K) for M5Cardputer",
+  "version": "1.0.0-1K",
   "new_install_prompt_erase": true,
   "builds": [
     {

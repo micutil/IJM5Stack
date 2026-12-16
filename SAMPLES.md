@@ -1272,3 +1272,61 @@ NEW
 21 FORK=0TO7:IFPEEK(C*8+K)&(128>>J) B=B|(1<<K)
 22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN
 ```
+
+### 4-22. タッチパネルお絵描きツール（`touch_paint`）
+- **名称**: タッチパネルお絵描きツール（`touch_paint`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: `ANA(10)`（押下判定）と `ANA(13), ANA(14)`（画面の文字座標）を使って、画面上をタッチペンや指でなぞってお絵描きできるツールです。IchigoJam フォントのグラデーションブロック（文字コード `1`=100%白、`2`=75%、`3`=50%、`4`=25%、`[ERS]`=黒/消去）を画面下のパレットからタッチで切り替えられます（`POKE #900+...` で描画するため右端・右下でもスクロールしません）。
+- **ダウンロード**: `?"MJ GSP touch_paint"`
+
+```basic
+NEW
+10 CLS:P=1:GSB 300:GSB 200
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14)
+40 IF Y=23 GSB 100:GOTO 20
+50 POKE #900+X+Y*32,P:WAIT 1:GOTO 20
+100 IF X<5 CLS:GSB 200:BEEP 10,3:WAIT 15:RTN
+110 IF X>=6&&X<9 P=1:BEEP 20,2
+120 IF X>=10&&X<13 P=2:BEEP 20,2
+130 IF X>=14&&X<17 P=3:BEEP 20,2
+140 IF X>=18&&X<21 P=4:BEEP 20,2
+150 IF X>=22&&X<27 P=32:BEEP 15,2
+160 GSB 200:WAIT 10:RTN
+200 LC 0,23:?"[CLR] [ ] [ ] [ ] [ ] [ERS] P: ";
+210 FOR I=1 TO 4:POKE #900+23*32+3+I*4,I:NEXT
+220 POKE #900+23*32+30,P:RTN
+300 FOR Y=12 TO 19:W=Y-12
+310 FOR X=8-W TO 10+W:D=(Y>14)+(Y>16)+(Y>18)+1
+320 POKE #900+X+Y*32,D:NEXT:NEXT
+330 FOR Y=3 TO 7:FOR X=23 TO 27
+340 R=ABS(X-25)+ABS(Y-5):IF R<=2 POKE #900+X+Y*32,(R=2)*2+1
+350 NEXT:NEXT
+360 FOR Y=17 TO 21:FOR X=0 TO 31:IF Y<20&&X<18 GOTO 380
+370 D=4:IF ABS(X-25)<=2-(Y-17)/2 D=2+(Y>19)
+375 POKE #900+X+Y*32,D
+380 NEXT:NEXT:LC 2,2:?".   *   .":LC 5,6:?"*":LC 10,4:?".":RTN
+```
+
+### 4-23. タッチパネルもぐら叩きゲーム（`touch_mogura`）
+- **名称**: タッチパネルもぐら叩きゲーム（`touch_mogura`）
+- **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
+- **説明**: 画面のあちこちに出現するもぐら（`@`）を、制限時間（30秒）内にタッチして叩くシンプルゲームです。上下左右 ±1 文字分の当たり判定があり、タッチペンでも指でもテンポよく遊べます。
+- **ダウンロード**: `?"MJ GSP touch_mogura"`
+
+```basic
+NEW
+10 CLS:S=0:T=300:LC 7,10:?"TOUCH MOGURA!":LC 6,12:?"TOUCH TO START"
+20 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,5:WAIT 15:CLS
+40 X=RND(28)+2:Y=RND(18)+3:LC X,Y:?"@";:W=22
+50 LC 0,0:?"SCORE:";S;"  TIME:";T/10;"  "
+60 IF ANA(10) IF ABS(ANA(13)-X)<=1&&ABS(ANA(14)-Y)<=1 S=S+1:BEEP 10,3:GOTO 90
+70 WAIT 2:T=T-1:W=W-1:IF T<=0 GOTO 100
+80 IF W>0 GOTO 50
+90 LC X,Y:?" ";:IF T>0 GOTO 40
+100 CLS:LC 9,10:?"TIME UP!":LC 8,12:?"SCORE: ";S
+110 LC 6,14:?"TOUCH TO RETRY":BEEP 30,10:WAIT 30
+120 IF !ANA(10) WAIT 2:GOTO 120
+130 GOTO 10
+```

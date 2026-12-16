@@ -17,7 +17,13 @@ void ij_set_disp_rot(int rot);
 int ij_get_disp_rot(void);
 void ij_set_ext_lcd_pin_mode(int mode);
 int ij_get_ext_lcd_pin_mode(void);
+void ij_set_ext_lcd_custom_pins(int sck, int mosi, int dc, int cs, int rst, int bl);
 void ij_get_ext_lcd_pins(int* sck, int* mosi, int* dc, int* cs, int* rst);
+int ij_get_ext_lcd_bl_pin(void);
+void ij_set_touch_pins(int cs, int irq, int miso, int sd_cs);
+void ij_get_touch_pins(int* cs, int* irq, int* miso, int* sd_cs);
+int ij_touch_read(int* pressed, int* x, int* y, int* cx, int* cy);
+void ij_touch_start_cal(void);
 #ifdef __cplusplus
 }
 #endif

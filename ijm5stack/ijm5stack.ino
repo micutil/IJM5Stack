@@ -18,6 +18,54 @@
 #include <M5GFX.h>
 #include <Preferences.h>
 #include <lgfx/v1/panel/Panel_LCD.hpp>
+#include <lgfx/v1/panel/Panel_ST7789.hpp>
+
+class Touch_XPT2046_IJ : public lgfx::ITouch {
+public:
+  Touch_XPT2046_IJ(void) { _cfg.freq = 1000000; }
+  bool init(void) override {
+    if (_cfg.pin_cs < 0) return false;
+    pinMode(_cfg.pin_cs, OUTPUT);
+    digitalWrite(_cfg.pin_cs, HIGH);
+    if (_cfg.pin_int >= 0) pinMode(_cfg.pin_int, INPUT_PULLUP);
+    _inited = true;
+    return true;
+  }
+  void wakeup(void) override {}
+  void sleep(void) override {}
+  uint_fast8_t getTouchRaw(lgfx::touch_point_t* tp, uint_fast8_t count) override {
+    if (!_inited || !tp || count == 0) return 0;
+    lgfx::spi::beginTransaction(_cfg.spi_host, _cfg.freq, 0);
+    digitalWrite(_cfg.pin_cs, LOW);
+    auto read12 = [&](uint8_t cmd) -> int {
+      uint8_t rx[2] = {0, 0};
+      lgfx::spi::writeBytes(_cfg.spi_host, &cmd, 1);
+      lgfx::spi::readBytes(_cfg.spi_host, rx, 2);
+      return (((int)((rx[0] << 8) | rx[1])) >> 3) & 0x0FFF;
+    };
+    int z1 = read12(0xB1);
+    int z2 = read12(0xC1);
+    int z = z1 + 4095 - z2;
+    int rx = 0, ry = 0;
+    if (z >= 250) {
+      read12(0xD1); // dummy
+      int x0 = read12(0xD1), x1 = read12(0xD1), x2 = read12(0xD0);
+      int y0 = read12(0x91), y1 = read12(0x91), y2 = read12(0x90);
+      rx = (x0 + x1 + x2) / 3;
+      ry = (y0 + y1 + y2) / 3;
+    } else {
+      read12(0x90); // re-enable PENIRQ
+    }
+    digitalWrite(_cfg.pin_cs, HIGH);
+    lgfx::spi::endTransaction(_cfg.spi_host);
+    if (z < 250) return 0;
+    tp[0].x = (int16_t)rx;
+    tp[0].y = (int16_t)ry;
+    tp[0].size = 1;
+    tp[0].id = 0;
+    return 1;
+  }
+};
 
 class Panel_ILI9341_IJ : public lgfx::Panel_LCD {
 public:
@@ -136,13 +184,21 @@ protected:
 class LGFX_ExtILI9341 : public lgfx::LGFX_Device {
   lgfx::Panel_LCD* _panel_ptr = nullptr;
   lgfx::Bus_SPI    _bus_instance;
+  Touch_XPT2046_IJ* _touch_ptr = nullptr;
 public:
   LGFX_ExtILI9341(void) {}
   void setupPanel(uint8_t lcd_type) {
     int pin_sck = -1, pin_mosi = -1, pin_dc = -1, pin_cs = -1, pin_rst = -1;
     ij_get_ext_lcd_pins(&pin_sck, &pin_mosi, &pin_dc, &pin_cs, &pin_rst);
-    if (lcd_type == 1) _panel_ptr = new Panel_ST7796_IJ();
+    int t_cs = -1, t_irq = -1, t_miso = -1, t_sd = -1;
+    ij_get_touch_pins(&t_cs, &t_irq, &t_miso, &t_sd);
+    if (t_sd >= 0) {
+      pinMode(t_sd, OUTPUT);
+      digitalWrite(t_sd, HIGH);
+    }
+    if (lcd_type == 1 || lcd_type == 5) _panel_ptr = new Panel_ST7796_IJ();
     else if (lcd_type == 2) _panel_ptr = new Panel_ILI9488_IJ();
+    else if (lcd_type == 3 || lcd_type == 4) _panel_ptr = new lgfx::Panel_ST7789();
     else _panel_ptr = new Panel_ILI9341_IJ();
     {
       auto cfg = _bus_instance.config();
@@ -159,7 +215,7 @@ public:
       cfg.dma_channel = SPI_DMA_CH_AUTO;
       cfg.pin_sclk = pin_sck;
       cfg.pin_mosi = pin_mosi;
-      cfg.pin_miso = -1;
+      cfg.pin_miso = (t_cs >= 0 && t_miso >= 0) ? t_miso : -1;
       cfg.pin_dc   = pin_dc;
       _bus_instance.config(cfg);
       _panel_ptr->setBus(&_bus_instance);
@@ -169,7 +225,7 @@ public:
       cfg.pin_cs   = pin_cs;
       cfg.pin_rst  = pin_rst;
       cfg.pin_busy = -1;
-      if (lcd_type == 1 || lcd_type == 2) {
+      if (lcd_type == 1 || lcd_type == 2 || lcd_type == 5) {
         cfg.panel_width  = 320;
         cfg.panel_height = 480;
         cfg.memory_width  = 320;
@@ -184,11 +240,34 @@ public:
       cfg.offset_y = 0;
       cfg.offset_rotation = 0;
       cfg.readable = false;
-      cfg.invert   = false;
+      cfg.invert   = (lcd_type == 4 || lcd_type == 5);
       cfg.rgb_order = false;
       cfg.dlen_16bit = false;
-      cfg.bus_shared = false;
+      cfg.bus_shared = (t_cs >= 0);
       _panel_ptr->config(cfg);
+    }
+    if (t_cs >= 0) {
+      _touch_ptr = new Touch_XPT2046_IJ();
+      auto tcfg = _touch_ptr->config();
+#if defined(CONFIG_IDF_TARGET_ESP32)
+      tcfg.spi_host = SPI3_HOST;
+#else
+      tcfg.spi_host = SPI2_HOST;
+#endif
+      tcfg.freq = 1000000;
+      tcfg.pin_sclk = pin_sck;
+      tcfg.pin_mosi = pin_mosi;
+      tcfg.pin_miso = t_miso;
+      tcfg.pin_cs   = t_cs;
+      tcfg.pin_int  = t_irq;
+      tcfg.bus_shared = true;
+      tcfg.x_min = 3800;
+      tcfg.x_max = 300;
+      tcfg.y_min = 300;
+      tcfg.y_max = 3800;
+      tcfg.offset_rotation = 0;
+      _touch_ptr->config(tcfg);
+      _panel_ptr->setTouch(_touch_ptr);
     }
     setPanel(_panel_ptr);
   }
@@ -212,6 +291,9 @@ static int g_prev_disp_mode = -1;
 static int g_prev_disp_rot = -1;
 static int g_view_x = 0;
 static int g_view_y = 0;
+static int g_disp_dx = 0;
+static int g_disp_dy = 0;
+static float g_disp_scale = 1.0f;
 static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
 static int g_qr_mode = 0; // 0=normal, 1=Wi-Fi QR, 2=WebKbd URL QR
@@ -221,6 +303,27 @@ static bool g_qr_dirty = false;
 static bool g_btn_prev = false;
 static uint32_t g_btn_down_ms = 0;
 static bool g_btn_long_handled = false;
+
+static volatile int g_touch_down = 0;
+static volatile int g_touch_x = 0;
+static volatile int g_touch_y = 0;
+static volatile int g_touch_cx = 0;
+static volatile int g_touch_cy = 0;
+static volatile bool g_touch_cal_req = false;
+
+extern "C" void ij_touch_start_cal(void) {
+  g_touch_cal_req = true;
+}
+
+extern "C" int ij_touch_read(int* pressed, int* x, int* y, int* cx, int* cy) {
+  int d = g_touch_down;
+  if (pressed) *pressed = d;
+  if (x) *x = d ? g_touch_x : 0;
+  if (y) *y = d ? g_touch_y : 0;
+  if (cx) *cx = d ? g_touch_cx : 0;
+  if (cy) *cy = d ? g_touch_cy : 0;
+  return d;
+}
 
 extern "C" {
   void ichigojam_main(void);
@@ -321,15 +424,52 @@ void setup() {
     Preferences p;
     uint8_t lcd_type = 0;
     uint8_t lcd_pin_mode = 0;
+    String lcd_pins_str;
+    String touch_pins_str;
     if (p.begin("micjack", true)) {
       lcd_type = p.getUChar("ext_lcd", 0);
       lcd_pin_mode = p.getUChar("ext_lcd_pin", 0);
+      // Check isKey() to avoid noisy ESP32 Preferences NOT_FOUND serial logs.
+      if (p.isKey("ext_lcd_pins")) lcd_pins_str = p.getString("ext_lcd_pins", "");
+      if (p.isKey("touch_pins")) touch_pins_str = p.getString("touch_pins", "");
       p.end();
     }
-    ij_set_ext_lcd_pin_mode(lcd_pin_mode);
+    if (lcd_pin_mode == 2 && lcd_pins_str.length() > 0) {
+      int ps = -1, pm = -1, pd = -1, pc = -1, pr = -1, pb = -1;
+      if (sscanf(lcd_pins_str.c_str(), "%d,%d,%d,%d,%d,%d", &ps, &pm, &pd, &pc, &pr, &pb) >= 5) {
+        ij_set_ext_lcd_custom_pins(ps, pm, pd, pc, pr, pb);
+      } else {
+        ij_set_ext_lcd_pin_mode(0);
+      }
+    } else {
+      ij_set_ext_lcd_pin_mode(lcd_pin_mode);
+    }
+    if (touch_pins_str.length() > 0) {
+      int tcs = -1, tirq = -1, tmiso = -1, tsd = -1;
+      if (sscanf(touch_pins_str.c_str(), "%d,%d,%d,%d", &tcs, &tirq, &tmiso, &tsd) >= 1 && tcs >= 0) {
+        ij_set_touch_pins(tcs, tirq, tmiso, tsd);
+      }
+    }
     g_ext_lcd.setupPanel(lcd_type);
   }
   g_ext_lcd.init();
+  {
+    Preferences p;
+    uint16_t cal[8];
+    if (p.begin("micjack", true)) {
+      if (p.isKey("touch_cal") && p.getBytes("touch_cal", cal, sizeof(cal)) == sizeof(cal)) {
+        g_ext_lcd.setTouchCalibrate(cal);
+      }
+      p.end();
+    }
+  }
+  {
+    int pin_bl = ij_get_ext_lcd_bl_pin();
+    if (pin_bl >= 0) {
+      pinMode(pin_bl, OUTPUT);
+      digitalWrite(pin_bl, HIGH);
+    }
+  }
 #endif
 #if IJ_USE_DISPLAY
 #if IJ_EXT_ILI9341
@@ -473,6 +613,59 @@ void loop() {
   }
 #elif IJ_HAS_LCD || defined(IJ_USE_M5_SPEAKER)
   M5.update();
+#endif
+#if IJ_USE_DISPLAY
+#if IJ_EXT_ILI9341
+  if (g_touch_cal_req) {
+    g_touch_cal_req = false;
+    uint16_t cal[8] = {0};
+    g_ext_lcd.fillScreen(TFT_BLACK);
+    g_ext_lcd.calibrateTouch(cal, TFT_WHITE, TFT_BLACK, 12);
+    Preferences p;
+    if (p.begin("micjack", false)) {
+      p.putBytes("touch_cal", cal, sizeof(cal));
+      p.end();
+    }
+    IJ_DISPLAY.fillScreen(TFT_BLACK);
+    g_prev_sw = -1;
+  }
+#endif
+  {
+    int32_t tx = 0, ty = 0;
+    bool tdown = false;
+#if IJ_EXT_ILI9341
+    tdown = g_ext_lcd.getTouch(&tx, &ty);
+#elif IJ_HAS_LCD
+    if (M5.Touch.isEnabled()) {
+      auto td = M5.Touch.getDetail();
+      if (td.isPressed()) {
+        tdown = true;
+        tx = td.x;
+        ty = td.y;
+      }
+    }
+#endif
+    if (tdown) {
+      g_touch_x = (int)tx;
+      g_touch_y = (int)ty;
+      int sw = ij_get_screen_w();
+      int sh = ij_get_screen_h();
+      if (sw <= 0 || sw > 32) sw = 32;
+      if (sh <= 0 || sh > 24) sh = 24;
+      float sc = (g_disp_scale > 0.01f) ? g_disp_scale : 1.0f;
+      int vx = (ij_get_disp_mode() >= 2) ? g_view_x : 0;
+      int vy = (ij_get_disp_mode() >= 2) ? g_view_y : 0;
+      int cx = (int)(((float)tx - (float)g_disp_dx) / sc + (float)vx) / 8;
+      int cy = (int)(((float)ty - (float)g_disp_dy) / sc + (float)vy) / 8;
+      if (cx < 0) cx = 0; else if (cx >= sw) cx = sw - 1;
+      if (cy < 0) cy = 0; else if (cy >= sh) cy = sh - 1;
+      g_touch_cx = cx;
+      g_touch_cy = cy;
+      g_touch_down = 1;
+    } else {
+      g_touch_down = 0;
+    }
+  }
 #endif
   {
     bool btn_now = (ij_btn_physical_get() != 0);
@@ -639,6 +832,9 @@ void loop() {
         int zw = cw * zoom;
         int zh = ch_px * zoom;
         if (w >= zw && h >= zh) {
+          g_disp_dx = (w - zw) / 2;
+          g_disp_dy = (h - zh) / 2;
+          g_disp_scale = (float)zoom;
           if (zoom <= 1) {
             g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
           } else {
@@ -663,6 +859,9 @@ void loop() {
           if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
           int dx = (w - vw) / 2;
           int dy = (h - vh) / 2;
+          g_disp_dx = dx;
+          g_disp_dy = dy;
+          g_disp_scale = (zoom > 0) ? (float)zoom : 1.0f;
           IJ_DISPLAY.setClipRect(dx, dy, vw, vh);
           if (zoom <= 1) {
             g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
@@ -678,13 +877,22 @@ void loop() {
           float sx = (float)w / (float)cw;
           float sy = (float)h / (float)ch_px;
           float scale = (sx < sy) ? sx : sy;
+          g_disp_dx = (int)((w - cw * scale) * 0.5f);
+          g_disp_dy = (int)((h - ch_px * scale) * 0.5f);
+          g_disp_scale = scale;
           g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
         } else if (w >= cw && h >= ch_px && sw == 32) {
-          g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
+          g_disp_dx = (w - cw) / 2;
+          g_disp_dy = (h - ch_px) / 2;
+          g_disp_scale = 1.0f;
+          g_canvas.pushSprite(g_disp_dx, g_disp_dy);
         } else {
           float sx = (float)w / (float)cw;
           float sy = (float)h / (float)ch_px;
           float scale = (sx < sy) ? sx : sy;
+          g_disp_dx = (int)((w - cw * scale) * 0.5f);
+          g_disp_dy = (int)((h - ch_px * scale) * 0.5f);
+          g_disp_scale = scale;
           g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
         }
       }

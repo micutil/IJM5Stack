@@ -41,7 +41,9 @@ static uint8_t g_faces_gb_prev = 0xFF;
 static uint16_t g_faces_joy_x = 512;
 static uint16_t g_faces_joy_y = 512;
 static bool g_faces_joy_btn = false;
-static uint8_t g_ext_lcd_pin_mode = 0; // 0=STD(board_config), 1=OUT(kOutPins[0..4])
+static uint8_t g_ext_lcd_pin_mode = 0; // 0=STD(board_config), 1=OUT(kOutPins[0..4]), 2=CUSTOM
+static int g_ext_lcd_custom_pins[6] = { -1, -1, -1, -1, -1, -1 }; // sck,mosi,dc,cs,rst,bl
+static int g_touch_pins[4] = { -1, -1, -1, -1 }; // cs,irq,miso,sd_cs
 enum GroveJoyType {
   GROVE_JOY_NONE = 0,
   GROVE_JOY_V1_0x52,    // Unit Joystick / V1.1 (0x52, 3 bytes: X, Y, Btn)
@@ -410,7 +412,13 @@ static bool is_pin_used_by_ext_lcd(int p) {
 #if IJ_EXT_ILI9341
   int sck = -1, mosi = -1, dc = -1, cs = -1, rst = -1;
   ij_get_ext_lcd_pins(&sck, &mosi, &dc, &cs, &rst);
-  if (p >= 0 && (p == sck || p == mosi || p == dc || p == cs || (rst >= 0 && p == rst))) {
+  int bl = ij_get_ext_lcd_bl_pin();
+  int t_cs = -1, t_irq = -1, t_miso = -1, t_sd = -1;
+  ij_get_touch_pins(&t_cs, &t_irq, &t_miso, &t_sd);
+  if (p >= 0 && (p == sck || p == mosi || p == dc || p == cs ||
+                 (rst >= 0 && p == rst) || (bl >= 0 && p == bl) ||
+                 (t_cs >= 0 && (p == t_cs || (t_irq >= 0 && p == t_irq) ||
+                                (t_miso >= 0 && p == t_miso) || (t_sd >= 0 && p == t_sd))))) {
     return true;
   }
 #else
@@ -608,9 +616,11 @@ extern "C" {
 #if IJ_LED_TYPE == IJ_LED_TYPE_RGB
     send_solid_rgb(IJ_LED_PIN, IJ_LED_COUNT, g, r, bl);
 #elif IJ_LED_TYPE == IJ_LED_TYPE_GPIO_LOW
+    if (is_pin_used_by_ext_lcd(IJ_LED_PIN)) return;
     pinMode(IJ_LED_PIN, OUTPUT);
     digitalWrite(IJ_LED_PIN, st ? LOW : HIGH);
 #elif IJ_LED_TYPE == IJ_LED_TYPE_GPIO_HIGH
+    if (is_pin_used_by_ext_lcd(IJ_LED_PIN)) return;
     pinMode(IJ_LED_PIN, OUTPUT);
     digitalWrite(IJ_LED_PIN, st ? HIGH : LOW);
 #endif
@@ -847,6 +857,17 @@ extern "C" {
 
   int ij_ana_get(int n) {
     ensure_pins_init();
+    if (n >= 10 && n <= 14) {
+      int tp = 0, tx = 0, ty = 0, tcx = 0, tcy = 0;
+      if (ij_touch_read(&tp, &tx, &ty, &tcx, &tcy)) {
+        if (n == 10) return tp;
+        if (n == 11) return tx;
+        if (n == 12) return ty;
+        if (n == 13) return tcx;
+        if (n == 14) return tcy;
+      }
+      return 0;
+    }
     if (n < 0 || n >= 6) return 0;
     if (!g_ana_override[n]) {
 #if IJ_HAS_HAT_I2C
@@ -1088,7 +1109,8 @@ extern "C" {
     char key[16];
     snprintf(key, sizeof(key), "slot%d", n);
     if (!g_prefs.begin("ichigojam", true)) return -1;
-    size_t len = g_prefs.getBytesLength(key);
+    // Check isKey() to avoid noisy ESP32 Preferences NOT_FOUND serial logs.
+    size_t len = g_prefs.isKey(key) ? g_prefs.getBytesLength(key) : 0;
     if (len == 0 || (int)len > max_size) {
       g_prefs.end();
       return -1;
@@ -1120,7 +1142,7 @@ extern "C" {
     }
 #endif
     if (total_len == 0 && g_prefs.begin("ichigojam", true)) {
-      total_len = g_prefs.getBytesLength("slot0");
+      total_len = g_prefs.isKey("slot0") ? g_prefs.getBytesLength("slot0") : 0;
       if (total_len > 0 && total_len <= 4096) {
         uint8_t* tmp = (uint8_t*)malloc(total_len);
         if (tmp) {
@@ -1247,17 +1269,35 @@ extern "C" {
   }
 
   void ij_set_ext_lcd_pin_mode(int mode) {
-    g_ext_lcd_pin_mode = (mode == 1) ? 1 : 0;
+    if (mode == 2) g_ext_lcd_pin_mode = 2;
+    else if (mode == 1) g_ext_lcd_pin_mode = 1;
+    else g_ext_lcd_pin_mode = 0;
   }
 
   int ij_get_ext_lcd_pin_mode(void) {
     return (int)g_ext_lcd_pin_mode;
   }
 
+  void ij_set_ext_lcd_custom_pins(int sck, int mosi, int dc, int cs, int rst, int bl) {
+    g_ext_lcd_custom_pins[0] = sck;
+    g_ext_lcd_custom_pins[1] = mosi;
+    g_ext_lcd_custom_pins[2] = dc;
+    g_ext_lcd_custom_pins[3] = cs;
+    g_ext_lcd_custom_pins[4] = rst;
+    g_ext_lcd_custom_pins[5] = bl;
+    g_ext_lcd_pin_mode = 2;
+  }
+
   void ij_get_ext_lcd_pins(int* sck, int* mosi, int* dc, int* cs, int* rst) {
     int p_sck = -1, p_mosi = -1, p_dc = -1, p_cs = -1, p_rst = -1;
 #if IJ_EXT_ILI9341
-    if (g_ext_lcd_pin_mode == 1) {
+    if (g_ext_lcd_pin_mode == 2 && g_ext_lcd_custom_pins[0] >= 0) {
+      p_sck  = g_ext_lcd_custom_pins[0];
+      p_mosi = g_ext_lcd_custom_pins[1];
+      p_dc   = g_ext_lcd_custom_pins[2];
+      p_cs   = g_ext_lcd_custom_pins[3];
+      p_rst  = g_ext_lcd_custom_pins[4];
+    } else if (g_ext_lcd_pin_mode == 1) {
       p_sck  = (int)kOutPins[0];
       p_mosi = (int)kOutPins[1];
       p_dc   = (int)kOutPins[2];
@@ -1278,6 +1318,27 @@ extern "C" {
     if (dc)   *dc   = p_dc;
     if (cs)   *cs   = p_cs;
     if (rst)  *rst  = p_rst;
+  }
+
+  int ij_get_ext_lcd_bl_pin(void) {
+#if IJ_EXT_ILI9341
+    if (g_ext_lcd_pin_mode == 2) return g_ext_lcd_custom_pins[5];
+#endif
+    return -1;
+  }
+
+  void ij_set_touch_pins(int cs, int irq, int miso, int sd_cs) {
+    g_touch_pins[0] = cs;
+    g_touch_pins[1] = irq;
+    g_touch_pins[2] = miso;
+    g_touch_pins[3] = sd_cs;
+  }
+
+  void ij_get_touch_pins(int* cs, int* irq, int* miso, int* sd_cs) {
+    if (cs)    *cs    = g_touch_pins[0];
+    if (irq)   *irq   = g_touch_pins[1];
+    if (miso)  *miso  = g_touch_pins[2];
+    if (sd_cs) *sd_cs = g_touch_pins[3];
   }
 
   static void poll_faces_joy_locked(void) {

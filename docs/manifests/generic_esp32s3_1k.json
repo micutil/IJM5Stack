@@ -1,6 +1,6 @@
 {
-  "name": "IJM5Stack 1.4 (1K) for Generic ESP32-S3",
-  "version": "1.4-1K",
+  "name": "IJM5Stack 1.0.0 (1K) for Generic ESP32-S3",
+  "version": "1.0.0-1K",
   "new_install_prompt_erase": true,
   "builds": [
     {

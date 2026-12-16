@@ -90,6 +90,11 @@ extern "C" {
 }
 
 static Preferences g_mj_prefs;
+
+// Check isKey() before getString() to avoid noisy ESP32 Preferences NOT_FOUND serial logs.
+static String mj_pref_get_str(Preferences& p, const char* key, const char* def = "") {
+  return p.isKey(key) ? p.getString(key, def) : String(def);
+}
 static char g_mj_line[512];
 static int g_mj_pos = 0;
 
@@ -259,7 +264,7 @@ static void mj_register_ap_auto(const String& ssid, const String& pwd) {
   if (!g_mj_prefs.begin("mj_reg", false)) return;
   int empty_slot = -1;
   for (int i = 0; i < 8; i++) {
-    String s = g_mj_prefs.getString(("s" + String(i)).c_str(), "");
+    String s = mj_pref_get_str(g_mj_prefs, ("s" + String(i)).c_str(), "");
     if (s == ssid) {
       g_mj_prefs.putString(("p" + String(i)).c_str(), pwd);
       g_mj_prefs.end();
@@ -1001,8 +1006,8 @@ static void mj_handle_command(const String& cmd_raw) {
       mj_reply_comment("1 (" + WiFi.localIP().toString() + ")");
     } else if (argU == "APC") {
       if (g_mj_prefs.begin("micjack", true)) {
-        String s = g_mj_prefs.getString("ssid", "");
-        String p = g_mj_prefs.getString("pwd", "");
+        String s = mj_pref_get_str(g_mj_prefs, "ssid", "");
+        String p = mj_pref_get_str(g_mj_prefs, "pwd", "");
         g_mj_prefs.end();
         if (s.length() > 0) {
           mj_connect_sta(s, p);
@@ -1019,7 +1024,7 @@ static void mj_handle_command(const String& cmd_raw) {
     mj_reply_comment("MAC Address: " + WiFi.macAddress());
   } else if (argU == "SSID") {
     if (g_mj_prefs.begin("micjack", true)) {
-      String s = g_mj_prefs.getString("ssid", "");
+      String s = mj_pref_get_str(g_mj_prefs, "ssid", "");
       g_mj_prefs.end();
       mj_reply_comment(s);
     }
@@ -1033,7 +1038,7 @@ static void mj_handle_command(const String& cmd_raw) {
     mj_reply_comment("SSID: " + s);
   } else if (argU == "PWD") {
     if (g_mj_prefs.begin("micjack", true)) {
-      String p = g_mj_prefs.getString("pwd", "");
+      String p = mj_pref_get_str(g_mj_prefs, "pwd", "");
       g_mj_prefs.end();
       mj_reply_comment(p);
     }
@@ -1088,8 +1093,8 @@ static void mj_handle_command(const String& cmd_raw) {
   } else if (argU.startsWith("RGC ")) {
     int slot = arg.substring(4).toInt();
     if (slot >= 0 && slot < 8 && g_mj_prefs.begin("mj_reg", true)) {
-      String s = g_mj_prefs.getString(("s" + String(slot)).c_str(), "");
-      String p = g_mj_prefs.getString(("p" + String(slot)).c_str(), "");
+      String s = mj_pref_get_str(g_mj_prefs, ("s" + String(slot)).c_str(), "");
+      String p = mj_pref_get_str(g_mj_prefs, ("p" + String(slot)).c_str(), "");
       g_mj_prefs.end();
       if (s.length() > 0) mj_connect_sta(s, p);
       else mj_reply_comment("ERR: EMPTY SLOT");
@@ -1097,7 +1102,7 @@ static void mj_handle_command(const String& cmd_raw) {
   } else if (argU == "RGL") {
     if (g_mj_prefs.begin("mj_reg", true)) {
       for (int i = 0; i < 8; i++) {
-        String s = g_mj_prefs.getString(("s" + String(i)).c_str(), "");
+        String s = mj_pref_get_str(g_mj_prefs, ("s" + String(i)).c_str(), "");
         if (s.length() > 0) mj_reply_comment(String(i) + ":" + s);
       }
       g_mj_prefs.end();
@@ -1695,12 +1700,21 @@ static void mj_handle_command(const String& cmd_raw) {
     if (strcmp(cbuf, "KBD") != 0) mj_reply_comment(String("FACES: ") + cbuf);
 #if IJ_EXT_ILI9341
     {
+      int m = ij_get_ext_lcd_pin_mode();
+      const char* mname = (m == 2) ? "CUSTOM" : ((m == 1) ? "OUT" : "STD");
       int sck = -1, mosi = -1, dc = -1, cs = -1, rst = -1;
       ij_get_ext_lcd_pins(&sck, &mosi, &dc, &cs, &rst);
-      snprintf(cbuf, sizeof(cbuf), "EXTLCDPIN %d (%s): %d,%d,%d,%d,%d",
-               ij_get_ext_lcd_pin_mode(), ij_get_ext_lcd_pin_mode() ? "OUT" : "STD",
-               sck, mosi, dc, cs, rst);
+      int bl = ij_get_ext_lcd_bl_pin();
+      snprintf(cbuf, sizeof(cbuf), "EXTLCDPIN %d (%s): %d,%d,%d,%d,%d BL=%d",
+               m, mname, sck, mosi, dc, cs, rst, bl);
       mj_reply_comment(String(cbuf));
+      int t_cs = -1, t_irq = -1, t_miso = -1, t_sd = -1;
+      ij_get_touch_pins(&t_cs, &t_irq, &t_miso, &t_sd);
+      if (t_cs >= 0) {
+        snprintf(cbuf, sizeof(cbuf), "TOUCHPIN: CS=%d IRQ=%d MISO=%d SD=%d",
+                 t_cs, t_irq, t_miso, t_sd);
+        mj_reply_comment(String(cbuf));
+      }
     }
 #endif
   } else if (argU == "RESET") {
@@ -1708,11 +1722,13 @@ static void mj_handle_command(const String& cmd_raw) {
   } else if (argU == "EXTLCDPIN" || argU.startsWith("EXTLCDPIN ")) {
     if (argU == "EXTLCDPIN") {
       int m = ij_get_ext_lcd_pin_mode();
+      const char* mname = (m == 2) ? "CUSTOM" : ((m == 1) ? "OUT" : "STD");
       int sck = -1, mosi = -1, dc = -1, cs = -1, rst = -1;
       ij_get_ext_lcd_pins(&sck, &mosi, &dc, &cs, &rst);
-      char pbuf[96];
-      snprintf(pbuf, sizeof(pbuf), "EXTLCDPIN %d (%s): SCK=%d MOSI=%d DC=%d CS=%d RST=%d",
-               m, (m == 1) ? "OUT" : "STD", sck, mosi, dc, cs, rst);
+      int bl = ij_get_ext_lcd_bl_pin();
+      char pbuf[112];
+      snprintf(pbuf, sizeof(pbuf), "EXTLCDPIN %d (%s): SCK=%d MOSI=%d DC=%d CS=%d RST=%d BL=%d",
+               m, mname, sck, mosi, dc, cs, rst, bl);
       mj_reply_comment(String(pbuf));
     } else {
       String parg = arg.substring(10);
@@ -1720,36 +1736,58 @@ static void mj_handle_command(const String& cmd_raw) {
       String pargU = parg;
       pargU.toUpperCase();
       int next_m = -1;
+      int csck = -1, cmosi = -1, cdc = -1, ccs = -1, crst = -1, cbl = -1;
       if (pargU == "0" || pargU == "STD" || pargU == "DEFAULT" || pargU == "RESET") next_m = 0;
       else if (pargU == "1" || pargU == "OUT") next_m = 1;
+      else {
+        String norm = parg;
+        norm.replace(",", " ");
+        int n = sscanf(norm.c_str(), "%d %d %d %d %d %d", &csck, &cmosi, &cdc, &ccs, &crst, &cbl);
+        if (n >= 5 && csck >= 0 && cmosi >= 0 && cdc >= 0 && ccs >= 0) {
+          next_m = 2;
+        }
+      }
       if (next_m < 0) {
-        mj_reply_comment("USE: MJ EXTLCDPIN [STD|OUT] (0=STD, 1=OUT1..5)");
+        mj_reply_comment("USE: MJ EXTLCDPIN [STD|OUT|<sck> <mosi> <dc> <cs> <rst> [bl]]");
       } else {
         if (g_mj_prefs.begin("micjack", false)) {
-          if (next_m == 0) g_mj_prefs.remove("ext_lcd_pin");
-          else g_mj_prefs.putUChar("ext_lcd_pin", (uint8_t)next_m);
+          if (next_m == 0) {
+            g_mj_prefs.remove("ext_lcd_pin");
+            g_mj_prefs.remove("ext_lcd_pins");
+          } else if (next_m == 1) {
+            g_mj_prefs.putUChar("ext_lcd_pin", 1);
+            g_mj_prefs.remove("ext_lcd_pins");
+          } else {
+            char pstr[48];
+            snprintf(pstr, sizeof(pstr), "%d,%d,%d,%d,%d,%d", csck, cmosi, cdc, ccs, crst, cbl);
+            g_mj_prefs.putUChar("ext_lcd_pin", 2);
+            g_mj_prefs.putString("ext_lcd_pins", pstr);
+          }
           g_mj_prefs.end();
         }
-        mj_reply_comment(String("EXTLCDPIN ") + String(next_m) + " (" +
-                         ((next_m == 1) ? "OUT" : "STD") + ") (REBOOTING)");
+        const char* mname = (next_m == 2) ? "CUSTOM" : ((next_m == 1) ? "OUT" : "STD");
+        mj_reply_comment(String("EXTLCDPIN ") + String(next_m) + " (" + mname + ") (REBOOTING)");
         delay(250);
         ESP.restart();
       }
     }
   } else if (argU == "EXTLCD" || argU.startsWith("EXTLCD ")) {
-    static const char* kLcdNames[] = {"ILI9341 (320x240)", "ST7796 (480x320)", "ILI9488 (480x320)"};
+    static const char* kLcdNames[] = {
+      "ILI9341 (320x240)", "ST7796 (480x320)", "ILI9488 (480x320)",
+      "ST7789 (240x320)", "ST7789 Inv (240x320)", "ST7796 Inv (480x320)"
+    };
     if (argU == "EXTLCD") {
       uint8_t cur = 0;
       if (g_mj_prefs.begin("micjack", true)) {
         cur = g_mj_prefs.getUChar("ext_lcd", 0);
         g_mj_prefs.end();
       }
-      if (cur > 2) cur = 0;
+      if (cur > 5) cur = 0;
       mj_reply_comment(String("EXTLCD ") + String(cur) + ": " + kLcdNames[cur]);
     } else {
       int v = arg.substring(7).toInt();
-      if (v < 0 || v > 2) {
-        mj_reply_comment("USE: MJ EXTLCD 0(ILI9341)/1(ST7796)/2(ILI9488)");
+      if (v < 0 || v > 5) {
+        mj_reply_comment("USE: MJ EXTLCD 0(ILI9341)/1(ST7796)/2(ILI9488)/3(ST7789)/4(ST7789 Inv)/5(ST7796 Inv)");
       } else {
         if (g_mj_prefs.begin("micjack", false)) {
           g_mj_prefs.putUChar("ext_lcd", (uint8_t)v);
@@ -1758,6 +1796,74 @@ static void mj_handle_command(const String& cmd_raw) {
         mj_reply_comment(String("EXTLCD ") + String(v) + ": " + kLcdNames[v] + " (REBOOTING)");
         delay(250);
         ESP.restart();
+      }
+    }
+  } else if (argU == "TOUCH") {
+    int tp = 0, tx = 0, ty = 0, tcx = 0, tcy = 0;
+    ij_touch_read(&tp, &tx, &ty, &tcx, &tcy);
+    mj_reply_comment(String(tp ? 1 : 0) + "," + String(tx) + "," + String(ty));
+  } else if (argU == "TOUCHCAL" || argU.startsWith("TOUCHCAL ")) {
+    String parg = (arg.length() > 9) ? arg.substring(9) : "";
+    parg.trim();
+    parg.toUpperCase();
+    if (parg == "RESET" || parg == "CLEAR") {
+      if (g_mj_prefs.begin("micjack", false)) {
+        g_mj_prefs.remove("touch_cal");
+        g_mj_prefs.end();
+      }
+      mj_reply_comment("TOUCHCAL RESET (REBOOTING)");
+      delay(250);
+      ESP.restart();
+    } else {
+      ij_touch_start_cal();
+      mj_reply_comment("TOUCHCAL: TOUCH 4 CORNERS");
+    }
+  } else if (argU == "TOUCHPIN" || argU.startsWith("TOUCHPIN ")) {
+    if (argU == "TOUCHPIN") {
+      int t_cs = -1, t_irq = -1, t_miso = -1, t_sd = -1;
+      ij_get_touch_pins(&t_cs, &t_irq, &t_miso, &t_sd);
+      if (t_cs < 0) {
+        mj_reply_comment("TOUCHPIN OFF");
+      } else {
+        char pbuf[80];
+        snprintf(pbuf, sizeof(pbuf), "TOUCHPIN CS=%d IRQ=%d MISO=%d SD_CS=%d",
+                 t_cs, t_irq, t_miso, t_sd);
+        mj_reply_comment(String(pbuf));
+      }
+    } else {
+      String parg = arg.substring(9);
+      parg.trim();
+      String pargU = parg;
+      pargU.toUpperCase();
+      if (pargU == "OFF" || pargU == "NONE" || pargU == "RESET" || pargU == "-1") {
+        if (g_mj_prefs.begin("micjack", false)) {
+          g_mj_prefs.remove("touch_pins");
+          g_mj_prefs.end();
+        }
+        mj_reply_comment("TOUCHPIN OFF (REBOOTING)");
+        delay(250);
+        ESP.restart();
+      } else {
+        String norm = parg;
+        norm.replace(",", " ");
+        int t_cs = -1, t_irq = -1, t_miso = -1, t_sd = -1;
+        int n = sscanf(norm.c_str(), "%d %d %d %d", &t_cs, &t_irq, &t_miso, &t_sd);
+        if (n >= 1 && t_cs >= 0) {
+          if (g_mj_prefs.begin("micjack", false)) {
+            char pstr[40];
+            snprintf(pstr, sizeof(pstr), "%d,%d,%d,%d", t_cs, t_irq, t_miso, t_sd);
+            g_mj_prefs.putString("touch_pins", pstr);
+            g_mj_prefs.end();
+          }
+          char pbuf[96];
+          snprintf(pbuf, sizeof(pbuf), "TOUCHPIN CS=%d IRQ=%d MISO=%d SD_CS=%d (REBOOTING)",
+                   t_cs, t_irq, t_miso, t_sd);
+          mj_reply_comment(String(pbuf));
+          delay(250);
+          ESP.restart();
+        } else {
+          mj_reply_comment("USE: MJ TOUCHPIN [<cs> <irq> <miso> [sd_cs] | OFF]");
+        }
       }
     }
   } else if (argU == "RGBPIN" || argU.startsWith("RGBPIN ")) {
@@ -1853,15 +1959,15 @@ static void mj_handle_command(const String& cmd_raw) {
 
 void ij_micjack_init(void) {
   if (g_mj_prefs.begin("micjack", true)) {
-    String home = g_mj_prefs.getString("home", "");
+    String home = mj_pref_get_str(g_mj_prefs, "home", "");
     if (home.length() > 0) g_mj_home = home;
-    String ssid = g_mj_prefs.getString("ssid", "");
-    String pwd = g_mj_prefs.getString("pwd", "");
+    String ssid = mj_pref_get_str(g_mj_prefs, "ssid", "");
+    String pwd = mj_pref_get_str(g_mj_prefs, "pwd", "");
     int8_t disp_rot = g_mj_prefs.getChar("disp_rot", -1);
-    String pin_cfg = g_mj_prefs.getString("pin_cfg", "");
-    String rgb_cfg = g_mj_prefs.getString("rgb_cfg", "");
-    String ir_cfg = g_mj_prefs.getString("ir_cfg", "");
-    String faces_cfg = g_mj_prefs.getString("faces_cfg", "");
+    String pin_cfg = mj_pref_get_str(g_mj_prefs, "pin_cfg", "");
+    String rgb_cfg = mj_pref_get_str(g_mj_prefs, "rgb_cfg", "");
+    String ir_cfg = mj_pref_get_str(g_mj_prefs, "ir_cfg", "");
+    String faces_cfg = mj_pref_get_str(g_mj_prefs, "faces_cfg", "");
     g_mj_prefs.end();
     if (disp_rot >= 0 && disp_rot <= 3) {
       ij_set_disp_rot(disp_rot);
@@ -1898,7 +2004,7 @@ void ij_micjack_loop(void) {
       bool has_reg = false;
       if (g_mj_prefs.begin("mj_reg", true)) {
         for (int i = 0; i < 8; i++) {
-          if (g_mj_prefs.getString(("s" + String(i)).c_str(), "").length() > 0) {
+          if (mj_pref_get_str(g_mj_prefs, ("s" + String(i)).c_str(), "").length() > 0) {
             has_reg = true;
             break;
           }
@@ -1922,13 +2028,13 @@ void ij_micjack_loop(void) {
       int best_rssi = -999;
       if (g_mj_prefs.begin("mj_reg", true)) {
         for (int slot = 0; slot < 8; slot++) {
-          String rs = g_mj_prefs.getString(("s" + String(slot)).c_str(), "");
+          String rs = mj_pref_get_str(g_mj_prefs, ("s" + String(slot)).c_str(), "");
           if (rs.length() == 0) continue;
           for (int i = 0; i < n; i++) {
             if (WiFi.SSID(i) == rs && WiFi.RSSI(i) > best_rssi) {
               best_rssi = WiFi.RSSI(i);
               best_s = rs;
-              best_p = g_mj_prefs.getString(("p" + String(slot)).c_str(), "");
+              best_p = mj_pref_get_str(g_mj_prefs, ("p" + String(slot)).c_str(), "");
             }
           }
         }
