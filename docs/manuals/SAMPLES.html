@@ -1432,7 +1432,8 @@ RUN                ' 実行する</code></pre>
         <li><strong>ダウンロード</strong>: <code>?"MJ GSP touch_defense"</code></li>
       </ul>
       <pre><code>NEW
-10 CLS:S=0:L=5:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
+10 CLS:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:IF S LC 9,10:?&quot;SCORE: &quot;;S
+15 S=0:L=5:LC 8,12:?&quot;TOUCH TO START&quot;
 20 IF !ANA(10) WAIT 2:GOTO 20
 30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
 40 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,4);&quot;   CITY:&quot;;L;&quot;  &quot;
@@ -1440,21 +1441,17 @@ RUN                ' 実行する</code></pre>
 60 FOR I=0 TO 3:LC [I],[I+4]:?&quot; &quot;;:[I+4]=[I+4]+1
 70 [I]=[I]+[I+8]:IF [I]&lt;1 OR [I]&gt;30 [I+8]=-[I+8]:[I]=[I]+[I+8]
 80 IF [I+4]&gt;=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
-90 NEXT:IF L&lt;=0 GOTO 400
+90 NEXT:IF L&lt;=0 BEEP 40,12:WAIT 30:GOTO 10
 100 WAIT 4:GOTO 40
-150 TX=ANA(13):TY=ANA(14):IF TY&lt;1 OR TY&gt;20 RTN
-160 LC TX,TY:?&quot;*&quot;;:BEEP 15,2
-170 FOR J=0 TO 3:IF ABS(TX-[J])&lt;=2&amp;&amp;ABS(TY-[J+4])&lt;=2 S=S+10:LC [J],[J+4]:?&quot; &quot;;:I=J:GSB 200:BEEP 8,3
-180 NEXT:WAIT 2:LC TX,TY:?&quot; &quot;;:RTN
+150 X=ANA(13):Y=ANA(14):IF Y&lt;1 OR Y&gt;20 RTN
+160 LC X,Y:?&quot;*&quot;;:BEEP 15,2
+170 FOR J=0 TO 3:IF ABS(X-[J])&lt;=2&amp;&amp;ABS(Y-[J+4])&lt;=2 S=S+10:LC [J],[J+4]:?&quot; &quot;;:I=J:GSB 200:BEEP 8,3
+180 NEXT:WAIT 2:LC X,Y:?&quot; &quot;;:RTN
 200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
 250 C=([I]-1)/6:IF C&gt;=0&amp;&amp;C&lt;5 IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?&quot;   &quot;:BEEP 50,10
 260 GSB 200:RTN
 300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
-310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN
-400 CLS:LC 10,9:?&quot;GAME OVER&quot;:LC 9,11:?&quot;SCORE: &quot;;S
-410 LC 7,14:?&quot;TOUCH TO RETRY&quot;:BEEP 40,12:WAIT 30
-420 IF !ANA(10) WAIT 2:GOTO 420
-430 GOTO 10</code></pre>
+310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN</code></pre>
     </div>
   </div>
 </body>
