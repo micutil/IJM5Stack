@@ -6,7 +6,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 > **🚀 Web インストーラ（ブラウザから書き込み）**: [https://micutil.github.io/IJM5Stack/](https://micutil.github.io/IJM5Stack/)
 > （Google Chrome / Microsoft Edge を使って、USB 接続した M5Stack / ESP32 へそのままファームウェアを書き込めます）
 
-本家互換の BASIC 命令セットに加え、**[MixJuice](http://mixjuice.shizentai.jp/) の機能をベースに、さらに多彩な機能を追加した進化版である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS プログラム保存、スマホ Web キーボード、BLE キーボード連携、Tello ドローン操作などが利用できます。
+本家互換の BASIC 命令セットに加え、**[MixJuice](http://mixjuice.shizentai.jp/) の機能をベースに、さらに多彩な機能を追加した進化版である [MicJack](https://github.com/micutil/MicJack) を内蔵** しています。外付けの Wi-Fi モジュールなしで、M5Stack 単体で Wi-Fi 接続、HTTP / HTTPS 通信、UDP、NTP 時刻同期、SPIFFS / microSD プログラム保存、スマホ Web キーボード、BLE キーボード連携、Tello ドローン操作、そして **16色グラフィック＆スプライト拡張 `GraphicJack (GJ)`** が利用できます。
 
 <img src="images/IJM5Atom.jpg" alt="IJM5Stack 動作イメージ（M5Atom Lite ＋ 外付け 2.4インチ SPI 液晶 ＋ CardKB）" width="380">
 
@@ -198,10 +198,10 @@ LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替え
 
 ## 💾 プログラムの保存とメモリ容量（`SAVE` / `LOAD` / SPIFFS / 外部メモリ）
 
-### 1. 本体内蔵メモリ（NVS）への保存：`SAVE 0〜9`（10個）
-- **やり方**: `SAVE 0` 〜 `SAVE 9` で保存、`LOAD 0` 〜 `LOAD 9`（または `LRUN 0` 〜 `9`）で読込・実行します。
-- **保存数**: 本家 IchigoJam（0〜3 の 4個）より多い **0〜9 の計 10 個** まで保存できます（電源を切っても消えません）。
-- **一覧表示**: `FILES` で 0〜3、`FILES 0,9` で 0〜9 のタイトルを確認できます。
+### 1. 本体内蔵メモリ（NVS）への保存：`SAVE 0〜19`（20個）
+- **やり方**: `SAVE 0` 〜 `SAVE 19` で保存、`LOAD 0` 〜 `LOAD 19`（または `LRUN 0` 〜 `19`）で読込・実行します。
+- **保存数**: 本家 IchigoJam（0〜3 の 4個）より多い **0〜19 の計 20 個** まで保存できます（電源を切っても消えません）。
+- **一覧表示**: `FILES` で 0〜19 の先頭行 `'タイトル` を一覧表示できます。
 
 ### 2. 本体内蔵フラッシュ（SPIFFS）への大容量保存：`?"MJ SAVE"`（数百個以上）
 M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` 設定で約 896 KB）** を使って、さらに大量のプログラムを保存できます：
@@ -218,7 +218,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 
 ### 4. 外付けメモリ（`SAVE 100〜` の I2C EEPROM）について
 - **接続方法**: 各機種とも `I2C` 端子（`SDA` / `SCL`、`3.3V`、`GND`）を持っており、I2C EEPROM（24LC256 等、`3.3V` 電源）を `SDA`・`SCL`・`3.3V`・`GND` に接続できます（M5Stack / Grove 端子なら `I2C` 信号線そのまま、汎用ボードは 4.7kΩ 程度で `3.3V` へプルアップ推奨）。
-- **現在の対応状況**: 現行ファームウェアの [flashstorage.h](ijm5stack/src/flashstorage.h) は内蔵 NVS の **`0〜9` のみ対応** しており、`SAVE 100〜` による自動 EEPROM 保存は未実装です（`I2CR` / `I2CW` を使った直接アクセスは可能で、将来的に `n >= 100` で I2C EEPROM 保存へ分岐追加することも可能です）。
+- **現在の対応状況**: 現行ファームウェアの [flashstorage.h](ijm5stack/src/flashstorage.h) は内蔵 NVS/SPIFFS の **`0〜19` の 20 スロットに対応** しており、`SAVE 100〜` による自動 EEPROM 保存は未実装です（`I2CR` / `I2CW` を使った直接アクセスは可能で、将来的に `n >= 100` で I2C EEPROM 保存へ分岐追加することも可能です）。
 
 ---
 
@@ -356,6 +356,10 @@ M5Atom Lite の実機は **USB-C と Grove 端子が同じ下側** にあり、*
 
 > ※ 矢印キー（上下左右）、`Enter`、`BackSpace`、`Tab`、`ESC`、`Ctrl+C`（STOP）、テンキーに対応しています。
 > ※ BLE HID 規格上、多くの市販キーボードが国別コード（JIS/US）を通知しないため自動判別はできません。日本語配列キーボード（例：Buffalo `BSKBB345BK` 等）を使う場合は、初回接続後に **`?"BJ JIS"`** を 1 回実行してください（NVS に保存され、次回起動時も維持されます）。
+> ※ **Bluetooth Classic 専用製品について**: Bluetooth 5.0 / 5.1 表記のキーボードであっても、互換性のため **Bluetooth Classic（BR/EDR HID）側のみ** を使用し **BLE（HOGP）アドバタイズを出していない製品**（例：`iClever IC-BK08` など）は、`BJ SCAN` の一覧に表示されず接続できません。
+> ※ **実機での BLE キーボード接続確認例**（機種・BLE チップとの相性により接続できないものもあります）：
+> - ✅ **接続確認済み**: [折りたたみ BLE キーボード（Amazon `B0DJLS8SZC`）](https://www.amazon.co.jp/dp/B0DJLS8SZC)、Buffalo `BSKBB345BK`
+> - ❌ **接続不可を確認**: `AlldGuo KYC-030`（[Amazon `B0HQ5QLR3W`](https://www.amazon.co.jp/dp/B0HQ5QLR3W) — `err=13` 接続タイムアウトとなり ESP32 からは接続できませんでした）
 
 **Bluetooth (BLE) のキーボード以外の活用例（拡張アイデア）**：
 ESP32 は BLE セントラル（GATT Client）として動作するため、キーボード以外にも以下のような用途へ応用できます：
@@ -467,7 +471,7 @@ arduino-cli compile \
 
 ### ⚙️ ビルドオプション（1K / 4K・外付け ILI9341 の 4 パターン）
 `compiler.c.extra_flags` / `compiler.cpp.extra_flags` に以下を追加してビルドし分けられます：
-- **`-DIJ_4K_MODE=1`**（4K 拡張版）：プログラム領域を **4096 バイト（4KB）**、配列を **`[0]`〜`[1023]`（1024 個）** に拡張し、`SAVE 0〜9` / `LOAD 0〜9` の保存先を内蔵 SPIFFS（`/slots/slot0.bin`〜）に切り替えます（`#700` PCG・`#800` 変数・`#900` VRAM の互換アドレスは維持されます）。
+- **`-DIJ_4K_MODE=1`**（4K 拡張版）：プログラム領域を **4096 バイト（4KB）**、配列を **`[0]`〜`[1023]`（1024 個）** に拡張し、`SAVE 0〜19` / `LOAD 0〜19` の保存先を内蔵 SPIFFS（`/slots/slot0.bin`〜）に切り替えます（`#700` PCG・`#800` 変数・`#900` VRAM の互換アドレスは維持されます）。
 - **`-DIJ_EXT_ILI9341=1`**（外付け液晶版）：外付け ILI9341（SPI 320×240）へ出力します。
 - 両方を同時に指定（`-DIJ_4K_MODE=1 -DIJ_EXT_ILI9341=1`）することで、**1K / 1K+ILI9341 / 4K / 4K+ILI9341** の 4 パターンを作成できます。
 

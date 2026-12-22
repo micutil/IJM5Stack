@@ -54,5 +54,12 @@
 'touch_mogura : タッチパネル3x3穴あきモグラ＆爆弾叩き（Core2 / CoreS3 / XPT2046）
 'touch_piano  : タッチパネル白鍵8本・黒鍵5本ピアノ（Core2 / CoreS3 / XPT2046）
 'touch_defense : タッチパネル流星迎撃ミサイル防衛（Core2 / CoreS3 / XPT2046）
-'touch_launcher: タッチパネル4アプリ切替ランチャー（Slot 0 自動起動用）
+'touch_launcher: 16色GJ対応・本体(1〜19)＆microSD(/ij/)自動一覧ランチャー（Slot 0）
+'gj_demo      : GraphicJack (GJ) 16色背景＆12種スプライト跳ね返りデモ
+'gj_race      : GraphicJack (GJ) 縦スクロール・カーレース（タッチ/キー対応）
+'gj_bounce    : GraphicJack (GJ) パドル・バウンスゲーム（PAD 2 / キー / タッチ対応）
+'gj_ui_demo   : GraphicJack (GJ) TCOL・SKIN・PAD・BORDER・TITLE パラメータループデモ
+'gj_maze      : GraphicJack (GJ) 4方向＆A/B コイン集めアクション（SKIN 1 / PAD 2）
+'gj_pad_piano : GraphicJack (GJ) PADKEY カスタム音階ピアノ（C〜A）
+'gj_theme     : GraphicJack (GJ) 見た目カスタム＆GJ SAVE/RESET 設定ツール
 'USAGE: ?"MJ GSP <name>" (ex: ?"MJ GSP lchika")

@@ -175,6 +175,15 @@
 <tr><td><a href="#mj-sddel-mj-sddelete"><code>MJ SDDEL</code> (<code>MJ SDDELETE</code>)</a></td><td>microSD のファイルを削除</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
 <tr><td><a href="#mj-sdwrite"><code>MJ SDWRITE</code></a></td><td>microSD へ 1 行テキスト追記</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
 <tr><td><a href="#mj-sdread"><code>MJ SDREAD</code></a></td><td>microSD からテキスト読出</td><td>🆕✅ 対応（Core/Core2/CoreS3/Cardputer）</td></tr>
+<tr><td><a href="#gj-mode--gj-off"><code>GJ MODE</code> / <code>GJ OFF</code></a></td><td>16色モード切替（<code>0</code>:OFF / <code>1</code>:文字重ね / <code>2</code>:GFXのみ）</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-cls--clear"><code>GJ CLS</code> (<code>CLEAR</code>)</a></td><td>16色フレームバッファを指定色で塗りつぶし</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-pset--line--box--circle--text"><code>GJ PSET</code> / <code>LINE</code> / <code>BOX</code> / <code>CIRCLE</code> / <code>TEXT</code></a></td><td>256×192 16色基本図形・テキスト描画</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-image--img"><code>GJ IMAGE</code> (<code>IMG</code>)</a></td><td>内蔵オリジナル 16色背景 (<code>0..5</code>) を描画</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-pspr--spr--def--dspr"><code>GJ PSPR</code> / <code>SPR</code> / <code>DEF</code> / <code>DSPR</code></a></td><td>16色スプライト（内蔵12種 / フォント / ユーザー定義）</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-tcol--txtcol"><code>GJ TCOL</code> (<code>TXTCOL</code>)</a></td><td>通常テキスト（<code>PRINT</code>）の前景色・背景色を指定</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-border--skin--bgimg--title"><code>GJ BORDER</code> / <code>SKIN</code> / <code>BGIMG</code> / <code>TITLE</code></a></td><td>外枠色・内蔵スキン・SPIFFS背景画像・上部タイトル設定</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
+<tr><td><a href="#gj-vled--pad--padkey"><code>GJ VLED</code> / <code>PAD</code> / <code>PADKEY</code></a></td><td>仮想 LED 表示・左右仮想ゲームパッド＆キー割当</td><td>🆕✅ 対応（LCD・タッチ搭載機）</td></tr>
+<tr><td><a href="#gj-save--reset"><code>GJ SAVE</code> / <code>RESET</code></a></td><td>画面テーマ・外枠・仮想パッド設定の NVS 保存／初期化</td><td>🆕✅ 対応（LCD搭載機）</td></tr>
 </tbody></table>
 <h3 id="5-rtc-ntp-時刻同期その他">5. 🕒 RTC / NTP 時刻同期・その他</h3>
 <table><thead><tr><th>コマンド</th><th>概要</th><th><code>IJM5Stack</code> 対応</th></tr></thead><tbody>
@@ -698,6 +707,12 @@
 <li><strong>書式</strong>: <code>?&quot;BJ FORGET&quot;</code> / <code>?&quot;BJ F&quot;</code> / <code>?&quot;BJ CLR&quot;</code></li>
 <li><strong>解説</strong>: BLE キーボードを切断し、NVS に保存されたペアリングアドレスを消去します（※<code>MJ BTS</code> / <code>MJ BTC</code> / <code>MJ BTD</code> / <code>MJ BTF</code> / <code>MJ BTL</code> エイリアスもそれぞれ <code>BJ SCAN</code> / <code>CONN</code> / <code>DISC</code> / <code>FORGET</code> / <code>STAT</code> として利用できます）。</li>
 </ul>
+<blockquote><p><strong>Bluetooth Classic 専用製品について</strong>：Bluetooth 5.0 / 5.1 表記のキーボードであっても、<strong>Bluetooth Classic（BR/EDR HID）側のみ</strong> を使用し <strong>BLE（HOGP）アドバタイズを出していない製品</strong>（例：<code>iClever IC-BK08</code> など）は、<code>BJ SCAN</code> に表示されず接続できません。</p>
+<p><strong>実機での BLE キーボード接続確認例</strong>（相性により接続できない製品もあります）：</p>
+<ul>
+<li>✅ <strong>接続確認済み</strong>：<a href="https://www.amazon.co.jp/dp/B0DJLS8SZC" target="_blank" rel="noopener">BLE キーボード（Amazon <code>B0DJLS8SZC</code>）</a>、Buffalo <code>BSKBB345BK</code></li>
+<li>❌ <strong>接続不可を確認</strong>：<code>AlldGuo KYC-030</code>（<a href="https://www.amazon.co.jp/dp/B0HQ5QLR3W" target="_blank" rel="noopener">Amazon <code>B0HQ5QLR3W</code></a> — <code>err=13</code> 接続タイムアウト）</li>
+</ul></blockquote>
 <hr />
 <h3 id="mj-sdinit">MJ SDINIT</h3>
 <ul>
@@ -742,6 +757,88 @@
 <li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（M5Stack Core / Core2 / CoreS3 / M5Cardputer / M5Cardputer-Adv）</li>
 <li><strong>書式</strong>: <code>?&quot;MJ SDREAD &lt;ファイル名&gt;&quot;</code></li>
 <li><strong>解説</strong>: microSD カードの指定ファイル内容を <code>&#x27;</code> コメント行として 1 行ずつ返します（<code>NEW</code> せずにプログラムから <code>INPUT</code> / <code>INKEY()</code> で読み取れます）。</li>
+</ul>
+<hr />
+<h2 id="graphicjack-gj--pc-16色グラフィックスプライト">🎨 GraphicJack（<code>GJ</code> / <code>PC</code>）16色グラフィック＆スプライト・画面装飾 🆕</h2>
+<p><code>?"GJ ..."</code>（PanCake 互換エイリアス <code>?"PC ..."</code> も可）で、256×192 ピクセル・16色パレットのグラフィック描画とチラつかないスプライト（最大 16 個）が使えます。普段は 24KB のグラフィックバッファを確保せず、描画系コマンドを呼んだときのみオンデマンドで確保します。</p>
+<blockquote><strong>16色パレット番号</strong>（<code>0..15</code> または <code>00..0F</code> / <code>A..F</code>）:<br />
+<code>0</code>:黒(<code>#000000</code>) / <code>1</code>:白(<code>#FFFFFF</code>) / <code>2</code>:赤(<code>#E31B29</code>) / <code>3</code>:桃(<code>#FF688B</code>) / <code>4</code>:橙(<code>#F27E30</code>) / <code>5</code>:黄(<code>#FFCB3D</code>) / <code>6</code>:薄茶(<code>#FFDEA9</code>) / <code>7</code>:茶(<code>#6B4A2B</code>) / <code>8</code>:黄緑(<code>#91CA18</code>) / <code>9</code>:緑(<code>#1C4D37</code>) / <code>A(10)</code>:水(<code>#43AFD7</code>) / <code>B(11)</code>:青(<code>#264AD0</code>) / <code>C(12)</code>:濃紺(<code>#1A2466</code>) / <code>D(13)</code>:青紫(<code>#6337BB</code>) / <code>E(14)</code>:赤紫(<code>#B23FAB</code>) / <code>F(15)</code>:灰(<code>#CCCCCC</code>)<br />
+パレットファイル: <a href="docs/palettes/ij_gj_16colors.gpl">GIMP / Aseprite 用 (.gpl)</a> / <a href="docs/palettes/ij_gj_16colors.pal">JASC-PAL (.pal)</a></blockquote>
+<p><img src="images/gj_palette.png" alt="GraphicJack 16色パレット" style="max-width:640px;width:100%;height:auto;border-radius:8px;" /></p>
+<h3 id="gj-mode--gj-off">GJ MODE / GJ OFF</h3>
+<ul>
+<li><strong>書式</strong>: <code>?"GJ MODE &lt;0|1|2&gt;"</code> / <code>?"GJ OFF"</code></li>
+<li><strong>解説</strong>: <code>MODE 0</code> は 24KB のメモリを保持したまま通常のモノクロ表示に戻します。<code>OFF</code> は 24KB のメモリを完全に解放して通常表示に戻ります。<code>1</code> は 16色グラフィックの上に文字を透過重ね合わせ（初期値）、<code>2</code> はグラフィックのみ表示します。</li>
+</ul>
+<h3 id="gj-cls--clear">GJ CLS / CLEAR</h3>
+<ul>
+<li><strong>書式</strong>: <code>?"GJ CLS [&lt;色&gt;]"</code> / <code>?"GJ CLEAR [&lt;色&gt;]"</code></li>
+<li><strong>解説</strong>: 256×192 画面全体を指定色（省略時は <code>0</code> 黒）で塗りつぶします。</li>
+</ul>
+<h3 id="gj-pset--line--box--circle--text">GJ PSET / LINE / BOX / CIRCLE / TEXT</h3>
+<ul>
+<li><strong>書式</strong>:<ul>
+<li><code>?"GJ PSET &lt;x&gt; &lt;y&gt; [&lt;色&gt;]"</code>（<code>DOT</code> も可）</li>
+<li><code>?"GJ LINE &lt;x1&gt; &lt;y1&gt; &lt;x2&gt; &lt;y2&gt; [&lt;色&gt;]"</code></li>
+<li><code>?"GJ BOX &lt;x1&gt; &lt;y1&gt; &lt;x2&gt; &lt;y2&gt; [&lt;色&gt;] [&lt;塗りつぶし 0|1&gt;]"</code>（<code>RECT</code> も可）</li>
+<li><code>?"GJ CIRCLE &lt;x&gt; &lt;y&gt; &lt;r&gt; [&lt;色&gt;] [&lt;塗りつぶし 0|1&gt;]"</code></li>
+<li><code>?"GJ TEXT &lt;x&gt; &lt;y&gt; &lt;色&gt; &lt;文字列...&gt;"</code></li>
+</ul></li>
+</ul>
+<h3 id="gj-image--img">GJ IMAGE / IMG</h3>
+<ul>
+<li><strong>書式</strong>: <code>?"GJ IMAGE &lt;0..5&gt;"</code>（<code>IMG</code> も可）</li>
+<li><strong>解説</strong>: 内蔵の 16色背景イラスト（<code>0</code>:イチゴ夜空 / <code>1</code>:青空と富士山 / <code>2</code>:サーキット / <code>3</code>:夕焼けビーチ / <code>4</code>:宇宙空間 / <code>5</code>:深海とサンゴ）を描画します。（※256×192 ゲーム背景への外部画像読み込みは次回バージョンで対応予定）</li>
+</ul>
+<h3 id="gj-pspr--spr--def--dspr">GJ PSPR / SPR / DEF / DSPR</h3>
+<ul>
+<li><strong>書式</strong>:<ul>
+<li><code>?"GJ PSPR &lt;id 0..15&gt; &lt;x&gt; &lt;y&gt; &lt;番号 0..11&gt; [&lt;拡大 1..4&gt;]"</code>（<code>ISPR</code> も可、番号 <code>-1</code> で非表示）</li>
+<li><code>?"GJ SPR &lt;id 0..15&gt; &lt;x&gt; &lt;y&gt; [&lt;文字コード&gt;] [&lt;色&gt;] [&lt;拡大 1..4&gt;]"</code></li>
+<li><code>?"GJ DEF &lt;slot 0..7&gt; &lt;64桁16進数&gt;"</code> ＋ <code>?"GJ DSPR &lt;id 0..15&gt; &lt;x&gt; &lt;y&gt; &lt;slot&gt; [&lt;拡大 1..4&gt;]"</code></li>
+</ul></li>
+<li><strong>解説</strong>: 内蔵 16色ドット絵 12種（<code>PSPR</code>）、フォント/PCG 単色（<code>SPR</code>）、8×8 16色ユーザー定義（<code>DEF</code>+<code>DSPR</code>、色番号 <code>0</code> は透明）を最大 16 個まで重ねて表示できます。</li>
+</ul>
+<p><img src="images/gj_pspr_list.png" alt="GJ PSPR 内蔵16色スプライト一覧" style="max-width:640px;width:100%;height:auto;border-radius:8px;" /></p>
+<ul>
+<li><strong><code>GJ DEF</code> スプライトの作り方例（8×8 のハートを作る場合）</strong>:
+<ol>
+<li>8×8 のマス目に色番号（<code>0</code>=透明、<code>2</code>=赤、<code>3</code>=桃、<code>1</code>=白）を並べます：<br />
+<code>02200220</code> / <code>23322322</code> / <code>23122222</code> / <code>22222222</code> / <code>02222220</code> / <code>00222200</code> / <code>00022000</code> / <code>00000000</code></li>
+<li>8行を1列につなげて 64文字にし、<code>GJ DEF</code> で登録して <code>GJ DSPR</code> で表示します：<br />
+<code>10 ?"GJ DEF 0 0220022023322322231222222222222202222220002222000002200000000000"</code><br />
+<code>20 ?"GJ DSPR 0 120 88 0 3"</code></li>
+</ol>
+</li>
+</ul>
+<h3 id="gj-tcol--txtcol">GJ TCOL / TXTCOL</h3>
+<ul>
+<li><strong>書式</strong>: <code>?"GJ TCOL &lt;前景色 0..15|-1&gt; [&lt;背景色 0..15|-1&gt;]"</code>（<code>TXTCOL</code> も可）</li>
+<li><strong>解説</strong>: 通常の IchigoJam テキスト表示（<code>PRINT</code> / <code>?"..."</code>）の前景色と背景色を 16色パレットで指定します（24KB バッファ不要）。<code>-1</code> または引数なしで標準の白／黒に戻ります。</li>
+</ul>
+<h3 id="gj-border--skin--bgimg--title">GJ BORDER / SKIN / BGIMG / TITLE</h3>
+<ul>
+<li><strong>書式</strong>:<ul>
+<li><code>?"GJ BORDER &lt;色 0..15|#RRGGBB|0xRRGGBB|-1&gt;"</code>（<code>FRAME</code> も可）</li>
+<li><code>?"GJ SKIN &lt;0|1|2&gt;"</code></li>
+<li><code>?"GJ BGIMG &lt;SPIFFSパス|OFF&gt;"</code></li>
+<li><code>?"GJ TITLE &lt;タイトル文字列|OFF&gt;"</code></li>
+</ul></li>
+<li><strong>解説</strong>: 画面周囲に余白がある LCD で外枠を装飾します（24KB バッファ不要）。<code>SKIN</code> は <code>0</code>:なし / <code>1</code>:ポケットゲーム機風 / <code>2</code>:レトロモニター風、<code>BGIMG</code> は SPIFFS 上の <code>.png</code> / <code>.jpg</code> / <code>.bmp</code>（<strong>フルカラー対応</strong>・自動リサイズなしのため機種解像度例 <code>320×240</code> / <code>480×320</code> に合わせて作成。Arduino IDE Sketch Data Upload 等で事前転送が必要）を外枠背景に描画、<code>TITLE</code> は画面上部中央にタイトルを表示します。</li>
+</ul>
+<h3 id="gj-vled--pad--padkey">GJ VLED / PAD / PADKEY</h3>
+<ul>
+<li><strong>書式</strong>:<ul>
+<li><code>?"GJ VLED &lt;0|1|2&gt;"</code></li>
+<li><code>?"GJ PAD &lt;0|1|2&gt;"</code></li>
+<li><code>?"GJ PADKEY &lt;idx 0..5&gt; &lt;キーコード|文字&gt; [&lt;ラベル&gt;]"</code></li>
+</ul></li>
+<li><strong>解説</strong>: <code>VLED</code> は画面右上の仮想 <code>LED 1/0</code> 表示（<code>0</code>:OFF / <code>1</code>:自動 / <code>2</code>:強制ON）。<code>PAD</code> はタッチ対応機で左右余白に仮想ゲームパッドを表示します（<code>0</code>:OFF / <code>1</code>:左4+右2 / <code>2</code>:左3[<code>^ v &lt;</code>]+右3[<code>A B &gt;</code>]）。<code>PADKEY</code> でボタン <code>0..5</code>（<code>0:UP, 1:DOWN, 2:LEFT, 3:RIGHT, 4:A, 5:B</code>）の送信キー（<code>0</code>=<code>BTN()</code>専用）とラベルを変更できます。</li>
+</ul>
+<h3 id="gj-save--reset">GJ SAVE / RESET</h3>
+<ul>
+<li><strong>書式</strong>: <code>?"GJ SAVE"</code> / <code>?"GJ RESET"</code></li>
+<li><strong>解説</strong>: <code>SAVE</code> は現在の <code>TCOL / BORDER / SKIN / BGIMG / TITLE / VLED / PAD / PADKEY</code> 設定を NVS に保存して次回起動時に自動復元します。<code>RESET</code> は初期状態に戻して保存設定を消去します。</li>
 </ul>
   </div>
 </body>

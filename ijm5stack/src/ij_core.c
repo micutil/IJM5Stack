@@ -26,6 +26,7 @@ int ij_get_disp_rot(void) {
   return g_m5_disp_rot;
 }
 
+#define N_FLASH_STORAGE 20
 #include "../../IchigoJam_BASIC/main.c"
 
 const uint8_t* ij_get_vram(void) {

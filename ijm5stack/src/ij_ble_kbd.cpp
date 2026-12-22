@@ -1,6 +1,7 @@
 #include "ij_ble_kbd.h"
 #include <Preferences.h>
 #include <NimBLEDevice.h>
+#include <nvs.h>
 
 extern "C" {
   void ij_push_key(unsigned char ch);
@@ -192,8 +193,14 @@ class IJBLEClientCallbacks : public NimBLEClientCallbacks {
     (void)pclient;
     g_bt_connected = true;
   }
+#ifndef IJ_NIMBLE1
+  void onDisconnect(NimBLEClient* pclient, int reason) override {
+    (void)pclient;
+    (void)reason;
+#else
   void onDisconnect(NimBLEClient* pclient) override {
     (void)pclient;
+#endif
     g_bt_connected = false;
     memset(g_prev_keys, 0, sizeof(g_prev_keys));
     g_repeat_ij_key = 0;
@@ -214,8 +221,32 @@ static bool ensure_ble_init(bool silent = false) {
     if (!silent) reply_comment("ERR: BLE LOW MEM (free=" + String(free_heap) + " max=" + String(max_alloc) + ")");
     return false;
   }
+  {
+#ifndef IJ_NIMBLE1
+    const uint8_t cur_nver = 2;
+#else
+    const uint8_t cur_nver = 1;
+#endif
+    if (g_bt_prefs.begin("ij_bt", false)) {
+      uint8_t prev_nver = g_bt_prefs.getUChar("nver", 0);
+      if (prev_nver != cur_nver) {
+        nvs_handle_t h;
+        if (nvs_open("nimble_bond", NVS_READWRITE, &h) == ESP_OK) {
+          nvs_erase_all(h);
+          nvs_commit(h);
+          nvs_close(h);
+        }
+        g_bt_prefs.putUChar("nver", cur_nver);
+      }
+      g_bt_prefs.end();
+    }
+  }
   NimBLEDevice::init("IJM5Stack");
+#ifndef IJ_NIMBLE1
+  if (!NimBLEDevice::isInitialized()) {
+#else
   if (!NimBLEDevice::getInitialized()) {
+#endif
     if (!silent) reply_comment("ERR: BLE INIT FAIL (free=" + String(ESP.getFreeHeap()) + ")");
     return false;
   }
@@ -242,7 +273,11 @@ static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silen
     }
     g_pClient->setClientCallbacks(new IJBLEClientCallbacks());
   }
+#ifndef IJ_NIMBLE1
+  g_pClient->setConnectTimeout(silent ? 2000 : 10000);
+#else
   g_pClient->setConnectTimeout(silent ? 2 : 5);
+#endif
 
   NimBLEAddress addr(addrStr.c_str(), addrType);
   bool ok = g_pClient->connect(addr);
@@ -256,7 +291,11 @@ static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silen
     return false;
   }
   if (!ok) {
+#ifndef IJ_NIMBLE1
+    if (!silent) reply_comment(String("ERR: BT CONNECT FAILED (err=") + String(g_pClient->getLastError()) + ")");
+#else
     if (!silent) reply_comment("ERR: BT CONNECT FAILED");
+#endif
     return false;
   }
 
@@ -268,6 +307,17 @@ static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silen
   }
 
   int subscribed = 0;
+#ifndef IJ_NIMBLE1
+  const auto& vec = pHidSvc->getCharacteristics(true);
+  for (auto* pChr : vec) {
+    if (!pChr) continue;
+    if (pChr->canNotify()) {
+      if (pChr->subscribe(true, hid_notify_cb, true)) {
+        subscribed++;
+      }
+    }
+  }
+#else
   auto* pVec = pHidSvc->getCharacteristics(true);
   if (pVec) {
     for (auto* pChr : *pVec) {
@@ -279,6 +329,7 @@ static bool ble_connect_addr(const String& addrStr, uint8_t addrType, bool silen
       }
     }
   }
+#endif
 
   if (subscribed == 0) {
     g_pClient->disconnect();
@@ -310,12 +361,22 @@ static void ble_do_scan(void) {
   pScan->setActiveScan(true);
   pScan->setInterval(160);
   pScan->setWindow(80);
+#ifndef IJ_NIMBLE1
+  NimBLEScanResults res = pScan->getResults(4000, false);
+#else
   NimBLEScanResults res = pScan->start(4, false);
+#endif
 
   g_scan_count = 0;
   int total = res.getCount();
   for (int i = 0; i < total && g_scan_count < kMaxScan; i++) {
+#ifndef IJ_NIMBLE1
+    const NimBLEAdvertisedDevice* pDev = res.getDevice(i);
+    if (!pDev) continue;
+    const NimBLEAdvertisedDevice& dev = *pDev;
+#else
     NimBLEAdvertisedDevice dev = res.getDevice(i);
+#endif
     bool is_hid = (dev.haveServiceUUID() && dev.isAdvertisingService(NimBLEUUID((uint16_t)0x1812))) ||
                   (dev.haveAppearance() && dev.getAppearance() == 961);
     String name = dev.haveName() ? String(dev.getName().c_str()) : String("");

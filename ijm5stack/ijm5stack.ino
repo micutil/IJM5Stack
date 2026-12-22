@@ -1,9 +1,11 @@
 #include <Arduino.h>
+#include <SPIFFS.h>
 #if defined(CONFIG_BT_ENABLED) && defined(CONFIG_IDF_TARGET_ESP32)
 #include <esp_bt.h>
 #endif
 #include "src/board_config.h"
 #include "src/ij_micjack.h"
+#include "src/ij_gj.h"
 
 #if IJ_IS_CARDPUTER
 #include <M5Cardputer.h>
@@ -143,6 +145,19 @@ protected:
       0xFF, 0xFF
     };
     return (listno == 0) ? list0 : nullptr;
+  }
+  uint8_t getMadCtl(uint8_t r) const override {
+    static constexpr uint8_t madctl_table[] = {
+      MAD_MX | MAD_MH,
+      MAD_MV | MAD_MX | MAD_MY | MAD_MH | MAD_ML,
+      MAD_MY | MAD_ML,
+      MAD_MV,
+      0,
+      MAD_MV | MAD_MX | MAD_MH,
+      MAD_MX | MAD_MH | MAD_MY | MAD_ML,
+      MAD_MV | MAD_MY | MAD_ML,
+    };
+    return madctl_table[r & 7];
   }
 };
 
@@ -298,6 +313,128 @@ static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
 static int g_qr_mode = 0; // 0=normal, 1=Wi-Fi QR, 2=WebKbd URL QR
 static bool g_qr_dirty = false;
+static uint32_t g_prev_gj_seq = 0;
+static bool g_prev_gj_active = false;
+static uint32_t g_prev_gj_ui_seq = 0;
+static uint32_t g_prev_fg_rgb = 0xFFFFFFFF;
+static uint32_t g_prev_bg_rgb = 0xFFFFFFFF;
+
+struct VPadRect {
+  int x, y, w, h;
+};
+
+static void calc_vpad_rects(int w, int h, int dst_x, int dst_w, uint8_t pad_mode, VPadRect rects[6]) {
+  int r_margin = w - (dst_x + dst_w);
+  int lw = (dst_x >= 30) ? dst_x - 7 : 24;
+  if (lw > 56) lw = 56;
+  int rw = (r_margin >= 30) ? r_margin - 7 : 24;
+  if (rw > 56) rw = 56;
+  int lx = (dst_x >= lw + 4) ? (dst_x - lw) / 2 - 1 : 2;
+  if (lx < 1) lx = 1;
+  int rx = (r_margin >= rw + 4) ? (dst_x + dst_w + (r_margin - rw) / 2 + 1) : (w - rw - 2);
+  if (rx + rw > w - 1) rx = w - rw - 1;
+  int top_margin = 22;
+  int avail_h = h - top_margin - 8;
+  if (avail_h < 120) avail_h = 120;
+  if (pad_mode == 2) {
+    int bh3 = (avail_h - 12) / 3;
+    if (bh3 > 64) bh3 = 64;
+    int start_y3 = top_margin + (avail_h - (bh3 * 3 + 12)) / 2;
+    // Left: UP(0), DOWN(1), LEFT(2)
+    rects[0] = { lx, start_y3, lw, bh3 };
+    rects[1] = { lx, start_y3 + bh3 + 6, lw, bh3 };
+    rects[2] = { lx, start_y3 + (bh3 + 6) * 2, lw, bh3 };
+    // Right: A(4), B(5), RIGHT(3)
+    rects[4] = { rx, start_y3, rw, bh3 };
+    rects[5] = { rx, start_y3 + bh3 + 6, rw, bh3 };
+    rects[3] = { rx, start_y3 + (bh3 + 6) * 2, rw, bh3 };
+  } else {
+    int bh4 = (avail_h - 12) / 4;
+    if (bh4 > 54) bh4 = 54;
+    int start_y4 = top_margin + (avail_h - (bh4 * 4 + 12)) / 2;
+    for (int i = 0; i < 4; i++) {
+      rects[i] = { lx, start_y4 + i * (bh4 + 4), lw, bh4 };
+    }
+    int bh2 = (avail_h - 16) / 2;
+    if (bh2 > 70) bh2 = 70;
+    int start_y2 = top_margin + (avail_h - (bh2 * 2 + 12)) / 2;
+    rects[4] = { rx, start_y2, rw, bh2 };
+    rects[5] = { rx, start_y2 + bh2 + 12, rw, bh2 };
+  }
+}
+
+static int hit_test_vpad(int tx, int ty, int w, int h, int dst_x, int dst_w, uint8_t pad_mode) {
+  VPadRect rects[6];
+  calc_vpad_rects(w, h, dst_x, dst_w, pad_mode, rects);
+  for (int i = 0; i < 6; i++) {
+    if (tx >= rects[i].x && tx < rects[i].x + rects[i].w &&
+        ty >= rects[i].y && ty < rects[i].y + rects[i].h) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+static void draw_outer_ui(int w, int h, int dst_x, int dst_y, int dst_w, int dst_h, int inv, const ij_gj_ui_t& ui) {
+  uint32_t b888 = (ui.border_rgb >= 0) ? (uint32_t)ui.border_rgb : (inv ? 0xFFFFFF : 0x000000);
+  if (ui.skin_id == 1 && ui.border_rgb < 0) b888 = 0x262B38; // Pocket game shell
+  if (ui.skin_id == 2 && ui.border_rgb < 0) b888 = 0x1E2024; // Retro monitor
+  uint16_t b565 = IJ_DISPLAY.color565((b888 >> 16) & 0xFF, (b888 >> 8) & 0xFF, b888 & 0xFF);
+  IJ_DISPLAY.fillScreen(b565);
+
+  if (ui.bgimg_path[0] != '\0' && SPIFFS.begin(true) && SPIFFS.exists(ui.bgimg_path)) {
+    String p(ui.bgimg_path);
+    p.toLowerCase();
+    if (p.endsWith(".png")) IJ_DISPLAY.drawPngFile(SPIFFS, ui.bgimg_path, 0, 0);
+    else if (p.endsWith(".jpg") || p.endsWith(".jpeg")) IJ_DISPLAY.drawJpgFile(SPIFFS, ui.bgimg_path, 0, 0);
+    else if (p.endsWith(".bmp")) IJ_DISPLAY.drawBmpFile(SPIFFS, ui.bgimg_path, 0, 0);
+  }
+
+  if (ui.skin_id == 1) {
+    // Pocket game console bezel
+    int bx = (dst_x >= 3) ? dst_x - 3 : 0;
+    int by = (dst_y >= 3) ? dst_y - 3 : 0;
+    int bw = dst_w + (dst_x - bx) * 2;
+    int bh = dst_h + (dst_y - by) * 2;
+    IJ_DISPLAY.drawRoundRect(bx, by, bw, bh, 4, TFT_DARKGREY);
+    if (dst_y >= 16) {
+      IJ_DISPLAY.setTextColor(TFT_LIGHTGREY, b565);
+      IJ_DISPLAY.setFont(&fonts::Font0);
+      IJ_DISPLAY.setTextSize(1);
+      IJ_DISPLAY.drawCenterString("ICHIGOJAM POCKET", w / 2, h - 12);
+    }
+  } else if (ui.skin_id == 2) {
+    // Retro monitor bezel
+    int bx = (dst_x >= 3) ? dst_x - 3 : 0;
+    int by = (dst_y >= 3) ? dst_y - 3 : 0;
+    IJ_DISPLAY.drawRect(bx, by, dst_w + (dst_x - bx) * 2, dst_h + (dst_y - by) * 2, TFT_SILVER);
+  }
+
+  if (ui.title[0] != '\0' && dst_y >= 12) {
+    uint16_t tcol = (b888 == 0xFFFFFF) ? TFT_BLACK : TFT_WHITE;
+    IJ_DISPLAY.setTextColor(tcol, b565);
+    IJ_DISPLAY.setFont(&fonts::Font0);
+    IJ_DISPLAY.setTextSize(1);
+    int ty = (dst_y - 8) / 2;
+    if (ty < 2) ty = 2;
+    IJ_DISPLAY.drawCenterString(ui.title, w / 2, ty);
+  }
+
+  if (ui.pad_mode > 0) {
+    VPadRect rects[6];
+    calc_vpad_rects(w, h, dst_x, dst_w, ui.pad_mode, rects);
+    IJ_DISPLAY.setFont(&fonts::Font0);
+    IJ_DISPLAY.setTextSize(1);
+    for (int i = 0; i < 6; i++) {
+      uint16_t fill = (i >= 4) ? IJ_DISPLAY.color565(160, 40, 70) : IJ_DISPLAY.color565(55, 62, 78);
+      uint16_t edge = IJ_DISPLAY.color565(180, 190, 210);
+      IJ_DISPLAY.fillRoundRect(rects[i].x, rects[i].y, rects[i].w, rects[i].h, 4, fill);
+      IJ_DISPLAY.drawRoundRect(rects[i].x, rects[i].y, rects[i].w, rects[i].h, 4, edge);
+      IJ_DISPLAY.setTextColor(TFT_WHITE, fill);
+      IJ_DISPLAY.drawCenterString(ui.pad_labels[i], rects[i].x + rects[i].w / 2, rects[i].y + rects[i].h / 2 - 4);
+    }
+  }
+}
 #endif
 
 static bool g_btn_prev = false;
@@ -332,6 +469,7 @@ extern "C" {
   int ij_btn_get(void);
   int ij_btn_physical_get(void);
   void ij_set_boot_btn(int pressed);
+  void ij_set_virtual_btn(int pressed);
   void ij_cardkb_loop(void);
   const uint8_t* ij_get_vram(void);
   int ij_get_cursor_x(void);
@@ -347,6 +485,15 @@ extern "C" {
   int ij_get_pcg_start(void);
   uint32_t ij_get_virtual_led_rgb(void);
   int ij_sound_get_vol(void);
+
+  static SemaphoreHandle_t g_ij_spi_mtx = NULL;
+  void ij_spi_lock(void) {
+    if (!g_ij_spi_mtx) g_ij_spi_mtx = xSemaphoreCreateMutex();
+    if (g_ij_spi_mtx) xSemaphoreTake(g_ij_spi_mtx, portMAX_DELAY);
+  }
+  void ij_spi_unlock(void) {
+    if (g_ij_spi_mtx) xSemaphoreGive(g_ij_spi_mtx);
+  }
 }
 
 static void ij_task(void* arg) {
@@ -451,8 +598,13 @@ void setup() {
       }
     }
     g_ext_lcd.setupPanel(lcd_type);
+    int dsck = -1, dmosi = -1, ddc = -1, dcs = -1, drst = -1;
+    ij_get_ext_lcd_pins(&dsck, &dmosi, &ddc, &dcs, &drst);
+    Serial.printf("[EXTLCD] type=%d sck=%d mosi=%d dc=%d cs=%d rst=%d\r\n",
+                  (int)lcd_type, dsck, dmosi, ddc, dcs, drst);
   }
-  g_ext_lcd.init();
+  bool lcd_ok = g_ext_lcd.init();
+  Serial.printf("[EXTLCD] init=%d w=%d h=%d\r\n", lcd_ok ? 1 : 0, (int)g_ext_lcd.width(), (int)g_ext_lcd.height());
   {
     Preferences p;
     uint16_t cal[8];
@@ -505,6 +657,7 @@ void setup() {
     }
   }
   ij_led_set(0);
+  ij_gj_init();
   ij_micjack_init();
   Serial.begin(115200);
   delay(500);
@@ -645,25 +798,49 @@ void loop() {
       }
     }
 #endif
-    if (tdown) {
-      g_touch_x = (int)tx;
-      g_touch_y = (int)ty;
-      int sw = ij_get_screen_w();
-      int sh = ij_get_screen_h();
-      if (sw <= 0 || sw > 32) sw = 32;
-      if (sh <= 0 || sh > 24) sh = 24;
-      float sc = (g_disp_scale > 0.01f) ? g_disp_scale : 1.0f;
-      int vx = (ij_get_disp_mode() >= 2) ? g_view_x : 0;
-      int vy = (ij_get_disp_mode() >= 2) ? g_view_y : 0;
-      int cx = (int)(((float)tx - (float)g_disp_dx) / sc + (float)vx) / 8;
-      int cy = (int)(((float)ty - (float)g_disp_dy) / sc + (float)vy) / 8;
-      if (cx < 0) cx = 0; else if (cx >= sw) cx = sw - 1;
-      if (cy < 0) cy = 0; else if (cy >= sh) cy = sh - 1;
-      g_touch_cx = cx;
-      g_touch_cy = cy;
-      g_touch_down = 1;
-    } else {
+    static int s_vpad_prev = -1;
+    static uint32_t s_vpad_next_ms = 0;
+    ij_gj_ui_t ui_now;
+    ij_gj_get_ui(&ui_now);
+    int vpad_hit = -1;
+    if (tdown && ui_now.pad_mode > 0) {
+      int sw_tmp = ij_get_screen_w();
+      if (sw_tmp <= 0 || sw_tmp > 32) sw_tmp = 32;
+      int dst_w_tmp = (int)(sw_tmp * 8 * ((g_disp_scale > 0.01f) ? g_disp_scale : 1.0f));
+      vpad_hit = hit_test_vpad((int)tx, (int)ty, IJ_DISPLAY.width(), IJ_DISPLAY.height(), g_disp_dx, dst_w_tmp, ui_now.pad_mode);
+    }
+    ij_set_virtual_btn(vpad_hit == 5 ? 1 : 0);
+    if (vpad_hit >= 0) {
+      uint8_t k = ui_now.pad_keys[vpad_hit];
+      uint32_t now_ms = millis();
+      if (k > 0 && (vpad_hit != s_vpad_prev || now_ms >= s_vpad_next_ms)) {
+        ij_push_key(k);
+        s_vpad_next_ms = now_ms + ((vpad_hit != s_vpad_prev) ? 350 : 90);
+      }
+      s_vpad_prev = vpad_hit;
       g_touch_down = 0;
+    } else {
+      s_vpad_prev = -1;
+      if (tdown) {
+        g_touch_x = (int)tx;
+        g_touch_y = (int)ty;
+        int sw = ij_get_screen_w();
+        int sh = ij_get_screen_h();
+        if (sw <= 0 || sw > 32) sw = 32;
+        if (sh <= 0 || sh > 24) sh = 24;
+        float sc = (g_disp_scale > 0.01f) ? g_disp_scale : 1.0f;
+        int vx = (ij_get_disp_mode() >= 2) ? g_view_x : 0;
+        int vy = (ij_get_disp_mode() >= 2) ? g_view_y : 0;
+        int cx = (int)(((float)tx - (float)g_disp_dx) / sc + (float)vx) / 8;
+        int cy = (int)(((float)ty - (float)g_disp_dy) / sc + (float)vy) / 8;
+        if (cx < 0) cx = 0; else if (cx >= sw) cx = sw - 1;
+        if (cy < 0) cy = 0; else if (cy >= sh) cy = sh - 1;
+        g_touch_cx = cx;
+        g_touch_cy = cy;
+        g_touch_down = 1;
+      } else {
+        g_touch_down = 0;
+      }
     }
   }
 #endif
@@ -703,9 +880,16 @@ void loop() {
       draw_qr_screen(g_qr_mode);
       g_qr_dirty = false;
     }
-    delay(33);
+    delay(5);
     return;
   }
+  static uint32_t s_last_draw_ms = 0;
+  uint32_t draw_now_ms = millis();
+  if (draw_now_ms - s_last_draw_ms < 33) {
+    delay(2);
+    return;
+  }
+  s_last_draw_ms = draw_now_ms;
   const uint8_t* v = ij_get_vram();
   if (v) {
     int sw = ij_get_screen_w();
@@ -725,50 +909,251 @@ void loop() {
     int pcg_bytes = (256 - pcg_start) * 8;
     if (pcg_bytes > (int)sizeof(g_prev_pcg)) pcg_bytes = (int)sizeof(g_prev_pcg);
     bool pcg_changed = (disp_mode > 0) && pcg_ram && (memcmp(g_prev_pcg, pcg_ram, (size_t)pcg_bytes) != 0);
+    bool gj_active = (ij_gj_is_active() != 0);
+    uint32_t gj_seq = gj_active ? ij_gj_get_dirty_seq() : 0;
+    uint32_t gj_ui_seq = ij_gj_get_ui_seq();
     if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 || pcg_changed ||
+        gj_active != g_prev_gj_active || (gj_active && gj_seq != g_prev_gj_seq) ||
+        gj_ui_seq != g_prev_gj_ui_seq ||
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
         sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
         disp_mode != g_prev_disp_mode || disp_rot != g_prev_disp_rot ||
         led_rgb != g_prev_led) {
+      ij_gj_ui_t ui_cfg;
+      ij_gj_get_ui(&ui_cfg);
+      uint32_t fg_rgb = 0xFFFFFF, bg_rgb = 0x000000;
+      ij_gj_get_text_colors(inv, &fg_rgb, &bg_rgb);
+      bool rot_changed = (disp_rot != g_prev_disp_rot && (disp_rot >= 0 || g_prev_disp_rot >= 0));
+      bool ui_changed = (gj_ui_seq != g_prev_gj_ui_seq);
       memcpy(g_prev_vram, v, (size_t)(sw * sh));
       if (pcg_ram && pcg_bytes > 0) memcpy(g_prev_pcg, pcg_ram, (size_t)pcg_bytes);
       g_prev_cx = cx;
       g_prev_cy = cy;
       g_prev_blink = blink;
       g_prev_led = led_rgb;
-      if (disp_rot != g_prev_disp_rot && (disp_rot >= 0 || g_prev_disp_rot >= 0)) {
+      g_prev_gj_seq = gj_seq;
+      g_prev_gj_ui_seq = gj_ui_seq;
+      ij_spi_lock();
+      if (rot_changed) {
 #if IJ_EXT_ILI9341
         int target_rot = (disp_rot >= 0) ? disp_rot : 1;
 #else
         int target_rot = (disp_rot >= 0) ? disp_rot : IJ_LCD_ROTATION;
 #endif
         IJ_DISPLAY.setRotation(target_rot);
-        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
         g_view_x = 0;
         g_view_y = 0;
       }
       g_prev_disp_rot = disp_rot;
-      if (sw != g_prev_sw || sh != g_prev_sh) {
+      bool size_changed = (sw != g_prev_sw || sh != g_prev_sh);
+      bool gj_toggled = (gj_active != g_prev_gj_active);
+      if (size_changed) {
         g_prev_sw = sw;
         g_prev_sh = sh;
         g_view_x = 0;
         g_view_y = 0;
-        if (g_canvas.width() != sw * 8 || g_canvas.height() != sh * 8 || !g_canvas.getBuffer()) {
-          g_canvas.deleteSprite();
-          g_canvas.setColorDepth(1);
-          g_canvas.createSprite(sw * 8, sh * 8);
-          g_canvas.setPaletteColor(0, TFT_BLACK);
-          g_canvas.setPaletteColor(1, TFT_WHITE);
-          g_canvas.setFont(&fonts::Font0);
-          g_canvas.setTextSize(1);
-        }
-        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
-      } else if (inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
-        IJ_DISPLAY.fillScreen(inv ? TFT_WHITE : TFT_BLACK);
+      }
+      g_prev_gj_active = gj_active;
+      if (size_changed ||
+          g_canvas.width() != sw * 8 || g_canvas.height() != sh * 8 || !g_canvas.getBuffer()) {
+        g_canvas.deleteSprite();
+        g_canvas.setColorDepth(1);
+        g_canvas.createSprite(sw * 8, sh * 8);
+        g_canvas.setFont(&fonts::Font0);
+        g_canvas.setTextSize(1);
+        g_prev_fg_rgb = 0xFFFFFFFF;
+      }
+      if (fg_rgb != g_prev_fg_rgb || bg_rgb != g_prev_bg_rgb) {
+        uint16_t fg565 = IJ_DISPLAY.color565((fg_rgb >> 16) & 0xFF, (fg_rgb >> 8) & 0xFF, fg_rgb & 0xFF);
+        uint16_t bg565 = IJ_DISPLAY.color565((bg_rgb >> 16) & 0xFF, (bg_rgb >> 8) & 0xFF, bg_rgb & 0xFF);
+        g_canvas.setPaletteColor(0, bg565);
+        g_canvas.setPaletteColor(1, fg565);
+        g_prev_fg_rgb = fg_rgb;
+        g_prev_bg_rgb = bg_rgb;
+      }
+
+      int w = IJ_DISPLAY.width();
+      int h = IJ_DISPLAY.height();
+      int cw = sw * 8;
+      int ch_px = sh * 8;
+      if (size_changed || gj_toggled || ui_changed || rot_changed || inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
+        int est_dx = (w > cw) ? (w - cw) / 2 : 0;
+        int est_dy = (h > ch_px) ? (h - ch_px) / 2 : 0;
+        int est_dw = (w >= cw) ? cw : w;
+        int est_dh = (h >= ch_px) ? ch_px : h;
+        draw_outer_ui(w, h, est_dx, est_dy, est_dw, est_dh, inv, ui_cfg);
       }
       g_prev_inv = inv;
       g_prev_disp_mode = disp_mode;
 
+      if (gj_active) {
+        uint16_t pal565[16];
+        for (int pi = 0; pi < 16; pi++) {
+          uint32_t c888 = ij_gj_get_palette_rgb888(pi);
+          pal565[pi] = IJ_DISPLAY.color565((c888 >> 16) & 0xFF, (c888 >> 8) & 0xFF, c888 & 0xFF);
+        }
+        int src_x0 = 0, src_y0 = 0, src_w = cw, src_h = ch_px;
+        int dst_x = 0, dst_y = 0, dst_w = cw, dst_h = ch_px;
+        if (disp_mode >= 2) {
+          int min_zoom = (disp_mode == 3) ? 2 : 1;
+          int zx = w / cw;
+          int zy = h / ch_px;
+          int zoom = (zx < zy) ? zx : zy;
+          if (zoom < min_zoom) zoom = min_zoom;
+          int zw = cw * zoom;
+          int zh = ch_px * zoom;
+          if (w >= zw && h >= zh) {
+            dst_w = zw;
+            dst_h = zh;
+            dst_x = (w - zw) / 2;
+            dst_y = (h - zh) / 2;
+            g_disp_dx = dst_x;
+            g_disp_dy = dst_y;
+            g_disp_scale = (float)zoom;
+          } else {
+            int vw_src = w / zoom;
+            if (vw_src > cw) vw_src = cw;
+            int vh_src = h / zoom;
+            if (vh_src > ch_px) vh_src = ch_px;
+            int vw = vw_src * zoom;
+            int vh = vh_src * zoom;
+            int cur_px = cx * 8;
+            int cur_py = cy * 8;
+            if (cur_px < g_view_x) g_view_x = cur_px;
+            if (cur_px + 8 > g_view_x + vw_src) g_view_x = cur_px + 8 - vw_src;
+            if (cur_py < g_view_y) g_view_y = cur_py;
+            if (cur_py + 8 > g_view_y + vh_src) g_view_y = cur_py + 8 - vh_src;
+            if (g_view_x < 0) g_view_x = 0;
+            if (g_view_y < 0) g_view_y = 0;
+            if (g_view_x > cw - vw_src) g_view_x = cw - vw_src;
+            if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
+            src_x0 = g_view_x;
+            src_y0 = g_view_y;
+            src_w = vw_src;
+            src_h = vh_src;
+            dst_w = vw;
+            dst_h = vh;
+            dst_x = (w - vw) / 2;
+            dst_y = (h - vh) / 2;
+            g_disp_dx = dst_x;
+            g_disp_dy = dst_y;
+            g_disp_scale = (zoom > 0) ? (float)zoom : 1.0f;
+          }
+        } else {
+          if (w >= cw && h >= ch_px && sw == 32 && !(w >= 400 && h >= 280)) {
+            dst_x = (w - cw) / 2;
+            dst_y = (h - ch_px) / 2;
+            g_disp_dx = dst_x;
+            g_disp_dy = dst_y;
+            g_disp_scale = 1.0f;
+          } else {
+            float sx = (float)w / (float)cw;
+            float sy = (float)h / (float)ch_px;
+            float scale = (sx < sy) ? sx : sy;
+            dst_w = (int)(cw * scale);
+            dst_h = (int)(ch_px * scale);
+            if (dst_w < 1) dst_w = 1;
+            if (dst_h < 1) dst_h = 1;
+            dst_x = (w - dst_w) / 2;
+            dst_y = (h - dst_h) / 2;
+            g_disp_dx = dst_x;
+            g_disp_dy = dst_y;
+            g_disp_scale = scale;
+          }
+        }
+        if (dst_w > 480) dst_w = 480;
+
+        ij_gj_spr_t sprs[IJ_GJ_MAX_SPR];
+        ij_gj_lock();
+        for (int si = 0; si < IJ_GJ_MAX_SPR; si++) {
+          if (!ij_gj_get_spr(si, &sprs[si])) sprs[si].active = 0;
+        }
+        int gj_mode_now = ij_gj_get_mode();
+        uint8_t idx_row[256];
+        uint16_t out_row[480];
+        int prev_sy = -1;
+        IJ_DISPLAY.startWrite();
+        for (int dy = 0; dy < dst_h; dy++) {
+          int sy = src_y0 + (dy * src_h) / dst_h;
+          if (sy != prev_sy) {
+            prev_sy = sy;
+            int max_gx = (cw < IJ_GJ_W) ? cw : IJ_GJ_W;
+            if (sy >= 0 && sy < IJ_GJ_H) {
+              for (int gx = 0; gx < max_gx; gx++) idx_row[gx] = ij_gj_get_pixel(gx, sy);
+            } else {
+              memset(idx_row, 0, (size_t)max_gx);
+            }
+            for (int si = 0; si < IJ_GJ_MAX_SPR; si++) {
+              if (!sprs[si].active) continue;
+              int sc = (sprs[si].scale < 1) ? 1 : (sprs[si].scale > 4 ? 4 : sprs[si].scale);
+              int ry = (sy - sprs[si].y) / sc;
+              if (sy < sprs[si].y || ry < 0 || ry >= 8) continue;
+              if (sprs[si].is_16col) {
+                const uint8_t* def = (sprs[si].is_16col == 2)
+                  ? ij_gj_get_preset_spr(sprs[si].code)
+                  : ij_gj_get_def(sprs[si].code);
+                if (!def) continue;
+                for (int rx = 0; rx < 8; rx++) {
+                  uint8_t b = def[ry * 4 + (rx >> 1)];
+                  uint8_t col = (rx & 1) ? (b & 0x0F) : ((b >> 4) & 0x0F);
+                  if (col == 0) continue;
+                  for (int sx_i = 0; sx_i < sc; sx_i++) {
+                    int dx = sprs[si].x + rx * sc + sx_i;
+                    if (dx >= 0 && dx < max_gx) idx_row[dx] = col;
+                  }
+                }
+              } else {
+                uint8_t ch = (uint8_t)(sprs[si].code & 0xFF);
+                const uint8_t* glyph = (ch >= pcg_start && pcg_ram)
+                  ? &pcg_ram[(ch - pcg_start) * 8]
+                  : &font_rom[(int)ch * 8];
+                uint8_t bits = glyph[ry];
+                if (!bits) continue;
+                uint8_t col = sprs[si].col & 0x0F;
+                for (int rx = 0; rx < 8; rx++) {
+                  if (bits & (0x80 >> rx)) {
+                    for (int sx_i = 0; sx_i < sc; sx_i++) {
+                      int dx = sprs[si].x + rx * sc + sx_i;
+                      if (dx >= 0 && dx < max_gx) idx_row[dx] = col;
+                    }
+                  }
+                }
+              }
+            }
+            if (gj_mode_now == 1) {
+              int ty = sy >> 3;
+              int row = sy & 7;
+              if (ty >= 0 && ty < sh) {
+                for (int tx = 0; tx < sw; tx++) {
+                  uint8_t ch = v[ty * sw + tx];
+                  bool is_cur = blink && (tx == cx && ty == cy);
+                  if (is_cur) {
+                    for (int col = 0; col < 8; col++) idx_row[tx * 8 + col] = 1;
+                  }
+                  if ((ch == 0 || ch == ' ') && !is_cur) continue;
+                  const uint8_t* glyph = (ch >= pcg_start && pcg_ram)
+                    ? &pcg_ram[(ch - pcg_start) * 8]
+                    : &font_rom[(int)ch * 8];
+                  uint8_t bits = glyph[row];
+                  if (!bits) continue;
+                  uint8_t tc = is_cur ? 0 : 1;
+                  for (int col = 0; col < 8; col++) {
+                    if (bits & (0x80 >> col)) idx_row[tx * 8 + col] = tc;
+                  }
+                }
+              }
+            }
+          }
+          if (dst_w == src_w) {
+            for (int dx = 0; dx < dst_w; dx++) out_row[dx] = pal565[idx_row[src_x0 + dx] & 0x0F];
+          } else {
+            for (int dx = 0; dx < dst_w; dx++) out_row[dx] = pal565[idx_row[src_x0 + (dx * src_w) / dst_w] & 0x0F];
+          }
+          IJ_DISPLAY.pushImage(dst_x, dst_y + dy, dst_w, 1, (const lgfx::rgb565_t*)out_row);
+        }
+        IJ_DISPLAY.endWrite();
+        ij_gj_unlock();
+      } else {
       uint16_t fg = inv ? 0 : 1;
       uint16_t bg = inv ? 1 : 0;
       g_canvas.fillSprite(bg);
@@ -818,12 +1203,10 @@ void loop() {
         }
         g_canvas.endWrite();
       }
+      }
 
-      int w = IJ_DISPLAY.width();
-      int h = IJ_DISPLAY.height();
-      int cw = sw * 8;
-      int ch_px = sh * 8;
-      if (disp_mode >= 2) {
+      if (!gj_active) {
+        if (disp_mode >= 2) {
         int min_zoom = (disp_mode == 3) ? 2 : 1;
         int zx = w / cw;
         int zy = h / ch_px;
@@ -896,21 +1279,26 @@ void loop() {
           g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
         }
       }
+      } // end if (!gj_active)
 
-#if IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL
-      if (w >= 320 && h >= 240) {
+      bool show_vled = (ui_cfg.vled_mode == 2) ||
+                       (ui_cfg.vled_mode == 1 && ((w > cw && h > ch_px) || (IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL)));
+      if (show_vled && w >= 128 && h >= 128) {
+        int lx = w - 8;
+        int ly = 8;
         if (led_rgb) {
           uint16_t c565 = IJ_DISPLAY.color565((led_rgb >> 16) & 0xFF, (led_rgb >> 8) & 0xFF, led_rgb & 0xFF);
-          IJ_DISPLAY.fillCircle(w - 6, 6, 4, c565);
+          IJ_DISPLAY.fillCircle(lx, ly, 4, c565);
+          IJ_DISPLAY.drawCircle(lx, ly, 5, TFT_WHITE);
         } else {
-          IJ_DISPLAY.fillCircle(w - 6, 6, 4, TFT_BLACK);
-          IJ_DISPLAY.drawCircle(w - 6, 6, 4, TFT_DARKGREY);
+          IJ_DISPLAY.fillCircle(lx, ly, 4, TFT_BLACK);
+          IJ_DISPLAY.drawCircle(lx, ly, 4, TFT_DARKGREY);
         }
       }
-#endif
+      ij_spi_unlock();
     }
   }
-  delay(33);
+  delay(2);
 #else
   delay(10);
 #endif

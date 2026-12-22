@@ -1,5 +1,10 @@
 #include "ij_micjack.h"
 #include "ij_ble_kbd.h"
+#include "ij_gj.h"
+
+extern "C" int ij_nvs_load(int n, uint8_t* list, int max_size);
+extern "C" void ij_spi_lock(void);
+extern "C" void ij_spi_unlock(void);
 #include "ij_web_assets.h"
 #include "ij_version.h"
 #include "board_config.h"
@@ -137,6 +142,9 @@ static bool g_tcp_mode = false;
 
 // WebServer (MJ SVR)
 static WebServer* g_web_svr = nullptr;
+static bool g_web_svr_running = false;
+static bool g_mdns_started = false;
+static void mj_start_mdns(void);
 
 // Tello drone state
 static WiFiUDP g_tello_udp;
@@ -149,9 +157,20 @@ static int g_tello_q_len = 0;
 
 static void mj_reply_raw(const char* s) {
   if (!s) return;
-  while (*s) {
-    char c = *s++;
-    ij_push_key((unsigned char)c);
+  const unsigned char* p = (const unsigned char*)s;
+  while (*p) {
+    unsigned char c = *p++;
+    // Convert UTF-8 half-width katakana (EF BD A1..BF / EF BE 80..9F) to IchigoJam kana (A1..DF)
+    if (c == 0xEF && p[0] && p[1]) {
+      if (p[0] == 0xBD && p[1] >= 0xA1 && p[1] <= 0xBF) {
+        c = p[1];
+        p += 2;
+      } else if (p[0] == 0xBE && p[1] >= 0x80 && p[1] <= 0x9F) {
+        c = (unsigned char)(p[1] + 0x40);
+        p += 2;
+      }
+    }
+    ij_push_key(c);
     if (c == '\n' && g_mj_spw_line > 0) delay(g_mj_spw_line);
     else if (g_mj_spw_char > 0) delay(g_mj_spw_char);
   }
@@ -186,21 +205,34 @@ static void sd_wait_display(void) {
 #endif
 }
 
-static bool ensure_sd(bool force_reinit = false) {
+static bool ensure_sd(bool force_reinit = false, bool quiet = false) {
+  static uint32_t s_last_fail_ms = 0;
   if (force_reinit && g_sd_ready) {
+    ij_spi_lock();
     SD.end();
+    ij_spi_unlock();
     g_sd_ready = false;
+    s_last_fail_ms = 0;
   }
   if (!g_sd_ready) {
+    if (!force_reinit && s_last_fail_ms != 0 && (millis() - s_last_fail_ms) < 5000) {
+      return false;
+    }
+    ij_spi_lock();
     sd_wait_display();
 #if defined(IJ_SD_DEDICATED_SPI)
     g_sd_spi.begin(IJ_SD_SCK_PIN, IJ_SD_MISO_PIN, IJ_SD_MOSI_PIN, IJ_SD_CS_PIN);
     g_sd_ready = SD.begin(IJ_SD_CS_PIN, g_sd_spi, 20000000);
 #else
+#if defined(IJ_SD_SCK_PIN)
+    SPI.begin(IJ_SD_SCK_PIN, IJ_SD_MISO_PIN, IJ_SD_MOSI_PIN);
+#endif
     g_sd_ready = SD.begin(IJ_SD_CS_PIN, SPI, 20000000);
 #endif
+    ij_spi_unlock();
     if (!g_sd_ready) {
-      mj_reply_comment("ERR: SD NOT FOUND");
+      s_last_fail_ms = millis();
+      if (!quiet) mj_reply_comment("ERR: SD NOT FOUND");
     }
   }
   return g_sd_ready;
@@ -225,6 +257,9 @@ static bool g_apl_scanning = false;
 static uint32_t g_apl_scan_start_ms = 0;
 static bool g_auto_sta_pending = false;
 static bool g_auto_reg_scanning = false;
+static bool g_svr_started_ap = false;
+static bool g_softap_active = false;
+static void mj_start_mdns(void);
 static uint32_t g_auto_sta_start_ms = 0;
 
 static void ensure_wifi_sta(void) {
@@ -286,7 +321,15 @@ static void mj_connect_sta(const String& ssid, const String& pwd) {
     g_mj_prefs.putString("pwd", pwd);
     g_mj_prefs.end();
   }
-  ensure_wifi_sta();
+  if (g_svr_started_ap || WiFi.getMode() == WIFI_AP_STA || WiFi.getMode() == WIFI_AP) {
+    WiFi.softAPdisconnect(true);
+    g_softap_active = false;
+    g_svr_started_ap = false;
+    WiFi.mode(WIFI_STA);
+    delay(200);
+  } else {
+    ensure_wifi_sta();
+  }
   WiFi.setAutoReconnect(true);
   WiFi.begin(ssid.c_str(), pwd.c_str());
   uint32_t t0 = millis();
@@ -295,9 +338,10 @@ static void mj_connect_sta(const String& ssid, const String& pwd) {
   }
   if (WiFi.status() == WL_CONNECTED) {
     mj_register_ap_auto(ssid, pwd);
+    if (g_web_svr) mj_start_mdns();
     mj_reply_comment("CONNECTED " + WiFi.localIP().toString());
   } else {
-    mj_reply_comment("ERR: CONNECT TIMEOUT");
+    mj_reply_comment("ERR: CONNECT TIMEOUT (S:" + String((int)WiFi.status()) + " " + ssid + ")");
   }
 }
 
@@ -327,19 +371,34 @@ static void mj_http_get(const String& raw_url, bool ssl) {
   http.setTimeout(10000);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
   http.setUserAgent("MixJuice/1.0");
+  bool paused_mdns = false;
+  bool paused_web = false;
+  if (ssl) {
+    if (g_mdns_started) {
+      MDNS.end();
+      g_mdns_started = false;
+      paused_mdns = true;
+    }
+    if (g_web_svr && g_web_svr_running && ESP.getFreeHeap() < 55000) {
+      g_web_svr->stop();
+      paused_web = true;
+    }
+  }
   bool ok = false;
   if (ssl) {
-    WiFiClientSecure client;
-    client.setInsecure();
-    ok = http.begin(client, url);
-    if (ok) {
-      int code = http.GET();
-      if (code > 0) {
-        mj_reply_http_body(http.getString());
-      } else {
-        mj_reply_comment("ERR: HTTP " + String(code) + " (H:" + String(ESP.getFreeHeap()) + ")");
+    {
+      WiFiClientSecure client;
+      client.setInsecure();
+      ok = http.begin(client, url);
+      if (ok) {
+        int code = http.GET();
+        if (code > 0) {
+          mj_reply_http_body(http.getString());
+        } else {
+          mj_reply_comment("ERR: HTTP " + String(code) + " (H:" + String(ESP.getFreeHeap()) + " M:" + String(ESP.getMaxAllocHeap()) + ")");
+        }
+        http.end();
       }
-      http.end();
     }
   } else {
     WiFiClient client;
@@ -353,6 +412,12 @@ static void mj_http_get(const String& raw_url, bool ssl) {
       }
       http.end();
     }
+  }
+  if (paused_web && g_web_svr && g_web_svr_running) {
+    g_web_svr->begin();
+  }
+  if (paused_mdns) {
+    mj_start_mdns();
   }
   if (!ok) {
     mj_reply_comment("ERR: begin failed");
@@ -713,15 +778,10 @@ async function loadScr(){
       preEl.textContent=await r.text();
       preEl.scrollTop=preEl.scrollHeight;
     }
-  }catch(e){}
+  }catch(e){}finally{setTimeout(loadScr,150);}
 }
 loadScr();
-setInterval(loadScr,250);
 </script></body></html>)rawliteral";
-
-static bool g_svr_started_ap = false;
-static bool g_softap_active = false;
-static bool g_mdns_started = false;
 
 static void mj_start_mdns(void) {
   if (g_mdns_started) {
@@ -835,6 +895,7 @@ static void mj_start_web_server(bool silent = false) {
       } else if (pcg_cnt > 0) {
         memset(&buf[8 + vram_bytes], 0, (size_t)(pcg_cnt * 8));
       }
+      g_web_svr->sendHeader("Connection", "close");
       g_web_svr->send_P(200, "application/octet-stream", (const char*)buf, (size_t)(8 + vram_bytes + pcg_cnt * 8));
     });
     g_web_svr->on("/screen", []() {
@@ -880,6 +941,7 @@ static void mj_start_web_server(bool silent = false) {
     });
   }
   g_web_svr->begin();
+  g_web_svr_running = true;
   mj_start_mdns();
   if (!silent) {
     IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
@@ -972,6 +1034,11 @@ static void mj_handle_command(const String& cmd_raw) {
   if (is_bj) {
     String sub = (cmd.length() > 3) ? cmd.substring(3) : "";
     ij_ble_kbd_handle_cmd(sub);
+    return;
+  }
+  if (upper.startsWith("GJ ") || upper.startsWith("PC ")) {
+    String sub = cmd.substring(3);
+    ij_gj_cmd(sub.c_str());
     return;
   }
   if (!is_mj && !is_tj && !is_fp) return;
@@ -1273,6 +1340,7 @@ static void mj_handle_command(const String& cmd_raw) {
   } else if (argU == "SVR STOP" || argU == "SERVER STOP") {
     if (g_web_svr) {
       g_web_svr->stop();
+      g_web_svr_running = false;
     }
     if (g_mdns_started) {
       MDNS.end();
@@ -1549,6 +1617,190 @@ static void mj_handle_command(const String& cmd_raw) {
     }
 #else
     mj_reply_comment("ERR: NO SD ON THIS BOARD");
+#endif
+  } else if (argU == "ICNT") {
+    int cnt = 0;
+    uint8_t hdr[4];
+    for (int s = 1; s <= 19; s++) {
+      if (ij_nvs_load(s, hdr, 4) > 0) cnt++;
+    }
+    ij_push_key((uint8_t)(64 + (cnt > 59 ? 59 : cnt)));
+  } else if (argU.startsWith("INAME ")) {
+    int target = arg.substring(6).toInt();
+    int idx = 0;
+    uint8_t buf[32];
+    bool found = false;
+    for (int s = 1; s <= 19; s++) {
+      int r = ij_nvs_load(s, buf, 32);
+      if (r > 0) {
+        if (idx == target) {
+          ij_push_key((uint8_t)(64 + s));
+          String title = "";
+          if (r >= 4) {
+            int ln = (int)buf[0] | ((int)buf[1] << 8);
+            int len = (int)buf[2];
+            if (ln > 0 && len > 0 && len <= 29) {
+              for (int k = 0; k < len; k++) {
+                char ch = (char)buf[3 + k];
+                if (ch == 0) break;
+                if (k == 0 && ch == '\'') continue; // strip leading quote
+                if ((uint8_t)ch >= 0x20 && (uint8_t)ch != 0x7F) title += ch;
+              }
+            }
+          }
+          title.trim();
+          if (title.length() == 0) title = "SLOT " + String(s);
+          if (title.length() > 18) title = title.substring(0, 18);
+          for (size_t k = 0; k < title.length(); k++) ij_push_key((uint8_t)title[k]);
+          ij_push_key('\n');
+          found = true;
+          break;
+        }
+        idx++;
+      }
+    }
+    if (!found) {
+      ij_push_key((uint8_t)64);
+      ij_push_key('\n');
+    }
+  } else if (argU == "SCNT" || argU.startsWith("SNAME ") || argU.startsWith("SRUN ") || argU.startsWith("SDRUN ")) {
+#if defined(IJ_SD_CS_PIN)
+    auto get_sd_dir = [&]() -> String {
+      if (SD.exists("/ij")) return "/ij";
+      if (SD.exists("/files")) return "/files";
+      return "/ij";
+    };
+    auto is_bas_file = [&](const String& fname) -> bool {
+      String base = fname;
+      int sl = base.lastIndexOf('/');
+      if (sl >= 0) base = base.substring(sl + 1);
+      if (base.length() == 0 || base.startsWith(".")) return false;
+      String low = base;
+      low.toLowerCase();
+      return low.endsWith(".bas") || low.endsWith(".txt");
+    };
+    bool quiet = (argU == "SCNT" || argU.startsWith("SNAME "));
+    if (!ensure_sd(false, quiet)) {
+      if (argU == "SCNT") ij_push_key((uint8_t)64);
+      else if (argU.startsWith("SNAME ")) ij_push_key('\n');
+    } else {
+      ij_spi_lock();
+      String dir = get_sd_dir();
+      sd_wait_display();
+      if (argU == "SCNT") {
+        int cnt = 0;
+        File root = SD.open(dir.c_str());
+        if (root && root.isDirectory()) {
+          File f = root.openNextFile();
+          while (f) {
+            if (!f.isDirectory() && is_bas_file(String(f.name()))) cnt++;
+            f.close();
+            if (cnt >= 59) break;
+            f = root.openNextFile();
+          }
+          root.close();
+        } else if (root) {
+          root.close();
+        }
+        ij_push_key((uint8_t)(64 + cnt));
+      } else if (argU.startsWith("SNAME ")) {
+        int target = arg.substring(6).toInt();
+        int idx = 0;
+        String title = "";
+        File root = SD.open(dir.c_str());
+        if (root && root.isDirectory()) {
+          File f = root.openNextFile();
+          while (f) {
+            if (!f.isDirectory() && is_bas_file(String(f.name()))) {
+              if (idx == target) {
+                String fname = String(f.name());
+                int sl = fname.lastIndexOf('/');
+                if (sl >= 0) fname = fname.substring(sl + 1);
+                // Read first line to see if it has 'TITLE
+                String line1 = f.readStringUntil('\n');
+                line1.trim();
+                int qpos = line1.indexOf('\'');
+                if (qpos >= 0) {
+                  title = line1.substring(qpos + 1);
+                  title.trim();
+                }
+                if (title.length() == 0) {
+                  int dot = fname.lastIndexOf('.');
+                  title = (dot > 0) ? fname.substring(0, dot) : fname;
+                }
+                f.close();
+                break;
+              }
+              idx++;
+            }
+            f.close();
+            f = root.openNextFile();
+          }
+          root.close();
+        } else if (root) {
+          root.close();
+        }
+        if (title.length() > 54) title = title.substring(0, 54);
+        mj_reply_raw(title.c_str());
+        ij_push_key('\n');
+      } else {
+        // SRUN / SDRUN <idx_or_name>
+        String sub = argU.startsWith("SDRUN ") ? arg.substring(6) : arg.substring(5);
+        sub.trim();
+        bool is_num = (sub.length() > 0);
+        for (size_t k = 0; k < sub.length(); k++) {
+          if (!isDigit((unsigned char)sub[k])) { is_num = false; break; }
+        }
+        String target_path = "";
+        if (is_num) {
+          int target = sub.toInt();
+          int idx = 0;
+          File root = SD.open(dir.c_str());
+          if (root && root.isDirectory()) {
+            File f = root.openNextFile();
+            while (f) {
+              if (!f.isDirectory() && is_bas_file(String(f.name()))) {
+                if (idx == target) {
+                  String fn = String(f.name());
+                  target_path = fn.startsWith("/") ? fn : (dir + "/" + fn);
+                  f.close();
+                  break;
+                }
+                idx++;
+              }
+              f.close();
+              f = root.openNextFile();
+            }
+            root.close();
+          } else if (root) {
+            root.close();
+          }
+        } else {
+          target_path = sub.startsWith("/") ? sub : (dir + "/" + sub);
+        }
+        if (target_path.length() > 0) {
+          File f = SD.open(target_path.c_str(), FILE_READ);
+          if (f && !f.isDirectory()) {
+            mj_reply_line("NEW");
+            String content = f.readString();
+            f.close();
+            mj_reply_raw(content.c_str());
+            if (!content.endsWith("\n")) ij_push_key('\n');
+            mj_reply_line("RUN");
+          } else {
+            if (f) f.close();
+            mj_reply_comment("ERR: SD NOT FOUND");
+          }
+        } else {
+          mj_reply_comment("ERR: SD NOT FOUND");
+        }
+      }
+      ij_spi_unlock();
+    }
+#else
+    if (argU == "SCNT") ij_push_key((uint8_t)64);
+    else if (argU.startsWith("SNAME ")) ij_push_key('\n');
+    else mj_reply_comment("ERR: NO SD ON THIS BOARD");
 #endif
   } else if (argU.startsWith("SDWRITE ")) {
 #if defined(IJ_SD_CS_PIN)
@@ -2157,17 +2409,32 @@ void ij_micjack_get_qr_info(bool* is_ap, char* ap_ssid, int ssid_len, char* url,
 }
 
 void ij_micjack_feed_byte(uint8_t b) {
+  static int s_lc_skip = 0;
+  if (s_lc_skip > 0) {
+    s_lc_skip--;
+    return;
+  }
+  if (b == 0x15) { // IchigoJam LC control code: 0x15, X+32, Y+32
+    s_lc_skip = 2;
+    g_mj_pos = 0;
+    return;
+  }
   if (b == '\r' || b == '\n') {
     if (g_mj_pos > 0) {
       g_mj_line[g_mj_pos] = '\0';
       g_mj_pos = 0;
+      const char* line = g_mj_line;
+      while (*line == ' ') line++;
+      if (*line == '\0' && !g_mj_saving && !g_mj_posting) return;
       if (g_mj_saving || g_mj_posting ||
-          strncasecmp(g_mj_line, "MJ ", 3) == 0 ||
-          strncasecmp(g_mj_line, "TJ ", 3) == 0 ||
-          strncasecmp(g_mj_line, "FP ", 3) == 0 ||
-          strcasecmp(g_mj_line, "BJ") == 0 ||
-          strncasecmp(g_mj_line, "BJ ", 3) == 0) {
-        mj_handle_command(String(g_mj_line));
+          strncasecmp(line, "MJ ", 3) == 0 ||
+          strncasecmp(line, "TJ ", 3) == 0 ||
+          strncasecmp(line, "FP ", 3) == 0 ||
+          strcasecmp(line, "BJ") == 0 ||
+          strncasecmp(line, "BJ ", 3) == 0 ||
+          strncasecmp(line, "GJ ", 3) == 0 ||
+          strncasecmp(line, "PC ", 3) == 0) {
+        mj_handle_command(String(g_mj_saving || g_mj_posting ? g_mj_line : line));
       } else if (g_tcp_mode && g_tcp_client.connected()) {
         g_tcp_client.println(g_mj_line);
       }

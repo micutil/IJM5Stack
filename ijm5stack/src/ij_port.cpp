@@ -692,8 +692,14 @@ extern "C" {
 #endif
   }
 
+  static volatile int g_virtual_touch_btn = 0;
+  void ij_set_virtual_btn(int pressed) {
+    g_virtual_touch_btn = pressed ? 1 : 0;
+  }
+
   int ij_btn_get(void) {
     int b = ij_btn_physical_get();
+    if (g_virtual_touch_btn) b = 1;
 #if IJ_HAS_HAT_I2C
     if (g_hat_joyc_present && (g_joyc_adc[4] & 0x10)) b = 1;
     if (g_hat_minijoyc_present && g_hat_minijoyc_btn) b = 1;
@@ -1064,7 +1070,6 @@ extern "C" {
   }
 
   int ij_nvs_save(int n, const uint8_t* list, int size) {
-#if IJ_4K_MODE
     if (SPIFFS.begin(true)) {
       SPIFFS.mkdir("/slots");
       char path[24];
@@ -1077,18 +1082,9 @@ extern "C" {
       }
     }
     return -1;
-#else
-    char key[16];
-    snprintf(key, sizeof(key), "slot%d", n);
-    if (!g_prefs.begin("ichigojam", false)) return -1;
-    size_t written = g_prefs.putBytes(key, list, (size_t)size);
-    g_prefs.end();
-    return (written == (size_t)size) ? 0 : -1;
-#endif
   }
 
   int ij_nvs_load(int n, uint8_t* list, int max_size) {
-#if IJ_4K_MODE
     if (SPIFFS.begin(true)) {
       char path[24];
       snprintf(path, sizeof(path), "/slots/slot%d.bin", n);
@@ -1096,8 +1092,9 @@ extern "C" {
         File f = SPIFFS.open(path, "r");
         if (f) {
           size_t len = f.size();
-          if (len > 0 && (int)len <= max_size) {
-            size_t read_len = f.read(list, len);
+          if (len > 0) {
+            size_t to_read = (len < (size_t)max_size) ? len : (size_t)max_size;
+            size_t read_len = f.read(list, to_read);
             f.close();
             return (int)read_len;
           }
@@ -1105,19 +1102,36 @@ extern "C" {
         }
       }
     }
-#endif
     char key[16];
     snprintf(key, sizeof(key), "slot%d", n);
     if (!g_prefs.begin("ichigojam", true)) return -1;
     // Check isKey() to avoid noisy ESP32 Preferences NOT_FOUND serial logs.
     size_t len = g_prefs.isKey(key) ? g_prefs.getBytesLength(key) : 0;
-    if (len == 0 || (int)len > max_size) {
+    if (len == 0) {
       g_prefs.end();
       return -1;
     }
-    size_t read_len = g_prefs.getBytes(key, list, (size_t)max_size);
-    g_prefs.end();
-    return (int)read_len;
+    if ((int)len <= max_size) {
+      size_t read_len = g_prefs.getBytes(key, list, len);
+      g_prefs.end();
+      return (int)read_len;
+    } else {
+      uint8_t* tmp = (uint8_t*)malloc(len);
+      if (!tmp) {
+        g_prefs.end();
+        return -1;
+      }
+      size_t read_len = g_prefs.getBytes(key, tmp, len);
+      g_prefs.end();
+      if (read_len > 0) {
+        size_t cp = (read_len < (size_t)max_size) ? read_len : (size_t)max_size;
+        memcpy(list, tmp, cp);
+        free(tmp);
+        return (int)cp;
+      }
+      free(tmp);
+      return -1;
+    }
   }
 
   void ij_set_boot_btn(int pressed) {

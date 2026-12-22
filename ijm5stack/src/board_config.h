@@ -411,6 +411,9 @@
   #define IJ_ILI_CS   26
   #define IJ_ILI_RST  13
   #define IJ_SD_CS_PIN       4
+  #define IJ_SD_SCK_PIN      18
+  #define IJ_SD_MISO_PIN     38
+  #define IJ_SD_MOSI_PIN     23
 
 #elif defined(ARDUINO_m5stack_core)
   // M5Stack Core / Basic (ESP32, 2.0" 320x240 LCD, Speaker)
@@ -438,6 +441,9 @@
   #define IJ_ILI_CS   5
   #define IJ_ILI_RST  13
   #define IJ_SD_CS_PIN       4
+  #define IJ_SD_SCK_PIN      18
+  #define IJ_SD_MISO_PIN     19
+  #define IJ_SD_MOSI_PIN     23
 
 #elif defined(IJ_BOARD_ATOM_ECHO)
   // M5Atom Echo (ESP32-PICO-D4, Built-in I2S Speaker G19/G22/G33, RGB LED G27, Btn G39)

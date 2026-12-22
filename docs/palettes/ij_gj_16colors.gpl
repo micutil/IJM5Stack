@@ -1,0 +1,20 @@
+GIMP Palette
+Name: IJM5Stack GJ 16 Colors
+Columns: 16
+# PanCake-compatible 16-color palette for GraphicJack (GJ)
+  0   0   0	0:Black
+255 255 255	1:White
+227  27  41	2:Red
+255 104 139	3:Pink
+242 126  48	4:Orange
+255 203  61	5:Yellow
+255 222 169	6:Peach
+107  74  43	7:Brown
+145 202  24	8:Lime
+ 28  77  55	9:Green
+ 67 175 215	A:Sky
+ 38  74 208	B:Blue
+ 26  36 102	C:Navy
+ 99  55 187	D:Violet
+178  63 171	E:Purple
+204 204 204	F:Gray

@@ -1428,29 +1428,260 @@ NEW
 310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?"###";:NEXT:RTN
 ```
 
-### 4-26. タッチパネル 4 アプリ切替ランチャー（`touch_launcher`）
-- **名称**: タッチパネル 4 アプリ切替ランチャー（`touch_launcher`）
+### 4-26. 16色GJ対応・本体＆microSD自動一覧ランチャー（`touch_launcher`）
+- **名称**: 16色GJ対応・本体＆microSD自動一覧ランチャー（`touch_launcher`）
 - **対象機種**: M5Stack Core2 / CoreS3、または `MJ TOUCHPIN` で XPT2046 を有効化した外付け液晶モデル
-- **説明**: Slot 0 に保存（`SAVE 0`）しておくと `1 'ARUN` により電源オンで自動起動し、画面の 4 つの立体タッチボタンから Slot 1〜4（1:`touch_paint` / 2:`touch_mogura` / 3:`touch_piano` / 4:`touch_defense`）をワンタッチで起動できるランチャーです。
+- **説明**: Slot 0 に保存（`SAVE 0`）しておくと `1 'ARUN` により電源オンで自動起動し、**GraphicJack (`GJ`) の 16色カード UI** で本体スロット（`1〜19`）と microSD（`/ij/` 内の `.bas` / `.txt`）のプログラム名（先頭行 `'タイトル`）を自動取得して一覧表示します。右端の `↑` / `↓` で 5 件ずつページ切り替えができます。
 - **ダウンロード**: `?"MJ GSP touch_launcher"`
 
-<img src="images/touch_launcher.png" alt="タッチパネル 4 アプリ切替ランチャー" width="135">
+<img src="images/touch_launcher.png" alt="タッチパネルアプリ切替ランチャー" width="135">
 
 ```basic
 NEW
 1 'ARUN
-10 CLS:LC 4,1:?"=== TOUCH LAUNCHER ===":GSB 200
-20 IF !ANA(10) WAIT 2:GOTO 20
-30 X=ANA(13):Y=ANA(14):IF X<2 OR X>29 GOTO 20
-40 S=0:FOR I=1 TO 4:T=I*5-1:IF Y>=T&&Y<=T+3 S=I
-50 NEXT:IF S=0 GOTO 20
-60 BEEP 20,4:WAIT 10:CLS:LRUN S
-200 FOR I=1 TO 4:T=I*5-1:LC 2,T:?"+--------------------------+"
-210 LC 2,T+1:?"| [";I;"] ";:GSB 290+I*10:LC 29,T+1:?"|"
-220 LC 2,T+2:?"+--------------------------+"
-230 FOR K=3 TO 29:POKE #900+K+(T+3)*32,3:NEXT:NEXT:RTN
-300 ?"TOUCH PAINT";:RTN
-310 ?"MOGURA DX";:RTN
-320 ?"TOUCH PIANO";:RTN
-330 ?"TOUCH DEFENSE";:RTN
+10 ?"GJ CLS":?"GJ BOX 220 44 251 75 13 1":?"GJ BOX 220 124 251 155 13 1"
+15 ?"MJ ICNT":N=INKEY()-64
+20 ?"MJ SCNT":M=INKEY()-64
+25 Z=N+M:P=0:GSB 200
+40 IF !ANA(10) WAIT 2:GOTO 40
+50 X=ANA(13):Y=ANA(14)
+60 IF X>25 O=P:P=P+(Y>12&&P*5+5<Z)-(Y<=12&&P>0):IF P<>O BEEP 20,2:GSB 200:GOTO 90 ELSE GOTO 40
+80 I=(Y-3)/4+1:IF Y<3||Y>22||P*5+I-1>=Z GOTO 40
+84 IF ANA(10) WAIT 2:GOTO 84
+85 BEEP:?"GJ OFF":WAIT 2:IF [I]<100 LRUN [I] ELSE ?"MJ SRUN ";[I]-100:END
+90 IF ANA(10) WAIT 2:GOTO 90
+95 GOTO 40
+200 CLS:LC 29,7:?CHR$(226):LC 29,17:?CHR$(227):LC 0,22:?"GJ BOX 0 4 255 20 11 1":LC 0,22:?"GJ TEXT 16 8 5 IJ LAUNCHER ";P+1;"/";(Z-1)/5+1
+210 FOR I=1 TO 5:T=I*4:K=P*5+I-1:Q=T*8-6:C=0:IF K<Z C=9+(K>=N)*5
+215 LC 0,22:?"GJ BOX 8 ";Q;" 202 ";Q+18;" ";C;" 1":IF K>=Z GOTO 240
+220 LC 0,22:IF K<N ?"MJ INAME ";K:S=INKEY()-64:[I]=S:LC 2,T:?S;". "; ELSE J=K-N:[I]=100+J:?"MJ SNAME ";J:LC 2,T:?"S";J+1;". ";
+230 C=INKEY():IF C>31 ?CHR$(C);:GOTO 230
+240 NEXT:LC 0,22:?"                        ";:RTN
+```
+
+### 4-27. GraphicJack (GJ) 16色背景＆12種スプライト跳ね返りデモ（`gj_demo`）
+- **名称**: GraphicJack (GJ) 16色背景＆12種スプライト跳ね返りデモ（`gj_demo`）
+- **対象機種**: LCD 搭載モデル（Core / Core2 / CoreS3 / StickC 系 / AtomS3 / Cardputer / 外付け液晶）
+- **説明**: `GraphicJack (GJ)` の 16色内蔵背景 6種（`IMAGE 0〜5`）を切り替えながら、12種類のオリジナル 16色ドット絵スプライト（`PSPR 0〜11`）を並べて表示し、大きなイチゴちゃんがブロック崩しのように上下左右へ跳ね返りながら飛び回ります。タッチまたは本体ボタンで `GJ OFF` してランチャーへ戻ります。
+- **ダウンロード**: `?"MJ GSP gj_demo"`
+
+<img src="images/gj_demo.png" alt="GraphicJack 16色デモ" width="135">
+
+```basic
+NEW
+1 'GAMEJACK DEMO
+10 ?"GJ MODE 2":I=1:X=100:Y=100:U=3:V=2:C=0
+20 ?"GJ IMAGE ";I
+30 FOR J=0 TO 11:?"GJ PSPR ";J;" ";J*20+8;" 56 ";J;" 2":NEXT
+40 ?"GJ TEXT 8 8 1 GAMEJACK IMAGE:";I;" (0-5)"
+50 ?"GJ TEXT 8 20 5 12 ORIGINAL 16-COL SPRITES!"
+60 ?"GJ PSPR 12 ";X;" ";Y;" 0 3"
+70 X=X+U:Y=Y+V
+80 IF X<=0 X=0:U=RND(3)+2
+90 IF X>=232 X=232:U=-(RND(3)+2)
+100 IF Y<=0 Y=0:V=RND(3)+2
+110 IF Y>=168 Y=168:V=-(RND(3)+2)
+120 C=C+1:IF C>60 C=0:I=(I+1)%6:GOTO 20
+125 IF BTN()||ANA(10) ?"GJ OFF":WAIT 10:LRUN 0
+130 WAIT 2:GOTO 60
+```
+
+### 4-28. GraphicJack (GJ) 縦スクロール・カーレース（`gj_race`）
+- **名称**: GraphicJack (GJ) 縦スクロール・カーレース（`gj_race`）
+- **対象機種**: LCD 搭載モデル（Core / Core2 / CoreS3 / StickC 系 / AtomS3 / Cardputer / 外付け液晶）
+- **説明**: `GJ` の 16色サーキット背景とユーザー定義スプライト（`DEF` / `DSPR`）を使った縦スクロール・カーレースです。迫りくる敵車を避けながらダイヤを集めてハイスコアを目指します。
+- **操作方法**: ←/→ キーまたは画面タッチで自車を左右に移動します。画面上端タッチでランチャーへ戻ります。
+- **ダウンロード**: `?"MJ GSP gj_race"`
+
+<img src="images/gj_race.png" alt="GJ縦スクロール・カーレース" width="135">
+
+```basic
+NEW
+1 'GJﾚｰｽ
+10 ?"GJ MODE 2":?"GJ DEF 0 00022000002222000C2AA2C00C2112C0002222000C2222C00C2552C000200200"
+20 ?"GJ DEF 1 00B00B000CB22BC00CBBBBC000BBBB000CBAABC00CBBBBC000BBBB00000BB000"
+30 FOR I=0 TO 3:?"GJ SPR ";I;" 120 0 124 1 2":NEXT:?"GJ DSPR 4 0 0 1 2":?"GJ DSPR 7 0 0 0 2"
+50 ?"GJ IMAGE 2":?"GJ BOX 126 0 129 191 0 1":?"GJ PSPR 8 0 0 -1":X=120:S=0:A=70:B=0:E=99:F=9
+60 V=3+S/150:IF V>8 V=8
+70 L=(L+V)%48:FOR I=0 TO 3:?"GJ SPR ";I;" 120 ";I*48+L-24:NEXT
+80 IF ANA(10) T=ANA(13)*8:X=X-(T<X+4)*5+(T>X+12)*5:IF ANA(14)<2 ?"GJ MODE 0":LRUN 0
+90 K=INKEY():X=X-(K=28)*6+(K=29)*6:IF X<56 X=56:ELSE IF X>184 X=184
+100 B=B+V:IF B>192 B=-20:A=56+RND(128)
+110 F=F+V:IF F>192 F=-20:E=56+RND(128)
+120 ?"GJ DSPR 4 ";A;" ";B:?"GJ PSPR 6 ";E;" ";F;" 5 2":?"GJ DSPR 7 ";X;" 160"
+130 IF ABS(X-E)<14&&ABS(160-F)<14 S=S+50:BEEP:F=200
+140 IF ABS(X-A)<12&&ABS(160-B)<13 ?"GJ PSPR 8 ";X;" 160 9 3":BEEP 40,20:?"GJ TEXT 99 88 5 OVER":WAIT 90:GOTO 50
+150 S=S+1:?"GJ BOX 54 2 96 9 0 1":?"GJ TEXT 56 2 1 ";S:WAIT 2:GOTO 60
+```
+
+### 4-29. GraphicJack (GJ) パドル・バウンスゲーム（`gj_bounce`）
+- **名称**: GraphicJack (GJ) パドル・バウンスゲーム（`gj_bounce`）
+- **対象機種**: LCD 搭載モデル（Core / Core2 / CoreS3 / 外付け液晶など）
+- **説明**: `GJ PAD 2`（左右 3+3 仮想ボタン）と `GJ TITLE` を活用し、宇宙背景の上で跳ね回るスターをパドルで打ち返すバウンスゲームです。
+- **操作方法**: ←/→ キー、画面タッチ、または `PAD 2` の `<` / `>` ボタンでパドルを操作します。`BTN()`（または `B` ボタン）で終了します。
+- **ダウンロード**: `?"MJ GSP gj_bounce"`
+
+<img src="images/gj_bounce.png" alt="GJ パドル・バウンスゲーム" width="135">
+
+```basic
+NEW
+1 'GJ BOUNCE
+10 ?"GJ MODE 2":?"GJ PAD 2":?"GJ TITLE GJ BOUNCE"
+20 ?"GJ IMAGE 4":?"GJ BOX 0 0 255 12 12 1"
+30 X=120:Y=60:U=3:V=3:P=108:S=0
+40 ?"GJ TEXT 8 2 5 SC:";S
+50 @LOOP
+60 K=INKEY():P=P-(K=28)*8+(K=29)*8
+70 IF ANA(10) P=ANA(13)*8-16
+80 IF P<8 P=8:ELSE IF P>216 P=216
+90 ?"GJ BOX 0 176 255 191 0 1"
+100 ?"GJ BOX ";P;" 176 ";P+32;" 181 10 1"
+110 ?"GJ PSPR 0 ";X;" ";Y;" 11 2"
+120 X=X+U:Y=Y+V
+130 IF X<4 X=4:U=ABS(U):BEEP 20,2
+140 IF X>236 X=236:U=-ABS(U):BEEP 20,2
+150 IF Y<14 Y=14:V=ABS(V):BEEP 20,2
+160 IF Y>=160&&Y<=176&&X+12>=P&&X<=P+32&&V>0 V=-V:S=S+10:BEEP 10,3:?"GJ BOX 0 0 96 12 12 1":?"GJ TEXT 8 2 5 SC:";S
+170 IF Y>184 BEEP 40,20:?"GJ TEXT 92 88 2 GAME OVER":WAIT 90:GOTO 20
+180 IF BTN() ?"GJ PAD 0":?"GJ TITLE OFF":?"GJ MODE 0":LRUN 0
+190 WAIT 2:GOTO 50
+```
+
+### 11. GraphicJack (GJ) 外枠・文字色・スキン・PAD パラメータループデモ（`gj_ui_demo`）
+- **名称**: GraphicJack (GJ) 外枠・文字色・スキン・PAD パラメータループデモ（`gj_ui_demo` / Slot 11 推奨）
+- **対象機種**: LCD 搭載モデル（周囲に余白がある 320×240 以上のモデル）
+- **説明**: `GJ TCOL`（文字色）、`GJ BORDER`（外枠色）、`GJ SKIN`（`0..2`）、`GJ PAD`（`0..2`）、`GJ TITLE`、および `LED 1/0` の各パラメータを一定間隔で切り替えながらループ表示するデモプログラムです。
+- **操作方法**: `RUN` で開始します。`BTN()` または `ESC` キーを押すと設定を標準に戻して終了します。
+- **ダウンロード**: `?"MJ GSP gj_ui_demo"`
+
+<img src="images/gj_ui_demo.png" alt="GJ UIパラメータデモ" width="135">
+
+```basic
+NEW
+1 'GJ UI DEMO
+10 I=0
+20 @LOOP
+30 C=RND(15)+1:B=RND(16):S=RND(3):P=RND(3)
+40 ?"GJ TCOL ";C;" 0"
+50 ?"GJ BORDER ";B
+60 ?"GJ SKIN ";S
+70 ?"GJ PAD ";P
+80 ?"GJ TITLE UI DEMO ";I;" S:";S;" P:";P
+90 CLS:?"=== GJ UI PARAMETER DEMO ==="
+100 ?:?"TCOL  : ";C;" / 0"
+110 ?"BORDER: ";B
+120 ?"SKIN  : ";S;" (0:NONE 1:PKT 2:MON)"
+130 ?"PAD   : ";P;" (0:OFF 1:4+2 2:3+3)"
+140 ?:?"LED   : ";I%2:LED I%2
+150 ?:?"BTN/ESC: RESET & EXIT"
+160 FOR W=0 TO 45
+170 IF BTN()||INKEY()=27 GOTO @EXIT
+180 WAIT 2:NEXT
+190 I=(I+1)%12:GOTO @LOOP
+200 @EXIT
+210 LED 0:?"GJ TCOL -1":?"GJ BORDER -1":?"GJ SKIN 0":?"GJ PAD 0":?"GJ TITLE OFF":END
+```
+
+### 12. GraphicJack (GJ) 4方向コイン集めアクション（`gj_maze`）
+- **名称**: GraphicJack (GJ) 4方向コイン集めアクション（`gj_maze` / Slot 12 推奨）
+- **対象機種**: LCD 搭載モデル（タッチ対応モデルで `PAD 2` 操作可）
+- **説明**: `GJ SKIN 1`・`GJ PAD 2`・`GJ TITLE` を使い、上下左右キーまたは仮想パッドでイチゴちゃんを動かして、敵モンスターを避けながらコインを集めるアクションゲームです。
+- **操作方法**: ↑/↓/←/→ キーまたは `PAD 2` で移動、`BTN()`（`B` ボタン）で終了します。
+- **ダウンロード**: `?"MJ GSP gj_maze"`
+
+<img src="images/gj_maze.png" alt="GJ 4方向コイン集めアクション" width="135">
+
+```basic
+NEW
+1 'GJ MAZE
+10 ?"GJ MODE 2":?"GJ SKIN 1":?"GJ PAD 2":?"GJ TITLE GJ MAZE"
+20 ?"GJ CLS 12":?"GJ BOX 0 0 255 12 11 1":?"GJ BOX 8 16 247 183 9 0"
+30 X=120:Y=96:S=0:A=40:B=40:C=200:D=140:U=3:V=2
+40 ?"GJ TEXT 8 2 5 SC:";S
+50 @LOOP
+60 K=INKEY():X=X-(K=28)*6+(K=29)*6:Y=Y-(K=30)*6+(K=31)*6
+70 IF K=32 X=X-(K=28)*6+(K=29)*6
+80 IF X<12 X=12:ELSE IF X>228 X=228
+90 IF Y<20 Y=20:ELSE IF Y>164 Y=164
+100 C=C+U:D=D+V:IF C<12||C>228 U=-U
+110 IF D<20||D>164 V=-V
+120 ?"GJ PSPR 0 ";X;" ";Y;" 0 2"
+130 ?"GJ PSPR 1 ";A;" ";B;" 5 2"
+140 ?"GJ PSPR 2 ";C;" ";D;" 8 2"
+150 IF ABS(X-A)<14&&ABS(Y-B)<14 S=S+10:BEEP 10,3:A=16+RND(208):B=24+RND(136):?"GJ BOX 0 0 96 12 11 1":?"GJ TEXT 8 2 5 SC:";S
+160 IF ABS(X-C)<12&&ABS(Y-D)<12 BEEP 40,20:?"GJ TEXT 92 88 2 GAME OVER":WAIT 90:GOTO 20
+170 IF BTN() ?"GJ PAD 0":?"GJ SKIN 0":?"GJ TITLE OFF":?"GJ MODE 0":LRUN 0
+180 WAIT 2:GOTO 50
+```
+
+### 13. GraphicJack (GJ) PADKEY カスタム音階ピアノ（`gj_pad_piano`）
+- **名称**: GraphicJack (GJ) PADKEY カスタム音階ピアノ（`gj_pad_piano` / Slot 13 推奨）
+- **対象機種**: LCD・タッチ搭載モデル
+- **説明**: `GJ PADKEY` を使って `PAD 2` の左右 6 ボタンの表示ラベルと送信キーを `C, D, E, F, G, A` に書き換え、タッチで音階を演奏できるサンプルです。
+- **操作方法**: 左右の仮想パッド（`C〜A`）またはキーボードの `C〜A` キーで演奏、`ESC` キーで `GJ RESET` して終了します。
+- **ダウンロード**: `?"MJ GSP gj_pad_piano"`
+
+<img src="images/gj_pad_piano.png" alt="GJ PADKEY カスタム音階ピアノ" width="135">
+
+```basic
+NEW
+1 'GJ PAD PIANO
+10 ?"GJ MODE 2":?"GJ SKIN 1":?"GJ PAD 2":?"GJ TITLE PAD PIANO"
+20 ?"GJ PADKEY 0 67 C":?"GJ PADKEY 1 68 D":?"GJ PADKEY 2 69 E"
+30 ?"GJ PADKEY 4 70 F":?"GJ PADKEY 5 71 G":?"GJ PADKEY 3 65 A"
+40 ?"GJ CLS 12":?"GJ TEXT 24 40 5 TOUCH SIDE PAD!"
+50 ?"GJ TEXT 24 72 1 L: C  D  E"
+60 ?"GJ TEXT 24 92 1 R: F  G  A"
+70 ?"GJ TEXT 24 140 15 ESC: EXIT"
+80 @LOOP
+90 K=INKEY()
+100 IF K=67 PLAY"O4C8":?"GJ PSPR 0 112 108 11 2"
+110 IF K=68 PLAY"O4D8":?"GJ PSPR 0 112 108 11 2"
+120 IF K=69 PLAY"O4E8":?"GJ PSPR 0 112 108 11 2"
+130 IF K=70 PLAY"O4F8":?"GJ PSPR 0 112 108 11 2"
+140 IF K=71 PLAY"O4G8":?"GJ PSPR 0 112 108 11 2"
+150 IF K=65 PLAY"O4A8":?"GJ PSPR 0 112 108 11 2"
+160 IF K=27 GOTO @EXIT
+170 WAIT 1:GOTO @LOOP
+180 @EXIT
+190 ?"GJ RESET":?"GJ MODE 0":LRUN 0
+```
+
+### 14. GraphicJack (GJ) 見た目カスタム＆保存ツール（`gj_theme`）
+- **名称**: GraphicJack (GJ) 見た目カスタム＆保存ツール（`gj_theme` / Slot 14 推奨）
+- **対象機種**: LCD 搭載モデル（周囲に余白があるモデル）
+- **説明**: `TCOL`・`BORDER`・`SKIN`・`PAD`・`VLED` を切り替えてプレビューし、気に入った設定を `GJ SAVE` で本体デフォルトとして保存（`GJ RESET` で初期化）できるツールです。
+- **操作方法**: ↑/↓（または `PAD 2`）で項目選択、←/→ で値変更、`A` / `S` で `GJ SAVE`、`R` で `GJ RESET`、`ESC` / `BTN()` で終了します。
+- **ダウンロード**: `?"MJ GSP gj_theme"`
+
+<img src="images/gj_theme.png" alt="GJ 見た目カスタム＆保存ツール" width="135">
+
+```basic
+NEW
+1 'GJ THEME
+10 T=1:B=0:S=1:P=2:V=1:M=0:GSB 200
+20 @LOOP
+30 K=INKEY():IF !K WAIT 2:GOTO 30
+40 IF K=30 M=(M+4)%5:GSB 200
+50 IF K=31 M=(M+1)%5:GSB 200
+60 IF K=29 D=1:GSB 300
+70 IF K=28 D=-1:GSB 300
+80 IF K=32||K=83 ?"GJ SAVE":BEEP 10,4:LC 2,18:?"SAVED!   "
+90 IF K=82 ?"GJ RESET":BEEP 30,6:T=1:B=0:S=0:P=0:V=1:GSB 200
+100 IF K=27||BTN() END
+110 GOTO 30
+200 ?"GJ TCOL ";T;" 0":?"GJ BORDER ";B:?"GJ SKIN ";S:?"GJ PAD ";P:?"GJ VLED ";V:?"GJ TITLE GJ THEME"
+210 CLS:?"=== GJ THEME TOOL ==="
+220 ?CHR$(62*(M=0)+32);" 1.TCOL  : ";T
+230 ?CHR$(62*(M=1)+32);" 2.BORDER: ";B
+240 ?CHR$(62*(M=2)+32);" 3.SKIN  : ";S
+250 ?CHR$(62*(M=3)+32);" 4.PAD   : ";P
+260 ?CHR$(62*(M=4)+32);" 5.VLED  : ";V
+270 ?:?"A/S:SAVE R:RESET ESC:END":RTN
+300 IF M=0 T=(T+16+D)%16
+310 IF M=1 B=(B+16+D)%16
+320 IF M=2 S=(S+3+D)%3
+330 IF M=3 P=(P+3+D)%3
+340 IF M=4 V=(V+3+D)%3
+350 GSB 200:RTN
 ```

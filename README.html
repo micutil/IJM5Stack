@@ -335,7 +335,13 @@
 <tr><td><code>?"BJ FORGET"</code></td><td><code>?"MJ BTF"</code></td><td>保存済みのペアリング情報を消去＆切断</td></tr>
 <tr><td><code>?"BJ JIS"</code> / <code>?"BJ US"</code></td><td>—</td><td>キー配列を <strong>JIS（日本語）</strong> / <strong>US（英語）</strong> に切り替え＆NVS 保存（<code>BJ KBD 1</code> / <code>BJ KBD 0</code> も可）</td></tr>
 </tbody></table>
-<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています。<br />※ BLE HID 規格上、多くの市販キーボードが国別コード（JIS/US）を通知しないため自動判別はできません。日本語配列キーボード（例：Buffalo <code>BSKBB345BK</code> 等）を使う場合は、初回接続後に <strong><code>?"BJ JIS"</code></strong> を 1 回実行してください（NVS に保存され、次回起動時も維持されます）。</p></blockquote>
+<blockquote><p>※ 矢印キー（上下左右）、<code>Enter</code>、<code>BackSpace</code>、<code>Tab</code>、<code>ESC</code>、<code>Ctrl+C</code>（STOP）、テンキーに対応しています。<br />※ BLE HID 規格上、多くの市販キーボードが国別コード（JIS/US）を通知しないため自動判別はできません。日本語配列キーボード（例：Buffalo <code>BSKBB345BK</code> 等）を使う場合は、初回接続後に <strong><code>?"BJ JIS"</code></strong> を 1 回実行してください（NVS に保存され、次回起動時も維持されます）。</p>
+<p>※ <strong>Bluetooth Classic 専用製品について</strong>：Bluetooth 5.0 / 5.1 表記のキーボードであっても、互換性のため <strong>Bluetooth Classic（BR/EDR HID）側のみ</strong> を使用し <strong>BLE（HOGP）アドバタイズを出していない製品</strong>（例：<code>iClever IC-BK08</code> など）は、<code>BJ SCAN</code> の一覧に表示されず接続できません。</p>
+<p><strong>実機での BLE キーボード接続確認例</strong>（機種・BLE コントローラとの相性により接続できないものもあります）：</p>
+<ul>
+<li>✅ <strong>接続確認済み</strong>：<a href="https://www.amazon.co.jp/dp/B0DJLS8SZC" target="_blank" rel="noopener">BLE キーボード（Amazon <code>B0DJLS8SZC</code>）</a>、Buffalo <code>BSKBB345BK</code></li>
+<li>❌ <strong>接続不可を確認</strong>：<code>AlldGuo KYC-030</code>（<a href="https://www.amazon.co.jp/dp/B0HQ5QLR3W" target="_blank" rel="noopener">Amazon <code>B0HQ5QLR3W</code></a> — <code>err=13</code> 接続タイムアウトとなり ESP32 からは接続不可）</li>
+</ul></blockquote>
 <p><strong>Bluetooth (BLE) のキーボード以外の活用例（拡張アイデア）</strong>：ESP32 は BLE セントラル（GATT Client）として動作するため、キーボード以外にも以下のような用途へ応用できます：</p>
 <ul>
 <li><strong>BLE ビーコンスキャン / 距離測定</strong>：周囲の iBeacon や紛失防止タグ（Tile 等）の電波強度（RSSI）を測って近づき検知。</li>
