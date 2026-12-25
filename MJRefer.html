@@ -151,6 +151,7 @@
 <tr><td><a href="#mj-svr-stop-mj-server-stop"><code>MJ SVR STOP</code> (<code>MJ SERVER STOP</code>)</a></td><td>簡易 Web サーバーを停止</td><td>🆕✅ 対応</td></tr>
 <tr><td><a href="#mj-vol"><code>MJ VOL</code></a></td><td>サウンド音量の確認・設定（<code>0</code>〜<code>100</code>）</td><td>🆕✅ 対応（NVS 保存）</td></tr>
 <tr><td><a href="#mj-rot"><code>MJ ROT</code></a></td><td>画面の向き（<code>0..3</code> / <code>90..270</code> / <code>RESET</code>）を変更</td><td>🆕✅ 対応（NVS 保存）</td></tr>
+<tr><td><a href="#mj-disp"><code>MJ DISP</code></a></td><td>LCD 表示モード（<code>0..3</code> / <code>RESET</code>）を変更</td><td>🆕✅ 対応</td></tr>
 <tr><td><a href="#mj-pin"><code>MJ PIN</code></a></td><td><code>OUT</code>/<code>IN</code>/<code>ANA</code>/<code>UART</code> の GPIO 割り当て変更・確認</td><td>🆕✅ 対応（NVS 保存）</td></tr>
 <tr><td><a href="#mj-rgbpin"><code>MJ RGBPIN</code></a></td><td><code>WS.LED</code> 出力 GPIO と LED 個数を設定・変更</td><td>🆕✅ 対応（NVS 保存）</td></tr>
 <tr><td><a href="#mj-i2c"><code>MJ I2C</code></a></td><td>I2C スキャン（<code>SCAN</code>）と Grove I2C の有効/無効切替</td><td>🆕✅ 対応</td></tr>
@@ -635,6 +636,12 @@
 <li><strong>書式</strong>: <code>?&quot;MJ ROT&quot;</code> / <code>?&quot;MJ ROT &lt;0..3|90|180|270&gt;&quot;</code> / <code>?&quot;MJ ROT RESET&quot;</code></li>
 <li><strong>解説</strong>: LCD の表示向きを変更し、NVS に保存します（<code>RESET</code> / <code>DEFAULT</code> で機種デフォルトへ復帰）。</li>
 </ul>
+<h3 id="mj-disp">MJ DISP</h3>
+<ul>
+<li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応</li>
+<li><strong>書式</strong>: <code>?&quot;MJ DISP&quot;</code> / <code>?&quot;MJ DISP &lt;0..3&gt; [&lt;rot&gt;]&quot;</code> / <code>?&quot;MJ DISP RESET&quot;</code></li>
+<li><strong>解説</strong>: LCD のフォントと表示モード（<code>0</code>: Font0 全体フィット、<code>1</code>: 8×8 全体フィット、<code>2</code>: 8×8 1倍〜整数追従、<code>3</code>: 8×8 2倍以上整数追従）を切り替えます。第2引数で回転 <code>&lt;rot&gt;</code> も同時指定できます。</li>
+</ul>
 <h3 id="mj-pin">MJ PIN</h3>
 <ul>
 <li><strong><code>IJM5Stack</code></strong>: 🆕✅ 対応（NVS 自動保存）</li>
@@ -820,25 +827,36 @@
 <ul>
 <li><strong>書式</strong>:<ul>
 <li><code>?"GJ BORDER &lt;色 0..15|#RRGGBB|0xRRGGBB|-1&gt;"</code>（<code>FRAME</code> も可）</li>
-<li><code>?"GJ SKIN &lt;0|1|2&gt;"</code></li>
+<li><code>?"GJ SKIN &lt;0..9|キーワード&gt;"</code></li>
 <li><code>?"GJ BGIMG &lt;SPIFFSパス|OFF&gt;"</code></li>
 <li><code>?"GJ TITLE &lt;タイトル文字列|OFF&gt;"</code></li>
 </ul></li>
-<li><strong>解説</strong>: 画面周囲に余白がある LCD で外枠を装飾します（24KB バッファ不要）。<code>SKIN</code> は <code>0</code>:なし / <code>1</code>:ポケットゲーム機風 / <code>2</code>:レトロモニター風、<code>BGIMG</code> は SPIFFS 上の <code>.png</code> / <code>.jpg</code> / <code>.bmp</code>（<strong>フルカラー対応</strong>・自動リサイズなしのため機種解像度例 <code>320×240</code> / <code>480×320</code> に合わせて作成。Arduino IDE Sketch Data Upload 等で事前転送が必要）を外枠背景に描画、<code>TITLE</code> は画面上部中央にタイトルを表示します。</li>
+<li><strong>解説</strong>: 画面周囲に余白がある LCD で外枠を装飾します（24KB バッファ不要）。<code>SKIN</code> は <code>0</code>(<code>OFF</code>):なし / <code>1</code>(<code>POCKET</code>):ポケットゲーム機風 / <code>2</code>(<code>MONITOR</code>/<code>CRT</code>):レトロモニター風 / <code>3</code>(<code>GW</code>):赤×ゴールド携帯機風 / <code>4</code>(<code>WIDE</code>):ワイドゴールド風 / <code>5</code>(<code>GG</code>):チャコールワイド風 / <code>6</code>(<code>GB</code>):オフホワイト縦型風 / <code>7</code>(<code>GBC</code>):クリアパープル風 / <code>8</code>(<code>GBA</code>):バイオレット横型風 / <code>9</code>(<code>SW</code>):シアン×オレンジレッド風。<code>BGIMG</code> は SPIFFS 上の <code>.png</code> / <code>.jpg</code> / <code>.bmp</code>（<strong>フルカラー対応</strong>・自動リサイズなしのため機種解像度例 <code>320×240</code> / <code>480×320</code> に合わせて作成）を外枠背景に描画、<code>TITLE</code> は画面上部中央にタイトルを表示します。</li>
+</ul>
+<h3 id="gj-scrpos--zoom--margin--gap--scrbm">GJ SCRPOS / ZOOM / MARGIN / GAP / SCRBM</h3>
+<ul>
+<li><strong>書式</strong>:<ul>
+<li><code>?"GJ SCRPOS [&lt;CENTER|TOP|BOTTOM|LEFT|RIGHT...&gt;] [&lt;dx&gt; [&lt;dy&gt;]]"</code>（<code>VIEWPOS</code> も可）</li>
+<li><code>?"GJ ZOOM &lt;1..4|AUTO|0&gt;"</code></li>
+<li><code>?"GJ MARGIN [&lt;t&gt; &lt;r&gt; &lt;b&gt; &lt;l&gt; | &lt;tb&gt; &lt;lr&gt; | &lt;all&gt; | &lt;TOP|RIGHT|BOTTOM|LEFT&gt; &lt;px&gt; | OFF]"</code></li>
+<li><code>?"GJ GAP [&lt;t&gt; &lt;r&gt; &lt;b&gt; &lt;l&gt; | &lt;tb&gt; &lt;lr&gt; | &lt;all&gt; | &lt;TOP|RIGHT|BOTTOM|LEFT&gt; &lt;px&gt; | RESET]"</code>（<code>PADGAP</code> も可）</li>
+<li><code>?"GJ SCRBM [&lt;px 0..64&gt;]"</code></li>
+</ul></li>
+<li><strong>解説</strong>: <code>SCRPOS</code> で画面位置とオフセット、<code>ZOOM</code> で整数倍率、<code>MARGIN</code> で LCD 外周からの予約余白、<code>GAP</code>（初期値 <code>6</code>）で画面端〜PAD 間の安全距離、<code>SCRBM</code>（初期値 <code>2</code>）で画面外周の背景色余白を指定します。</li>
 </ul>
 <h3 id="gj-vled--pad--padkey">GJ VLED / PAD / PADKEY</h3>
 <ul>
 <li><strong>書式</strong>:<ul>
 <li><code>?"GJ VLED &lt;0|1|2&gt;"</code></li>
-<li><code>?"GJ PAD &lt;0|1|2&gt;"</code></li>
-<li><code>?"GJ PADKEY &lt;idx 0..5&gt; &lt;キーコード|文字&gt; [&lt;ラベル&gt;]"</code></li>
+<li><code>?"GJ PAD &lt;0..8|OFF|KBD|CALC|GB|PS|SIMPLE|JOYCON&gt;"</code></li>
+<li><code>?"GJ PADKEY &lt;idx 0..7&gt; &lt;キーコード|文字&gt; [&lt;ラベル&gt;]"</code></li>
 </ul></li>
-<li><strong>解説</strong>: <code>VLED</code> は画面右上の仮想 <code>LED 1/0</code> 表示（<code>0</code>:OFF / <code>1</code>:自動 / <code>2</code>:強制ON）。<code>PAD</code> はタッチ対応機で左右余白に仮想ゲームパッドを表示します（<code>0</code>:OFF / <code>1</code>:左4+右2 / <code>2</code>:左3[<code>^ v &lt;</code>]+右3[<code>A B &gt;</code>]）。<code>PADKEY</code> でボタン <code>0..5</code>（<code>0:UP, 1:DOWN, 2:LEFT, 3:RIGHT, 4:A, 5:B</code>）の送信キー（<code>0</code>=<code>BTN()</code>専用）とラベルを変更できます。</li>
+<li><strong>解説</strong>: <code>VLED</code> は画面右上の仮想 <code>LED 1/0</code> 表示（<code>0</code>:OFF / <code>1</code>:自動 / <code>2</code>:強制ON）。<code>PAD</code> はタッチ対応機で仮想パッド・下部キーボードを表示します（図解・詳細は <a href="GJPadGuide.html">GJPadGuide.html</a> / <a href="GJPadGuide.md">GJPadGuide.md</a> を参照）。<code>0</code>:OFF / <code>1</code>:サイド 4+2 / <code>2</code>:サイド 3+3 / <code>3</code>(<code>KBD</code>):キーボード（5ページ切替） / <code>4</code>(<code>CALC</code>):電卓 / <code>5</code>(<code>GB</code>):2ボタンゲームパッド / <code>6</code>(<code>PS</code>/<code>4BTN</code>):4ボタンゲームパッド / <code>7</code>(<code>SIMPLE</code>/<code>2BTN</code>):シンプル2ボタン / <code>8</code>(<code>JOYCON</code>/<code>SWITCH</code>):Joy-Con風。<code>PADKEY</code> でボタン <code>0..7</code> の送信キー（<code>0</code>=<code>BTN()</code>専用）とラベルを変更できます。</li>
 </ul>
 <h3 id="gj-save--reset">GJ SAVE / RESET</h3>
 <ul>
 <li><strong>書式</strong>: <code>?"GJ SAVE"</code> / <code>?"GJ RESET"</code></li>
-<li><strong>解説</strong>: <code>SAVE</code> は現在の <code>TCOL / BORDER / SKIN / BGIMG / TITLE / VLED / PAD / PADKEY</code> 設定を NVS に保存して次回起動時に自動復元します。<code>RESET</code> は初期状態に戻して保存設定を消去します。</li>
+<li><strong>解説</strong>: <code>SAVE</code> は現在の <code>TCOL / BORDER / SKIN / BGIMG / TITLE / SCRPOS / ZOOM / MARGIN / GAP / SCRBM / VLED / PAD / PADKEY</code> 設定を NVS に保存して次回起動時に自動復元します。<code>RESET</code> は初期状態に戻して保存設定を消去します。</li>
 </ul>
   </div>
 </body>

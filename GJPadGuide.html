@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack 仮想パッド（GJ PAD）＆ 画面レイアウトガイド</title>
+  <link rel="icon" type="image/png" href="images/ijm5stack-icon-256.png" />
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --accent: #d92d20;
+      --code-bg: #111827;
+      --code-text: #f9fafb;
+      --inline-bg: #f3f4f6;
+      --link: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .header img {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      color: #0f172a;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    h2 {
+      margin-top: 34px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.3rem;
+      color: #0f172a;
+    }
+    h3 {
+      margin-top: 22px;
+      font-size: 1.08rem;
+      color: #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 0.93rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    tr:nth-child(even) td {
+      background: #fafafa;
+    }
+    code {
+      background: var(--inline-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .diagram-box {
+      margin: 16px 0 24px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+    .diagram-box img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .note {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .nav-pills a {
+      text-decoration: none;
+      color: var(--link);
+      background: #eff6ff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-pills a:hover {
+      background: #dbeafe;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="images/ijm5stack-icon-256.png" alt="IJM5Stack" />
+      <div>
+        <h1>IJM5Stack 仮想パッド（GJ PAD）＆ 画面レイアウトガイド</h1>
+        <p class="subtitle">タッチ液晶上の仮想コントローラー（PAD 1〜8）と画面位置・余白パラメータ仕様</p>
+      </div>
+    </div>
+
+    <div class="nav-pills">
+      <a href="#pad-list">1. PAD モード一覧</a>
+      <a href="#layout-params">2. レイアウト構造とデフォルト値</a>
+      <a href="#preview-320x240">3. 320×240 (4:3) プレビュー</a>
+      <a href="#preview-480x320">4. 480×320 (3:2) プレビュー</a>
+      <a href="#pad3-kbd">5. PAD 3 (キーボード) 5ページ切替</a>
+    </div>
+
+    <h2 id="pad-list">1. PAD モード一覧（<code>GJ PAD</code>）</h2>
+    <table>
+      <thead>
+        <tr><th>番号</th><th>エイリアス</th><th>種別</th><th>主な特徴・ボタン構成</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td><code>OFF</code></td><td>オフ</td><td>仮想パッド非表示</td></tr>
+        <tr><td><strong>1</strong></td><td>—</td><td>サイド 4+2</td><td>横置き: 左右余白中央に4＋2個 / 縦置き: 下半分に上4＋下2個</td></tr>
+        <tr><td><strong>2</strong></td><td>—</td><td>サイド 3+3</td><td>横置き: 左右余白中央に3＋3個 / 縦置き: 下半分に上3＋下3個</td></tr>
+        <tr><td><strong>3</strong></td><td><code>KBD</code></td><td>キーボード</td><td>5行タッチキーボード（ABC / SYM / カナ1 / カナ2 / IJ記号 切替）</td></tr>
+        <tr><td><strong>4</strong></td><td><code>CALC</code></td><td>電卓・テンキー</td><td>数字 <code>0〜9</code>・四則演算・<code>BS</code> / <code>ESC</code> / <code>SPC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>5</strong></td><td><code>GB</code></td><td>2ボタンゲームパッド</td><td>十字キー ＋ <code>A</code> / <code>B</code> ＋ <code>ESC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>6</strong></td><td><code>PS</code>, <code>4BTN</code></td><td>4ボタンゲームパッド</td><td>十字キー ＋ <code>○</code> / <code>×</code> / <code>□</code> / <code>△</code>（<code>A</code>/<code>B</code>/<code>X</code>/<code>Y</code>）＋ <code>ESC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>7</strong></td><td><code>SIMPLE</code>, <code>2BTN</code></td><td>シンプル2ボタン</td><td>大丸ボタン2個（<code>&lt;</code> / <code>&gt;</code>）＋ <code>SELECT</code> / <code>START</code></td></tr>
+        <tr><td><strong>8</strong></td><td><code>JOYCON</code>, <code>SWITCH</code></td><td>Joy-Con風</td><td>左: <code>-</code> / <code>SPC</code>大ボタン / 十字4ボタン、右: <code>+</code> / <code>XYAB</code> / <code>Z</code>大ボタン</td></tr>
+      </tbody>
+    </table>
+
+    <pre>?"GJ PAD 8"          : ' Joy-Con風パッドを表示
+?"GJ PAD JOYCON"     : ' エイリアス指定も可
+?"GJ SKIN 9"         : ' Joy-Con風スキンを適用
+?"GJ SAVE"           : ' 設定をフラッシュに保存</pre>
+
+    <h2 id="layout-params">2. レイアウト構造とデフォルト値（<code>SCRPOS</code> / <code>SCRBM</code> / <code>GAP</code> / <code>MARGIN</code>）</h2>
+
+    <h3>横置きレイアウト構造</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/layout_diagram_landscape.svg" alt="横置きレイアウト構造図" />
+    </div>
+
+    <h3>縦置きレイアウト構造</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/layout_diagram_portrait.svg" alt="縦置きレイアウト構造図" />
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>コマンド</th><th>意味</th><th>デフォルト値</th><th>備考</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GJ SCRPOS</code></td><td>IJ 画面の配置位置とオフセット</td><td>中央 (<code>0, 0</code>)</td><td><code>PAD 3〜8</code> では重ならないよう向き・サイズに応じ自動調整</td></tr>
+        <tr><td><code>GJ SCRBM</code></td><td>IJ 画面外周の背景色余白 (<code>TCOL</code>)</td><td><strong><code>2</code></strong> px</td><td>文字がベゼル・枠線に直接接するのを防ぐ余白</td></tr>
+        <tr><td><code>GJ GAP</code></td><td>IJ 画面の外端から PAD までの距離</td><td><strong><code>6</code></strong> px</td><td><code>TOP</code>/<code>RIGHT</code>/<code>BOTTOM</code>/<code>LEFT</code> 個別指定可（320×480縦置き下パネルは自動 <code>22px</code>・<code>h/2</code> 開始）</td></tr>
+        <tr><td><code>GJ MARGIN</code></td><td>LCD 外周からの PAD 用予約領域</td><td><strong><code>0</code></strong>（自動）</td><td><code>0</code> の場合、縦置き <code>320×480</code> は下半分 <strong><code>50%</code> (240px)</strong>、横置き <code>KBD/CALC</code> は <strong><code>40%</code></strong>、<code>GB/PS/7</code> は <code>44px</code>（<code>320×240</code> では <strong><code>33%</code></strong>）を自動予約</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="preview-320x240">3. 320×240 (4:3) プレビュー（M5Stack Core2 / Core 等）</h2>
+    <div class="note">
+      各 PAD に見やすい <code>SKIN</code> を組み合わせた表示例です（<code>PAD 6</code> は <code>SKIN 6</code>、<code>PAD 8</code> は <code>SKIN 9</code> を使用）。
+    </div>
+
+    <h3>横置き（320×240）</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/pad_320x240_landscape.svg" alt="320x240 横置き PAD 1〜8" />
+    </div>
+
+    <h3>縦置き（240×320）</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/pad_320x240_portrait.svg" alt="240x320 縦置き PAD 1〜8" />
+    </div>
+
+    <h2 id="preview-480x320">4. 480×320 (3:2) プレビュー（CYD / 480×320 液晶等）</h2>
+
+    <h3>横置き（480×320）</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/pad_480x320_landscape.svg" alt="480x320 横置き PAD 1〜8" />
+    </div>
+
+    <h3>縦置き（320×480）</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/pad_480x320_portrait.svg" alt="320x480 縦置き PAD 1〜8" />
+    </div>
+
+    <h2 id="pad3-kbd">5. PAD 3（キーボード）のページ切替について</h2>
+    <p><code>PAD 3</code>（<code>KBD</code>）は <strong>全 5ページ</strong> のキー配列を切り替えて、英数字・記号・カタカナ・IchigoJam 絵文字（セミグラフィック／キャラクター）をすべてタッチ入力できます。</p>
+    <table>
+      <thead>
+        <tr><th>ページ</th><th>名称</th><th>主な収録キー</th><th>切替方法</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td><code>ABC</code></td><td>数字 <code>1〜0</code>・英大文字 <code>A〜Z</code>・<code>"</code> <code>(</code> <code>)</code> <code>:</code> <code>?</code></td><td><code>SH</code> で Page 1、<code>KN</code> で Page 2 へ</td></tr>
+        <tr><td><strong>1</strong></td><td><code>SYM</code></td><td>記号 <code>! @ # $ % &amp; ' = - + * / &lt; &gt; [ ] ; , . _ ^ ~ \ | { } `</code></td><td><code>sh</code> で Page 0 へ戻る、<code>KN</code> で Page 2 へ</td></tr>
+        <tr><td><strong>2</strong></td><td><code>KANA1</code></td><td>カタカナ（ｱ〜ﾉ、ﾏ〜ﾛ）・<code>ﾞ</code> <code>ﾟ</code> <code>ｰ</code> <code>･</code></td><td><code>KN2</code> で Page 3 へ</td></tr>
+        <tr><td><strong>3</strong></td><td><code>KANA2</code></td><td>カタカナ（ﾊ〜ﾎ、ﾜｦﾝ、小文字 ｧ〜ｮｯ）・句読点 <code>｡｢｣､</code>・絵文字一部</td><td><code>IJS</code> で Page 4 へ</td></tr>
+        <tr><td><strong>4</strong></td><td><code>IJ_SYM</code></td><td>IchigoJam 絵文字・セミグラフィック（<code>0x80〜0x9F</code>, <code>0xF1〜0xFA</code>）</td><td><code>ABC</code> で Page 0 へ戻る</td></tr>
+      </tbody>
+    </table>
+
+    <h3>480×320 縦置き（320×480）での 5ページ表示例</h3>
+    <div class="diagram-box">
+      <img src="images/pad_guide/pad3_kbd_pages_480x320_portrait.svg" alt="PAD 3 キーボード 5ページ切替一覧" />
+    </div>
+  </div>
+</body>
+</html>

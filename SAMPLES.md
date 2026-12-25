@@ -1,7 +1,7 @@
 # <img src="images/ijm5stack-icon-256.png" height="32" align="absmiddle" alt=""> IJM5Stack サンプルプログラム集
 
 **IJM5Stack** でそのまま動かせる BASIC（IchigoJam BASIC 1.4 MIT版互換）のサンプル集です。  
-全機種で動く基本サンプルから、各機種の特徴（3ボタン・`M5.DISP 2`・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。
+全機種で動く基本サンプルから、各機種の特徴（3ボタン・`?"MJ DISP 2"`・5×5 LED マトリックス・スピーカー）を活かしたゲーム、内蔵 MicJack（Wi-Fi / BLE）連携サンプルまでまとめています。
 
 ### 🌐 サンプルプログラムの簡単ダウンロード（`MJ GSP`）
 
@@ -121,7 +121,7 @@ RUN                ' 実行する
 - **ダウンロード**: `?"MJ GSP kawakudari"`
 
 ```basic
-10 CLS:VIDEO 1:M5.DISP 2
+10 CLS:VIDEO 1:?"MJ DISP 2"
 20 L=8:W=15:X=15:S=0
 30 LOCATE 10,10:?"KAWA KUDARI"
 40 LOCATE 7,12:?"BTN(B) TO START"
@@ -166,7 +166,7 @@ RUN                ' 実行する
 - **ダウンロード**: `?"MJ GSP typing"`
 
 ```basic
-10 CLS:VIDEO 1:M5.DISP 2:CLT
+10 CLS:VIDEO 1:?"MJ DISP 2":CLT
 20 S=0:T=600
 30 LOCATE 8,5:?"TYPING GAME"
 40 LOCATE 6,8:?"PRESS ANY KEY"
@@ -200,7 +200,7 @@ RUN                ' 実行する
 - **ダウンロード**: `?"MJ GSP droptyping"`
 
 ```basic
-10 CLS:VIDEO 1:M5.DISP 2
+10 CLS:VIDEO 1:?"MJ DISP 2"
 20 S=0:L=3
 30 LOCATE 7,5:?"DROP TYPING"
 40 LOCATE 5,8:?"PRESS SPACE KEY"
@@ -237,7 +237,7 @@ RUN                ' 実行する
 - **ダウンロード**: `?"MJ GSP math"`
 
 ```basic
-10 CLS:VIDEO 1:M5.DISP 2
+10 CLS:VIDEO 1:?"MJ DISP 2"
 20 S=0:T=600
 30 LOCATE 8,5:?"FLASH MATH"
 40 LOCATE 5,8:?"PRESS ANY KEY"
@@ -420,12 +420,12 @@ RUN                ' 実行する
 
 ### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 2-8. M5AtomS3 ジャンプ避けゲーム（16×16）
 - **名称**: M5AtomS3 ジャンプ避けゲーム（16×16）
-- **説明**: M5AtomS3 の 128×128 画面（M5.DISP 2 = 16×16 文字）と正面ボタンに合わせた 1 ボタン障害物避けゲームです。
+- **説明**: M5AtomS3 の 128×128 画面（?"MJ DISP 2" = 16×16 文字）と正面ボタンに合わせた 1 ボタン障害物避けゲームです。
 - **操作方法**: RUN で開始します。正面ボタン（BtnA）を押して障害物 # をジャンプで飛び越えてください。ゲームオーバー時はボタンを押すとリトライします。
 - **ダウンロード**: `?"MJ GSP atoms3_jump"`
 
 ```basic
-10 M5.DISP 2:CLS:S=0:Y=13:V=0:X=15:H=1
+10 ?"MJ DISP 2":CLS:S=0:Y=13:V=0:X=15:H=1
 20 LOCATE 0,0:?"SCORE:";S;"  "
 30 LOCATE 0,14:?"================"
 40 IF BTN() && Y=13 V=-3:LED 1 ELSE LED 0
@@ -446,12 +446,12 @@ RUN                ' 実行する
 
 ### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 2-9. M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）
 - **名称**: M5AtomS3 10秒ジャスト止めゲーム（8×8 大文字）
-- **説明**: M5.DISP 3（2倍拡大）の大きな文字で見やすく表示する 10.0 秒ぴったり止めチャレンジです。
+- **説明**: ?"MJ DISP 3"（2倍拡大）の大きな文字で見やすく表示する 10.0 秒ぴったり止めチャレンジです。
 - **操作方法**: RUN 実行後、正面ボタン（BtnA）を押して計測スタートし、10.0 秒だと思ったタイミングで再度ボタンを押してストップします。
 - **ダウンロード**: `?"MJ GSP atoms3_10sec"`
 
 ```basic
-10 M5.DISP 3:CLS:LED 0
+10 ?"MJ DISP 3":CLS:LED 0
 20 LOCATE 0,0:?"10 SEC!"
 30 LOCATE 0,2:?"PUSH BTN"
 40 IF BTN()=0 WAIT 1:GOTO 40
@@ -567,13 +567,13 @@ RUN                ' 実行する
 
 ### <img src="images/core-color-128.png" height="24" align="absmiddle" alt=""> 4-2. M5Stack Core / Core2 / CoreS3 ハードデモ
 - **名称**: M5Stack Core / Core2 / CoreS3 ハードデモ
-- **説明**: 320×240 液晶表示（M5.DISP 2）と本体ボタン、仮想 LED、スピーカーを組み合わせた基本動作確認デモです。
+- **説明**: 320×240 液晶表示（?"MJ DISP 2"）と本体ボタン、仮想 LED、スピーカーを組み合わせた基本動作確認デモです。
 - **操作方法**: RUN で実行し、左ボタン（BtnA）を押している間ビープ音が鳴り、仮想 LED（赤）が点灯します。ESC キーで終了します。
 - **ダウンロード**: `?"MJ GSP core_demo"`
 
 ```basic
 10 'Core/Core2/CoreS3 Demo
-20 M5.DISP 2:CLS:?"M5STACK CORE DEMO"
+20 ?"MJ DISP 2":CLS:?"M5STACK CORE DEMO"
 30 ?"PRESS BTNA TO BEEP & LED"
 40 @LOOP
 50 IF BTN() LED 1:BEEP 10,5 ELSE LED 0
@@ -583,13 +583,13 @@ RUN                ' 実行する
 
 ### <img src="images/stick-color-128.png" height="24" align="absmiddle" alt=""> 4-3. M5StickC / Plus / StickS3 ミニモニター
 - **名称**: M5StickC / Plus / StickS3 ミニモニター
-- **説明**: 小型液晶（135×240）で見やすい M5.DISP 2 表示を使い、ボタン状態とアナログ入力値（ANA(0)）をリアルタイム表示します。
+- **説明**: 小型液晶（135×240）で見やすい ?"MJ DISP 2" 表示を使い、ボタン状態とアナログ入力値（ANA(0)）をリアルタイム表示します。
 - **操作方法**: RUN でモニター表示を開始します。本体正面の「M5」ボタン（BtnA）を押すと数値変化と LED 点灯が確認できます。
 - **ダウンロード**: `?"MJ GSP stick_mon"`
 
 ```basic
 10 'StickC / StickS3 Mini Monitor
-20 M5.DISP 2
+20 ?"MJ DISP 2"
 30 @LOOP
 40 CLS:?"STICK MONITOR"
 50 ?"BTN:";BTN();" ANA:";ANA(0)
@@ -599,13 +599,13 @@ RUN                ' 実行する
 
 ### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4-4. M5AtomS3 / AtomS3R ビッグカウンター
 - **名称**: M5AtomS3 / AtomS3R ビッグカウンター
-- **説明**: 0.85 インチ超小型液晶でもくっきり読める 2 倍拡大表示（M5.DISP 3）のデジタルカウンターです。
+- **説明**: 0.85 インチ超小型液晶でもくっきり読める 2 倍拡大表示（?"MJ DISP 3"）のデジタルカウンターです。
 - **操作方法**: RUN で起動し、液晶表面のボタン（BtnA）を押すたびにカウントが +1 されます。
 - **ダウンロード**: `?"MJ GSP atoms3_cnt"`
 
 ```basic
 10 'AtomS3 Big Counter
-20 M5.DISP 3:N=0
+20 ?"MJ DISP 3":N=0
 30 @LOOP
 40 CLS:?"CNT:";N
 50 IF BTN() N=N+1:WAIT 15
@@ -643,7 +643,7 @@ RUN                ' 実行する
 
 ```basic
 10 'JoyC Visual Monitor
-20 ?"MJ ROT 0":M5.DISP 2:WAIT 10
+20 ?"MJ ROT 0":?"MJ DISP 2":WAIT 10
 25 FOR I=0 TO 15:K=INKEY():NEXT:CLS
 30 LOCATE 0,1:?"+---+---+";
 40 LOCATE 0,5:?"+---+---+";
@@ -682,7 +682,7 @@ RUN                ' 実行する
 
 ```basic
 10 'JoyC Shot
-15 ?"MJ ROT 0":M5.DISP 2:WAIT 10
+15 ?"MJ ROT 0":?"MJ DISP 2":WAIT 10
 20 IF INKEY() GOTO 20
 30 CLS:LED 0:LC 0,5:?"JOYC SHOT":LC 0,9:?"PUSH BTN"
 40 LC 8,1:WAIT 15
@@ -706,7 +706,7 @@ RUN                ' 実行する
 ### 4-8. 外付け SPI 液晶切り替え（`ILI9341` / `ST7796` / `ILI9488` / `ST7789`）
 - **名称**: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）
 - **説明**: 外付け液晶対応版（`*_ili9341` 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式・反転）を切り替えます。
-- **操作方法**: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は `M5.DISP 2` で全画面表示できます）。
+- **操作方法**: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は `?"MJ DISP 2"` で全画面表示できます）。
 - **ダウンロード**: ダイレクトコマンドのためダウンロード不要
 
 ```basic
@@ -1550,7 +1550,7 @@ NEW
 ### 11. GraphicJack (GJ) 外枠・文字色・スキン・PAD パラメータループデモ（`gj_ui_demo`）
 - **名称**: GraphicJack (GJ) 外枠・文字色・スキン・PAD パラメータループデモ（`gj_ui_demo` / Slot 11 推奨）
 - **対象機種**: LCD 搭載モデル（周囲に余白がある 320×240 以上のモデル）
-- **説明**: `GJ TCOL`（文字色）、`GJ BORDER`（外枠色）、`GJ SKIN`（`0..2`）、`GJ PAD`（`0..2`）、`GJ TITLE`、および `LED 1/0` の各パラメータを一定間隔で切り替えながらループ表示するデモプログラムです。
+- **説明**: `GJ TCOL`（文字色）、`GJ BORDER`（外枠色）、`GJ SKIN`（`0..9`）、`GJ PAD`（`0..8`）、`GJ TITLE`、および `LED 1/0` の各パラメータを一定間隔で切り替えながらループ表示するデモプログラムです。
 - **操作方法**: `RUN` で開始します。`BTN()` または `ESC` キーを押すと設定を標準に戻して終了します。
 - **ダウンロード**: `?"MJ GSP gj_ui_demo"`
 
@@ -1561,7 +1561,7 @@ NEW
 1 'GJ UI DEMO
 10 I=0
 20 @LOOP
-30 C=RND(15)+1:B=RND(16):S=RND(3):P=RND(3)
+30 C=RND(15)+1:B=RND(16):S=RND(10):P=RND(9)
 40 ?"GJ TCOL ";C;" 0"
 50 ?"GJ BORDER ";B
 60 ?"GJ SKIN ";S
@@ -1570,8 +1570,8 @@ NEW
 90 CLS:?"=== GJ UI PARAMETER DEMO ==="
 100 ?:?"TCOL  : ";C;" / 0"
 110 ?"BORDER: ";B
-120 ?"SKIN  : ";S;" (0:NONE 1:PKT 2:MON)"
-130 ?"PAD   : ";P;" (0:OFF 1:4+2 2:3+3)"
+120 ?"SKIN  : ";S;" (0..9)"
+130 ?"PAD   : ";P;" (0..8)"
 140 ?:?"LED   : ";I%2:LED I%2
 150 ?:?"BTN/ESC: RESET & EXIT"
 160 FOR W=0 TO 45
@@ -1680,8 +1680,8 @@ NEW
 270 ?:?"A/S:SAVE R:RESET ESC:END":RTN
 300 IF M=0 T=(T+16+D)%16
 310 IF M=1 B=(B+16+D)%16
-320 IF M=2 S=(S+3+D)%3
-330 IF M=3 P=(P+3+D)%3
+320 IF M=2 S=(S+10+D)%10
+330 IF M=3 P=(P+9+D)%9
 340 IF M=4 V=(V+3+D)%3
 350 GSB 200:RTN
 ```

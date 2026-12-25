@@ -74,6 +74,8 @@
 | [`MJ SVR STOP` (`MJ SERVER STOP`)](#mj-svr-stop-mj-server-stop) | 簡易 Web サーバーを停止 | 🆕✅ 対応 |
 | [`MJ VOL`](#mj-vol) | サウンド音量の確認・設定（`0`〜`100`） | 🆕✅ 対応（NVS 保存） |
 | [`MJ ROT`](#mj-rot) | 画面の向き（`0..3` / `90..270` / `RESET`）を変更 | 🆕✅ 対応（NVS 保存） |
+| [`MJ DISP`](#mj-disp) | LCD 表示モード（`0..3` / `RESET`）を変更 | 🆕✅ 対応 |
+| [`MJ SCREEN`](#mj-screen) | 画面の縦横文字数（例: `30 20`, `20 30` / `RESET`）を変更 | 🆕✅ 対応 |
 | [`MJ PIN`](#mj-pin) | `OUT`/`IN`/`ANA`/`UART` の GPIO 割り当て変更・確認 | 🆕✅ 対応（NVS 保存） |
 | [`MJ RGBPIN`](#mj-rgbpin) | `WS.LED` 出力 GPIO と LED 個数を設定・変更 | 🆕✅ 対応（NVS 保存） |
 | [`MJ I2C`](#mj-i2c) | I2C スキャン（`SCAN`）と Grove I2C の有効/無効切替 | 🆕✅ 対応 |
@@ -139,8 +141,9 @@
 | [`GJ IMAGE` (`IMG`)](#gj-image--img) | 内蔵オリジナル 16色背景 (`0..5`) を描画 | 🆕✅ 対応（LCD搭載機） |
 | [`GJ PSPR` / `SPR` / `DEF` / `DSPR`](#gj-pspr--spr--def--dspr) | 16色スプライト（内蔵12種 / フォント / ユーザー定義） | 🆕✅ 対応（LCD搭載機） |
 | [`GJ TCOL` (`TXTCOL`)](#gj-tcol--txtcol) | 通常テキスト（`PRINT`）の前景色・背景色を指定 | 🆕✅ 対応（LCD搭載機） |
-| [`GJ BORDER` / `SKIN` / `BGIMG` / `TITLE`](#gj-border--skin--bgimg--title) | 外枠色・内蔵スキン・SPIFFS背景画像・上部タイトル設定 | 🆕✅ 対応（LCD搭載機） |
-| [`GJ VLED` / `PAD` / `PADKEY`](#gj-vled--pad--padkey) | 仮想 LED 表示・左右仮想ゲームパッド＆キー割当 | 🆕✅ 対応（LCD・タッチ搭載機） |
+| [`GJ BORDER` / `SKIN` / `BGIMG` / `TITLE`](#gj-border--skin--bgimg--title) | 外枠色・内蔵スキン(`0..9`)・SPIFFS背景画像・上部タイトル設定 | 🆕✅ 対応（LCD搭載機） |
+| [`GJ SCRPOS` / `ZOOM` / `MARGIN` / `GAP`](#gj-scrpos--zoom--margin--gap) | 画面位置・整数倍率・上下左右マージン・パッド隙間(`GAP`)設定 | 🆕✅ 対応（LCD搭載機） |
+| [`GJ VLED` / `PAD` / `PADKEY`](#gj-vled--pad--padkey) | 仮想 LED 表示・左右/下部仮想パッド（GB/KBD/CALC/PS）＆キー割当 | 🆕✅ 対応（LCD・タッチ搭載機） |
 | [`GJ SAVE` / `RESET`](#gj-save--reset) | 画面テーマ・外枠・仮想パッド設定の NVS 保存／初期化 | 🆕✅ 対応（LCD搭載機） |
 
 ---
@@ -509,6 +512,16 @@
 - **書式**: `?"MJ ROT"` / `?"MJ ROT <0..3|90|180|270>"` / `?"MJ ROT RESET"`
 - **解説**: LCD の表示向きを変更し、NVS に保存します（`RESET` / `DEFAULT` で機種デフォルトへ復帰）。
 
+### MJ DISP
+- **`IJM5Stack`**: 🆕✅ 対応
+- **書式**: `?"MJ DISP"` / `?"MJ DISP <0..3> [<rot>]"` / `?"MJ DISP RESET"`
+- **解説**: LCD のフォントと表示モード（`0`: Font0 全体フィット、`1`: 8×8 全体フィット、`2`: 8×8 1倍〜整数追従、`3`: 8×8 2倍以上整数追従）を切り替えます。第2引数で回転 `<rot>` も同時指定できます。
+
+### MJ SCREEN
+- **`IJM5Stack`**: 🆕✅ 対応
+- **書式**: `?"MJ SCREEN"` / `?"MJ SCREEN <幅 4..64> <高さ 4..48>"` / `?"MJ SCREEN RESET"`
+- **解説**: VRAM（768 バイト）の範囲内（`幅 × 高さ <= 768`）で、IchigoJam 画面の縦横文字数を変更します（例：480×320 横画面向けの `?"MJ SCREEN 30 20"`、320×480 縦画面向けの `?"MJ SCREEN 20 30"`）。`RESET` / `0` で標準 `32×24` に戻ります。
+
 ### MJ PIN
 - **`IJM5Stack`**: 🆕✅ 対応（NVS 自動保存）
 - **書式**:
@@ -698,31 +711,61 @@
 ### GJ BORDER / SKIN / BGIMG / TITLE
 - **書式**:
   - `?"GJ BORDER <色 0..15|#RRGGBB|0xRRGGBB|-1>"`（`FRAME` も可）
-  - `?"GJ SKIN <0|1|2>"`
+  - `?"GJ SKIN <0..9|キーワード>"`
   - `?"GJ BGIMG <SPIFFSパス|OFF>"`
   - `?"GJ TITLE <タイトル文字列|OFF>"`
 - **解説**: IchigoJam 画面の周囲に余白がある LCD で外枠を装飾します（24KB フレームバッファ不要）。
-  - `BORDER`: 外枠の背景色を指定します（`-1` / `OFF` で標準黒）。
-  - `SKIN`: 内蔵フレームを表示します（`0`:なし / `1`:ポケットゲーム機風 / `2`:レトロモニター風）。
+  - `BORDER`: 外枠の背景色を指定します（`-1` / `OFF` で標準またはスキンの初期色）。
+  - `SKIN`: 内蔵フレームを表示します（キーワード指定も可）：
+    - `0` (`OFF`): なし
+    - `1` (`POCKET`): ポケットゲーム機風（濃紺）
+    - `2` (`MONITOR` / `CRT`): レトロモニター風
+    - `3` (`GW`): クラシック赤×ゴールド携帯機風
+    - `4` (`WIDE`): ワイドゴールド×ワインレッド風
+    - `5` (`GG`): チャコールグレー・ワイド携帯機風
+    - `6` (`GB`): オフホワイト縦型レトロ携帯機風
+    - `7` (`GBC`): クリアパープル風
+    - `8` (`GBA`): バイオレット横型携帯機風
+    - `9` (`SW`): シアン×オレンジレッド ツートン風
   - `BGIMG`: SPIFFS 上の画像ファイル（`.png` / `.jpg` / `.bmp`）を外枠背景として描画します（例：`?"GJ BGIMG /frame.png"`、`OFF` で解除）。
     - **色数・フォーマット**: **フルカラー対応**（16色パレットの制限はなく、通常の PNG / JPG / BMP が使えます。非プログレッシブ JPEG・透過なし PNG 推奨）。
     - **画像サイズ**: 自動リサイズされないため、**使用する機種の LCD 解像度**（例：Core / Core2 / CoreS3 は **`320×240`**、外付け ST7796 横画面は **`480×320`**）に合わせて作成してください。中央の IchigoJam 画面領域の周囲が見える部分になります。
     - **SPIFFS への入れ方**: 現バージョンでは Web やコマンドからの画像アップロード機能がないため、Arduino IDE の Sketch Data Upload（`data/` フォルダ転送）等で事前に SPIFFS へ書き込む上級者向け機能です。
   - `TITLE`: IchigoJam 画面の上部余白の中央にプログラム名などのタイトル文字列を表示します（`OFF` で消去）。
 
+### GJ SCRPOS / ZOOM / MARGIN / GAP / SCRBM
+- **書式**:
+  - `?"GJ SCRPOS [<CENTER|TOP|BOTTOM|LEFT|RIGHT...>] [<dx> [<dy>]]"`（`VIEWPOS` も可）
+  - `?"GJ ZOOM <1..4|AUTO|0>"`
+  - `?"GJ MARGIN [<t> <r> <b> <l> | <tb> <lr> | <all> | <TOP|RIGHT|BOTTOM|LEFT> <px> | OFF]"`
+  - `?"GJ GAP [<t> <r> <b> <l> | <tb> <lr> | <all> | <TOP|RIGHT|BOTTOM|LEFT> <px> | RESET]"`（`PADGAP` も可）
+  - `?"GJ SCRBM [<px 0..64>]"`
+- **解説**:
+  - `SCRPOS`: 画面の表示位置をキーワード基準（`CENTER` / `TOP` / `BOTTOM` / `LEFT` / `RIGHT`）とそこからの相対ピクセルオフセット `(dx, dy)` で指定します（例：`?"GJ SCRPOS TOP 5"`、`?"GJ SCRPOS LEFT 10"`、`?"GJ SCRPOS -1 -1"`、`?"GJ SCRPOS CENTER"`）。方向キーワード 1 つ＋数値 1 つの場合はその軸方向（`TOP`/`BOTTOM` なら Y、`LEFT`/`RIGHT` なら X）にオフセットします。
+  - `ZOOM`: 表示倍率を整数 `1..4` 倍で固定します（`AUTO` / `0` で `MJ DISP` の自動判定に戻ります）。画面からはみ出す場合はカーソル位置に合わせて自動スクロールします。
+  - `MARGIN`: LCD 外周から画面エリアを狭める余白（`AREA` のサイズ）を設定します（例：`?"GJ MARGIN BOTTOM 200"`、`?"GJ MARGIN 0 60"`、`?"GJ MARGIN 0"`）。確保された内側エリアの中で `MJ DISP` / `ZOOM` / `SCRPOS` が計算されます。
+  - `GAP`: **IchigoJam 画面の端 〜 仮想パッドまでの隙間**（ピクセル、初期値 `6`）を指定します（例：`?"GJ GAP BOTTOM 10"`、`?"GJ GAP 20"`、`?"GJ GAP RESET"`）。画面の位置（`SCRPOS`）を下にずらすと、パッドの位置も画面端＋`GAP` 分だけ連動して下に移動します。
+  - `SCRBM`: IchigoJam 画面のすぐ外周を文字背景色（`TCOL`）で塗り広げる余白（ピクセル、初期値 `2`）を指定します。ベゼルや枠線に文字が直接接するのを防ぎます。
+
 ### GJ VLED / PAD / PADKEY
 - **書式**:
   - `?"GJ VLED <0|1|2>"`
-  - `?"GJ PAD <0|1|2>"`
-  - `?"GJ PADKEY <idx 0..5> <キーコード|文字> [<ラベル>]"`
+  - `?"GJ PAD <0..8|OFF|KBD|CALC|GB|PS|SIMPLE|JOYCON>"`
+  - `?"GJ PADKEY <idx 0..7> <キーコード|文字> [<ラベル>]"`
 - **解説**:
   - `VLED`: 画面右上の仮想 `LED 1` / `LED 0` インジケータ表示を切り替えます（`0`:OFF / `1`:余白あり・仮想LED機で自動表示[初期値] / `2`:強制ON）。
-  - `PAD`: タッチパネル対応機で左右余白に仮想ゲームパッドを表示します。押したボタンは IchigoJam のキー入力・`BTN()` に直結するため既存ゲームがそのまま遊べます。
-    - `0`: OFF（初期値）
-    - `1`: 左右 4+2 配置（左: `^` `v` `<` `>` / 右: `A` [Space], `B` [`BTN()`]）
-    - `2`: 左右 3+3 配置（左上から `^` `v` `<` / 右上から `A` `B` `>`）
-  - `PADKEY`: 各ボタン（`0:UP, 1:DOWN, 2:LEFT, 3:RIGHT, 4:A, 5:B`）の送信キーコード（`0` で `BTN()` 専用）と表示ラベルをプログラムから変更できます（例：`?"GJ PADKEY 5 90 Z"`）。
+  - `PAD`: タッチパネル対応機で仮想パッド・下部キーボードを表示します（詳細は [GJPadGuide.md](GJPadGuide.md) / [GJPadGuide.html](GJPadGuide.html) を参照）。押したボタンは IchigoJam のキー入力・`BTN()` に直結します。
+    - `0` (`OFF`): OFF（初期値）
+    - `1`: サイド 4+2（横置き: 左右余白中央に `^ v < >` ＋ `A` `B` / 縦置き: 下半分に上4＋下2）
+    - `2`: サイド 3+3（横置き: 左右余白中央に `^ v <` ＋ `A B >` / 縦置き: 下半分に上3＋下3）
+    - `3` (`KBD`): ソフトウェアキーボード（`SH` で英字/記号切替、`KN` で カナ1/カナ2/IchigoJam絵記号/ABC を循環切替）
+    - `4` (`CALC`): 電卓／テンキー（数字・四則演算・`BS`/`ESC`/`SPC`/`ENT`）
+    - `5` (`GB`): 2ボタンゲームパッド（十字キー＋`A`/`B`＋`ESC`/`ENT`）
+    - `6` (`PS` / `4BTN`): 4ボタンコントローラ風（十字キー＋ひし形 `△ ○ × □`＋`ESC`/`ENT`）
+    - `7` (`SIMPLE` / `2BTN`): シンプル2ボタン（大丸ボタン `<` / `>` ＋ `SELECT` / `START`）
+    - `8` (`JOYCON` / `SWITCH`): Joy-Con風（左: `-` / `SPC`大ボタン / 十字4ボタン、右: `+` / `XYAB` / `Z`大ボタン）
+  - `PADKEY`: 各ボタン（`0:UP, 1:DOWN, 2:LEFT, 3:RIGHT, 4:A/○, 5:B/×, 6:X/□, 7:Y/△`）の送信キーコード（`0` で `BTN()` 専用）と表示ラベルをプログラムから変更できます（例：`?"GJ PADKEY 5 90 Z"`）。
 
 ### GJ SAVE / RESET
 - **書式**: `?"GJ SAVE"` / `?"GJ RESET"`
-- **解説**: `SAVE` は現在の `TCOL` / `BORDER` / `SKIN` / `BGIMG` / `TITLE` / `VLED` / `PAD` / `PADKEY` 設定を NVS に保存し、次回起動時に自動復元します。`RESET` は初期状態に戻して保存設定を消去します。
+- **解説**: `SAVE` は現在の `TCOL` / `BORDER` / `SKIN` / `BGIMG` / `TITLE` / `SCRPOS` / `ZOOM` / `MARGIN` / `GAP` / `SCRBM` / `VLED` / `PAD` / `PADKEY` 設定を NVS に保存し、次回起動時に自動復元します。`RESET` は初期状態に戻して保存設定を消去します。

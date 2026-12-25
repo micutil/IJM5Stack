@@ -53,6 +53,24 @@ int ij_get_screen_h(void) {
   return SCREEN_H;
 }
 
+int ij_set_screen_size(int w, int h) {
+  if (w <= 0 || h <= 0) {
+    g_custom_screen_w = 0;
+    g_custom_screen_h = 0;
+    video_on();
+    screen_clear();
+    return 0;
+  }
+  if (w < 4 || h < 4 || w > 64 || h > 48 || (w * h) > SIZE_RAM_VRAM) {
+    return -1;
+  }
+  g_custom_screen_w = w;
+  g_custom_screen_h = h;
+  video_on();
+  screen_clear();
+  return 0;
+}
+
 int ij_get_screen_invert(void) {
   return _g.screen_invert;
 }

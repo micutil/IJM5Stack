@@ -15,6 +15,11 @@ extern "C" {
 #endif
 void ij_set_disp_rot(int rot);
 int ij_get_disp_rot(void);
+void ij_set_disp_mode(int mode);
+int ij_get_disp_mode(void);
+int ij_get_screen_w(void);
+int ij_get_screen_h(void);
+int ij_set_screen_size(int w, int h);
 void ij_set_ext_lcd_pin_mode(int mode);
 int ij_get_ext_lcd_pin_mode(void);
 void ij_set_ext_lcd_custom_pins(int sck, int mosi, int dc, int cs, int rst, int bl);

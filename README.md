@@ -13,6 +13,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 ## 📚 ドキュメント一覧（Markdown / HTML）
 - **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack コマンドリファレンス（`IJM5Stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
+- **仮想パッド（`GJ PAD`）＆ 画面レイアウトガイド**: [GJPadGuide.md](GJPadGuide.md) / [GJPadGuide.html](GJPadGuide.html)
 - **IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）**: [docs/pcb/index.html](docs/pcb/index.html)
   - M5Stamp / M5Atom: [Stamp C3U](docs/pcb/stamp_c3u/index.html) / [Stamp S3](docs/pcb/stamp_s3/index.html) / [Stamp Pico](docs/pcb/stamp_pico/index.html) / [Atom Lite/Matrix](docs/pcb/atom_lite/index.html) / [AtomS3](docs/pcb/atoms3/index.html)
   - M5Stack / M5Stick（L字等）: [M5Stack Core](docs/pcb/m5stack_core/index.html) / [M5StickC Plus/Plus2](docs/pcb/stickc_plus/index.html) / [M5StickS3](docs/pcb/stick_s3/index.html)
@@ -80,7 +81,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 ### <img src="images/atom-color-128.png" height="24" align="absmiddle" alt=""> 4. M5AtomS3 (`m5stack:esp32:atoms3`) — [変換基板](docs/pcb/atoms3/index.html)
 | 互換機能 | 本家 IchigoJam-T ピン | M5AtomS3 ピン | 仕様・備考 |
 | :--- | :--- | :--- | :--- |
-| コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-C (CDC)** / **0.85" LCD (128×128)** | `M5.DISP` 切替対応 |
+| コンソール / LCD | `VIDEO1/2`, `TXD/RXD` | **USB-C (CDC)** / **0.85" LCD (128×128)** | `?"MJ DISP ..."` 切替対応 |
 | `LED n` / `WS.LED` | `LED` (Pin 14) | **仮想 LED** | LCD 右上の丸インジケータに表示 |
 | `BTN()` | `BTN` (Pin 13) | **GPIO 41** | 画面ボタン（押下=`1`、離す=`0`） |
 | `OUT1` 〜 `OUT6` / `PWM` | `OUT1..6` (9..12,18,17) | **G5, G6, G7, G8, G38, G39** | Grove (G1/G2) とは分離 |
@@ -160,12 +161,12 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 | 外部 `UART` / `BPS` | `TXD`(16), `RXD`(15) | **TX=G17, RX=G16** | **TX=G21, RX=G20** | **TX=G17, RX=G18** |
 | `BEEP` / `PLAY` | `SND` (Pin 25) | **GPIO 25** (`OUT3` 兼用) | **GPIO 2** (`OUT3` 兼用) | **GPIO 6** (`OUT3` 兼用) |
 
-## 🖥️ LCD 表示切替コマンド（`M5.DISP`）
-LCD 搭載機種では `M5.DISP n` でフォントと表示倍率を切り替えられます（`?M5.DISP` で現在値取得可）。
-- `M5.DISP 0`: 従来フォント (`Font0`) ＋ 全体フィット表示
-- `M5.DISP 1`: 8×8 ドットフォント ＋ 全体フィット表示
-- `M5.DISP 2`（初期値）: 8×8 ドットフォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示
-- `M5.DISP 3`: 8×8 ドットフォント ＋ 2倍（16×16px）カーソル追従表示（`240×135` では 15列×8行）
+## 🖥️ LCD 表示切替コマンド（`?"MJ DISP ..."`）
+LCD 搭載機種では `?"MJ DISP n"` でフォントと表示倍率を切り替えられます（`?"MJ DISP"` で現在値取得可）。
+- `?"MJ DISP 0"`: 従来フォント (`Font0`) ＋ 全体フィット表示
+- `?"MJ DISP 1"`: 8×8 ドットフォント ＋ 全体フィット表示
+- `?"MJ DISP 2"`（初期値）: 8×8 ドットフォント ＋ 1倍（余裕があれば最大整数倍）カーソル追従表示
+- `?"MJ DISP 3"`: 8×8 ドットフォント ＋ 2倍（16×16px）カーソル追従表示（`240×135` では 15列×8行）
 
 ## 🔊 サウンド・スピーカーの接続方法（`BEEP` / `PLAY` / `TEMPO`）
 
@@ -226,7 +227,7 @@ M5Stack / ESP32 の内蔵フラッシュにある **SPIFFS 領域（`huge_app` �
 
 液晶のない機種（Atom / Stamp / 汎用 ESP32 系）や、画面を大きくしたい機種（AtomS3 / Cardputer-Adv / StickC Plus / Core 系）向けに、**通常版** と **外付け液晶対応版（`*_ili9341` / `-DIJ_EXT_ILI9341=1`）** のファームウェアを用意しています。
 
-外付け液晶版では、1 つのファームウェアのまま 4 線式 SPI 接続（`SDO/MISO` 未使用）の **3 種類のカラー液晶（`ILI9341` 320×240 / `ST7796` 480×320 / `ILI9488` 480×320 18bit）** へ直接画面（8×8 ドットフォント、`M5.DISP 0〜3`）を出力できます。
+外付け液晶版では、1 つのファームウェアのまま 4 線式 SPI 接続（`SDO/MISO` 未使用）の **3 種類のカラー液晶（`ILI9341` 320×240 / `ST7796` 480×320 / `ILI9488` 480×320 18bit）** へ直接画面（8×8 ドットフォント、`?"MJ DISP 0〜3"`）を出力できます。
 
 ### ⚡ 共通の電源・バックライト配線（重要：`J1` ジャンパの有無）
 市販の赤い SPI 液晶モジュール（`TJCTM24024-SPI` 等）の裏面には 3.3V レギュレータバイパス用の **`J1`** ハンダジャンパがあります。

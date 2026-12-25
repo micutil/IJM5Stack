@@ -305,20 +305,38 @@ static void set_default_ui(void) {
   g_gj_ui.skin_id = 0;
   g_gj_ui.vled_mode = 1;
   g_gj_ui.pad_mode = 0;
+  g_gj_ui.zoom_mode = 0;
+  g_gj_ui.pos_align_x = 0;
+  g_gj_ui.pos_align_y = 0;
+  g_gj_ui.pos_off_x = 0;
+  g_gj_ui.pos_off_y = 0;
+  g_gj_ui.margin_top = 0;
+  g_gj_ui.margin_right = 0;
+  g_gj_ui.margin_bottom = 0;
+  g_gj_ui.margin_left = 0;
+  g_gj_ui.gap_top = 6;
+  g_gj_ui.gap_right = 6;
+  g_gj_ui.gap_bottom = 6;
+  g_gj_ui.gap_left = 6;
+  g_gj_ui.scr_bm = 2;
   g_gj_ui.bgimg_path[0] = '\0';
   g_gj_ui.title[0] = '\0';
   g_gj_ui.pad_keys[0] = 30;  // UP
   g_gj_ui.pad_keys[1] = 31;  // DOWN
   g_gj_ui.pad_keys[2] = 28;  // LEFT
   g_gj_ui.pad_keys[3] = 29;  // RIGHT
-  g_gj_ui.pad_keys[4] = ' '; // A
-  g_gj_ui.pad_keys[5] = 0;   // B -> BTN()
+  g_gj_ui.pad_keys[4] = ' '; // A / Circle
+  g_gj_ui.pad_keys[5] = 0;   // B / Cross -> BTN()
+  g_gj_ui.pad_keys[6] = 'Z'; // Square / X
+  g_gj_ui.pad_keys[7] = 'X'; // Triangle / Y
   strcpy(g_gj_ui.pad_labels[0], "^");
   strcpy(g_gj_ui.pad_labels[1], "v");
   strcpy(g_gj_ui.pad_labels[2], "<");
   strcpy(g_gj_ui.pad_labels[3], ">");
   strcpy(g_gj_ui.pad_labels[4], "A");
   strcpy(g_gj_ui.pad_labels[5], "B");
+  strcpy(g_gj_ui.pad_labels[6], "X");
+  strcpy(g_gj_ui.pad_labels[7], "Y");
 }
 
 static void save_ui_prefs(void) {
@@ -330,6 +348,20 @@ static void save_ui_prefs(void) {
     prefs.putUChar("skin", g_gj_ui.skin_id);
     prefs.putUChar("vled", g_gj_ui.vled_mode);
     prefs.putUChar("pad", g_gj_ui.pad_mode);
+    prefs.putUChar("zoom", g_gj_ui.zoom_mode);
+    prefs.putUChar("pax", g_gj_ui.pos_align_x);
+    prefs.putUChar("pay", g_gj_ui.pos_align_y);
+    prefs.putShort("pox", g_gj_ui.pos_off_x);
+    prefs.putShort("poy", g_gj_ui.pos_off_y);
+    prefs.putShort("mt", g_gj_ui.margin_top);
+    prefs.putShort("mr", g_gj_ui.margin_right);
+    prefs.putShort("mb", g_gj_ui.margin_bottom);
+    prefs.putShort("ml", g_gj_ui.margin_left);
+    prefs.putShort("gt", g_gj_ui.gap_top);
+    prefs.putShort("gr", g_gj_ui.gap_right);
+    prefs.putShort("gb", g_gj_ui.gap_bottom);
+    prefs.putShort("gl", g_gj_ui.gap_left);
+    prefs.putShort("scrbm", g_gj_ui.scr_bm);
     prefs.putString("bgimg", g_gj_ui.bgimg_path);
     prefs.putString("title", g_gj_ui.title);
     prefs.putBytes("pkeys", g_gj_ui.pad_keys, sizeof(g_gj_ui.pad_keys));
@@ -348,6 +380,20 @@ void ij_gj_init(void) {
     if (prefs.isKey("skin")) g_gj_ui.skin_id = prefs.getUChar("skin", 0);
     if (prefs.isKey("vled")) g_gj_ui.vled_mode = prefs.getUChar("vled", 1);
     if (prefs.isKey("pad")) g_gj_ui.pad_mode = prefs.getUChar("pad", 0);
+    if (prefs.isKey("zoom")) g_gj_ui.zoom_mode = prefs.getUChar("zoom", 0);
+    if (prefs.isKey("pax")) g_gj_ui.pos_align_x = prefs.getUChar("pax", 0);
+    if (prefs.isKey("pay")) g_gj_ui.pos_align_y = prefs.getUChar("pay", 0);
+    if (prefs.isKey("pox")) g_gj_ui.pos_off_x = prefs.getShort("pox", 0);
+    if (prefs.isKey("poy")) g_gj_ui.pos_off_y = prefs.getShort("poy", 0);
+    if (prefs.isKey("mt")) g_gj_ui.margin_top = prefs.getShort("mt", 0);
+    if (prefs.isKey("mr")) g_gj_ui.margin_right = prefs.getShort("mr", 0);
+    if (prefs.isKey("mb")) g_gj_ui.margin_bottom = prefs.getShort("mb", 0);
+    if (prefs.isKey("ml")) g_gj_ui.margin_left = prefs.getShort("ml", 0);
+    if (prefs.isKey("gt")) g_gj_ui.gap_top = prefs.getShort("gt", 6);
+    if (prefs.isKey("gr")) g_gj_ui.gap_right = prefs.getShort("gr", 6);
+    if (prefs.isKey("gb")) g_gj_ui.gap_bottom = prefs.getShort("gb", 6);
+    if (prefs.isKey("gl")) g_gj_ui.gap_left = prefs.getShort("gl", 6);
+    if (prefs.isKey("scrbm")) g_gj_ui.scr_bm = prefs.getShort("scrbm", 2);
     if (prefs.isKey("bgimg")) {
       String s = prefs.getString("bgimg", "");
       strncpy(g_gj_ui.bgimg_path, s.c_str(), sizeof(g_gj_ui.bgimg_path) - 1);
@@ -641,9 +687,22 @@ int ij_gj_cmd(const char* args) {
   }
 
   if (strcmp(cmd, "SKIN") == 0) {
-    int sid = (nt >= 2) ? atoi(tok[1]) : 0;
+    int sid = 0;
+    if (nt >= 2) {
+      if (strcasecmp(tok[1], "OFF") == 0 || strcasecmp(tok[1], "NONE") == 0) sid = 0;
+      else if (strcasecmp(tok[1], "POCKET") == 0) sid = 1;
+      else if (strcasecmp(tok[1], "MONITOR") == 0 || strcasecmp(tok[1], "CRT") == 0) sid = 2;
+      else if (strcasecmp(tok[1], "GW") == 0) sid = 3;
+      else if (strcasecmp(tok[1], "WIDE") == 0) sid = 4;
+      else if (strcasecmp(tok[1], "GG") == 0) sid = 5;
+      else if (strcasecmp(tok[1], "GB") == 0) sid = 6;
+      else if (strcasecmp(tok[1], "GBC") == 0) sid = 7;
+      else if (strcasecmp(tok[1], "GBA") == 0) sid = 8;
+      else if (strcasecmp(tok[1], "SW") == 0) sid = 9;
+      else sid = atoi(tok[1]);
+    }
     if (sid < 0) sid = 0;
-    if (sid > 2) sid = 2;
+    if (sid > 9) sid = 9;
     g_gj_ui.skin_id = (uint8_t)sid;
     g_gj_ui_seq++;
     ij_gj_unlock();
@@ -677,10 +736,173 @@ int ij_gj_cmd(const char* args) {
   }
 
   if (strcmp(cmd, "PAD") == 0) {
-    int m = (nt >= 2) ? atoi(tok[1]) : 0;
+    int m = 0;
+    if (nt >= 2) {
+      if (strcasecmp(tok[1], "OFF") == 0) m = 0;
+      else if (strcasecmp(tok[1], "KBD") == 0) m = 3;
+      else if (strcasecmp(tok[1], "CALC") == 0) m = 4;
+      else if (strcasecmp(tok[1], "GB") == 0) m = 5;
+      else if (strcasecmp(tok[1], "PS") == 0 || strcasecmp(tok[1], "4BTN") == 0) m = 6;
+      else if (strcasecmp(tok[1], "SIMPLE") == 0 || strcasecmp(tok[1], "2BTN") == 0) m = 7;
+      else if (strcasecmp(tok[1], "JOYCON") == 0 || strcasecmp(tok[1], "SWITCH") == 0) m = 8;
+      else m = atoi(tok[1]);
+    }
     if (m < 0) m = 0;
-    if (m > 2) m = 2;
+    if (m > 8) m = 8;
     g_gj_ui.pad_mode = (uint8_t)m;
+    g_gj_ui_seq++;
+    ij_gj_unlock();
+    return 1;
+  }
+
+  if (strcmp(cmd, "MARGIN") == 0) {
+    auto clamp_m = [](int v) -> int16_t {
+      if (v < 0) return 0;
+      if (v > 400) return 400;
+      return (int16_t)v;
+    };
+    if (nt < 2 || strcasecmp(tok[1], "OFF") == 0 || strcasecmp(tok[1], "RESET") == 0) {
+      g_gj_ui.margin_top = 0;
+      g_gj_ui.margin_right = 0;
+      g_gj_ui.margin_bottom = 0;
+      g_gj_ui.margin_left = 0;
+    } else if (nt >= 3 && (strcasecmp(tok[1], "TOP") == 0 || strcasecmp(tok[1], "RIGHT") == 0 ||
+                           strcasecmp(tok[1], "BOTTOM") == 0 || strcasecmp(tok[1], "LEFT") == 0)) {
+      int16_t v = clamp_m(atoi(tok[2]));
+      if (strcasecmp(tok[1], "TOP") == 0) g_gj_ui.margin_top = v;
+      else if (strcasecmp(tok[1], "RIGHT") == 0) g_gj_ui.margin_right = v;
+      else if (strcasecmp(tok[1], "BOTTOM") == 0) g_gj_ui.margin_bottom = v;
+      else if (strcasecmp(tok[1], "LEFT") == 0) g_gj_ui.margin_left = v;
+    } else if (nt == 2) {
+      int16_t v = clamp_m(atoi(tok[1]));
+      g_gj_ui.margin_top = v;
+      g_gj_ui.margin_right = v;
+      g_gj_ui.margin_bottom = v;
+      g_gj_ui.margin_left = v;
+    } else if (nt == 3) {
+      int16_t tb = clamp_m(atoi(tok[1]));
+      int16_t lr = clamp_m(atoi(tok[2]));
+      g_gj_ui.margin_top = tb;
+      g_gj_ui.margin_bottom = tb;
+      g_gj_ui.margin_right = lr;
+      g_gj_ui.margin_left = lr;
+    } else {
+      g_gj_ui.margin_top = clamp_m(atoi(tok[1]));
+      g_gj_ui.margin_right = clamp_m(atoi(tok[2]));
+      g_gj_ui.margin_bottom = clamp_m(atoi(tok[3]));
+      if (nt >= 5) g_gj_ui.margin_left = clamp_m(atoi(tok[4]));
+    }
+    g_gj_ui_seq++;
+    ij_gj_unlock();
+    return 1;
+  }
+
+  if (strcmp(cmd, "ZOOM") == 0) {
+    int z = 0;
+    if (nt >= 2 && strcasecmp(tok[1], "AUTO") != 0) {
+      z = atoi(tok[1]);
+      if (z < 0) z = 0;
+      if (z > 4) z = 4;
+    }
+    g_gj_ui.zoom_mode = (uint8_t)z;
+    g_gj_ui_seq++;
+    ij_gj_unlock();
+    return 1;
+  }
+
+  if (strcmp(cmd, "SCRPOS") == 0 || strcmp(cmd, "VIEWPOS") == 0) {
+    uint8_t ax = 0, ay = 0;
+    int16_t ox = 0, oy = 0;
+    bool has_x_kw = false, has_y_kw = false;
+    int nums[2] = {0, 0};
+    int n_num = 0;
+    for (int i = 1; i < nt; i++) {
+      const char* t = tok[i];
+      if (strcasecmp(t, "CENTER") == 0 || strcasecmp(t, "RESET") == 0 || strcasecmp(t, "AUTO") == 0) {
+        ax = 0; ay = 0;
+      } else if (strcasecmp(t, "LEFT") == 0) {
+        ax = 1; has_x_kw = true;
+      } else if (strcasecmp(t, "RIGHT") == 0) {
+        ax = 2; has_x_kw = true;
+      } else if (strcasecmp(t, "TOP") == 0) {
+        ay = 1; has_y_kw = true;
+      } else if (strcasecmp(t, "BOTTOM") == 0) {
+        ay = 2; has_y_kw = true;
+      } else if (isdigit((unsigned char)t[0]) || ((t[0] == '-' || t[0] == '+') && isdigit((unsigned char)t[1]))) {
+        if (n_num < 2) nums[n_num++] = atoi(t);
+      }
+    }
+    if (n_num >= 2) {
+      ox = (int16_t)nums[0];
+      oy = (int16_t)nums[1];
+    } else if (n_num == 1) {
+      if (has_y_kw && !has_x_kw) {
+        oy = (int16_t)nums[0];
+      } else {
+        ox = (int16_t)nums[0];
+      }
+    }
+    g_gj_ui.pos_align_x = ax;
+    g_gj_ui.pos_align_y = ay;
+    g_gj_ui.pos_off_x = ox;
+    g_gj_ui.pos_off_y = oy;
+    g_gj_ui_seq++;
+    ij_gj_unlock();
+    return 1;
+  }
+
+  if (strcmp(cmd, "SCRBM") == 0 || strcmp(cmd, "SCRBG") == 0) {
+    int v = 2;
+    if (nt >= 2) {
+      if (strcasecmp(tok[1], "OFF") == 0 || strcasecmp(tok[1], "NONE") == 0) v = 0;
+      else if (strcasecmp(tok[1], "RESET") == 0 || strcasecmp(tok[1], "DEFAULT") == 0) v = 2;
+      else v = atoi(tok[1]);
+    }
+    if (v < 0) v = 0;
+    if (v > 20) v = 20;
+    g_gj_ui.scr_bm = (int16_t)v;
+    g_gj_ui_seq++;
+    ij_gj_unlock();
+    return 1;
+  }
+
+  if (strcmp(cmd, "GAP") == 0 || strcmp(cmd, "PADGAP") == 0) {
+    auto clamp_g = [](int v) -> int16_t {
+      if (v < 0) return 0;
+      if (v > 200) return 200;
+      return (int16_t)v;
+    };
+    if (nt < 2 || strcasecmp(tok[1], "RESET") == 0 || strcasecmp(tok[1], "DEFAULT") == 0) {
+      g_gj_ui.gap_top = 6;
+      g_gj_ui.gap_right = 6;
+      g_gj_ui.gap_bottom = 6;
+      g_gj_ui.gap_left = 6;
+    } else if (nt >= 3 && (strcasecmp(tok[1], "TOP") == 0 || strcasecmp(tok[1], "RIGHT") == 0 ||
+                           strcasecmp(tok[1], "BOTTOM") == 0 || strcasecmp(tok[1], "LEFT") == 0)) {
+      int16_t v = clamp_g(atoi(tok[2]));
+      if (strcasecmp(tok[1], "TOP") == 0) g_gj_ui.gap_top = v;
+      else if (strcasecmp(tok[1], "RIGHT") == 0) g_gj_ui.gap_right = v;
+      else if (strcasecmp(tok[1], "BOTTOM") == 0) g_gj_ui.gap_bottom = v;
+      else if (strcasecmp(tok[1], "LEFT") == 0) g_gj_ui.gap_left = v;
+    } else if (nt == 2) {
+      int16_t v = clamp_g(atoi(tok[1]));
+      g_gj_ui.gap_top = v;
+      g_gj_ui.gap_right = v;
+      g_gj_ui.gap_bottom = v;
+      g_gj_ui.gap_left = v;
+    } else if (nt == 3) {
+      int16_t tb = clamp_g(atoi(tok[1]));
+      int16_t lr = clamp_g(atoi(tok[2]));
+      g_gj_ui.gap_top = tb;
+      g_gj_ui.gap_bottom = tb;
+      g_gj_ui.gap_right = lr;
+      g_gj_ui.gap_left = lr;
+    } else {
+      g_gj_ui.gap_top = clamp_g(atoi(tok[1]));
+      g_gj_ui.gap_right = clamp_g(atoi(tok[2]));
+      g_gj_ui.gap_bottom = clamp_g(atoi(tok[3]));
+      if (nt >= 5) g_gj_ui.gap_left = clamp_g(atoi(tok[4]));
+    }
     g_gj_ui_seq++;
     ij_gj_unlock();
     return 1;
@@ -688,7 +910,7 @@ int ij_gj_cmd(const char* args) {
 
   if (strcmp(cmd, "PADKEY") == 0 && nt >= 3) {
     int idx = atoi(tok[1]);
-    if (idx >= 0 && idx < 6) {
+    if (idx >= 0 && idx < 8) {
       int k = 0;
       if (strlen(tok[2]) == 1 && !isdigit((unsigned char)tok[2][0])) {
         k = (unsigned char)tok[2][0];

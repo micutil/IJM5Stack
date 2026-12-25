@@ -1,7 +1,7 @@
 1 'GJ UI DEMO
 10 I=0
 20 @LOOP
-30 C=RND(15)+1:B=RND(16):S=RND(3):P=RND(3)
+30 C=RND(15)+1:B=RND(16):S=RND(10):P=RND(9)
 40 ?"GJ TCOL ";C;" 0"
 50 ?"GJ BORDER ";B
 60 ?"GJ SKIN ";S
@@ -10,8 +10,8 @@
 90 CLS:?"=== GJ UI PARAMETER DEMO ==="
 100 ?:?"TCOL  : ";C;" / 0"
 110 ?"BORDER: ";B
-120 ?"SKIN  : ";S;" (0:NONE 1:PKT 2:MON)"
-130 ?"PAD   : ";P;" (0:OFF 1:4+2 2:3+3)"
+120 ?"SKIN  : ";S;" (0..9)"
+130 ?"PAD   : ";P;" (0..8)"
 140 ?:?"LED   : ";I%2:LED I%2
 150 ?:?"BTN/ESC: RESET & EXIT"
 160 FOR W=0 TO 45

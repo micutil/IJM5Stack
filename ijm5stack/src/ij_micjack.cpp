@@ -68,6 +68,8 @@ extern "C" {
   void ij_push_key(unsigned char ch);
   void ij_set_disp_rot(int rot);
   int ij_get_disp_rot(void);
+  void ij_set_disp_mode(int mode);
+  int ij_get_disp_mode(void);
   const uint8_t* ij_get_vram(void);
   int ij_get_screen_w(void);
   int ij_get_screen_h(void);
@@ -1890,6 +1892,35 @@ static void mj_handle_command(const String& cmd_raw) {
       default: snprintf(buf, sizeof(buf), "%04d/%02d/%02d %02d:%02d:%02d", ti.tm_year + 1900, ti.tm_mon + 1, ti.tm_mday, ti.tm_hour, ti.tm_min, ti.tm_sec); break;
     }
     mj_reply_comment(String(buf));
+  } else if (argU == "DISP" || argU.startsWith("DISP ")) {
+    if (argU == "DISP") {
+      mj_reply_comment("DISP " + String(ij_get_disp_mode()));
+    } else {
+      String darg = arg.substring(5);
+      darg.trim();
+      String dargU = darg;
+      dargU.toUpperCase();
+      if (dargU == "RESET" || dargU == "DEFAULT") {
+        ij_set_disp_mode(2);
+        mj_reply_comment("DISP 2 (DEFAULT)");
+      } else {
+        darg.replace(',', ' ');
+        darg.trim();
+        int sp = darg.indexOf(' ');
+        int mode = (sp >= 0) ? darg.substring(0, sp).toInt() : darg.toInt();
+        if (mode < 0) mode = 0;
+        if (mode > 3) mode = 3;
+        ij_set_disp_mode(mode);
+        if (sp >= 0) {
+          String rstr = darg.substring(sp + 1);
+          rstr.trim();
+          if (rstr.length() > 0) {
+            ij_set_disp_rot(rstr.toInt());
+          }
+        }
+        mj_reply_comment("DISP " + String(ij_get_disp_mode()) + " OK");
+      }
+    }
   } else if (argU == "ROT" || argU.startsWith("ROT ")) {
     if (argU == "ROT") {
       int r = ij_get_disp_rot();
@@ -1914,6 +1945,35 @@ static void mj_handle_command(const String& cmd_raw) {
           g_mj_prefs.end();
         }
         mj_reply_comment("ROT OK");
+      }
+    }
+  } else if (argU == "SCREEN" || argU.startsWith("SCREEN ")) {
+    if (argU == "SCREEN") {
+      mj_reply_comment("SCREEN " + String(ij_get_screen_w()) + " " + String(ij_get_screen_h()));
+    } else {
+      String sarg = arg.substring(7);
+      sarg.trim();
+      sarg.replace(",", " ");
+      String sargU = sarg;
+      sargU.toUpperCase();
+      if (sargU == "RESET" || sargU == "DEFAULT" || sargU == "0") {
+        ij_set_screen_size(0, 0);
+        mj_reply_comment("SCREEN 32 24 (DEFAULT)");
+      } else {
+        int sp = sarg.indexOf(' ');
+        if (sp > 0) {
+          int sw = sarg.substring(0, sp).toInt();
+          String rest = sarg.substring(sp + 1);
+          rest.trim();
+          int sh = rest.toInt();
+          if (ij_set_screen_size(sw, sh) == 0) {
+            mj_reply_comment("SCREEN " + String(sw) + " " + String(sh) + " OK");
+          } else {
+            mj_reply_comment("SCREEN ERR (W:4..64, H:4..48, W*H<=768)");
+          }
+        } else {
+          mj_reply_comment("USE: MJ SCREEN [<W> <H>|RESET]");
+        }
       }
     }
   } else if (argU == "BTS") {

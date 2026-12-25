@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="620" viewBox="0 0 720 620">
+<defs>
+  <marker id="arr-b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563EB"/></marker>
+  <marker id="arr-b-s" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#2563EB"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#16A34A"/></marker>
+  <marker id="arr-g-s" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#16A34A"/></marker>
+  <marker id="arr-o" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#EA580C"/></marker>
+  <marker id="arr-p" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9333EA"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#F8FAFC"/>
+<text x="360.0" y="32" fill="#0F172A" font-size="17" font-weight="bold" font-family="sans-serif" text-anchor="middle">縦置きレイアウト構造とパラメータ位置（例: 320×480）</text>
+<rect x="51" y="61" width="328" height="488" rx="8" fill="#1E293B"/>
+<rect x="55" y="65" width="320" height="480" fill="#E2E8F0"/>
+<rect x="55" y="305" width="320" height="240" fill="#DBEAFE" opacity="0.85"/>
+<line x1="55" y1="305" x2="375" y2="305" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,4"/>
+<rect x="81" y="83" width="268" height="204" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2" stroke-dasharray="3,2"/>
+<rect x="85" y="87" width="260" height="196" fill="#111827"/>
+<rect x="87" y="89" width="256" height="192" fill="#000000" stroke="#38BDF8" stroke-width="1"/>
+<text x="215.0" y="179.0" fill="#FFFFFF" font-size="14" font-weight="bold" font-family="monospace" text-anchor="middle">IJ 画面 (256×192)</text>
+<text x="215.0" y="199.0" fill="#94A3B8" font-size="11" font-family="sans-serif" text-anchor="middle">SCRPOS で配置位置を調整</text>
+<rect x="65" y="281" width="300" height="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+<rect x="75" y="320" width="110" height="110" rx="10" fill="#94A3B8" opacity="0.45" stroke="#475569"/>
+<text x="130" y="379" fill="#1E293B" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">PAD 領域 (下半分)</text>
+<rect x="245" y="320" width="110" height="110" rx="10" fill="#94A3B8" opacity="0.45" stroke="#475569"/>
+<text x="300" y="379" fill="#1E293B" font-size="11" font-weight="bold" font-family="sans-serif" text-anchor="middle">ボタン領域</text>
+<line x1="399" y1="125" x2="333" y2="119" stroke="#9333EA" stroke-width="1.8" marker-end="url(#arr-p)"/>
+<text x="405" y="120" fill="#7E22CE" font-size="13" font-weight="bold" font-family="sans-serif">1. SCRPOS</text>
+<text x="405" y="137" fill="#334155" font-size="11" font-family="sans-serif">縦置きPAD 1〜8は上半分の中央</text>
+<text x="405" y="152" fill="#64748B" font-size="10.5" font-family="sans-serif">320×480時: x=32, y=24 (自動)</text>
+<line x1="399" y1="210" x2="347" y2="199" stroke="#EA580C" stroke-width="1.8" marker-end="url(#arr-o)"/>
+<text x="405" y="205" fill="#C2410C" font-size="13" font-weight="bold" font-family="sans-serif">2. SCRBM (既定: 2px)</text>
+<text x="405" y="222" fill="#334155" font-size="11" font-family="sans-serif">IJ画面周囲の背景色余白</text>
+<line x1="399" y1="290" x2="343" y2="291" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arr-g)"/>
+<text x="405" y="285" fill="#15803D" font-size="13" font-weight="bold" font-family="sans-serif">3. GAP (既定: 6px)</text>
+<text x="405" y="302" fill="#334155" font-size="11" font-family="sans-serif">※320×480縦置き下パネルは</text>
+<text x="405" y="317" fill="#64748B" font-size="10.5" font-family="sans-serif">自動で22px(y=240〜)に確保</text>
+<line x1="399" y1="395" x2="367" y2="445" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arr-b)"/>
+<text x="405" y="390" fill="#1D4ED8" font-size="13" font-weight="bold" font-family="sans-serif">4. MARGIN (既定: 0=自動)</text>
+<text x="405" y="407" fill="#334155" font-size="11" font-family="sans-serif">320×480縦置き: 下半分 50% (240px)</text>
+<text x="405" y="422" fill="#64748B" font-size="10.5" font-family="sans-serif">240×320縦置き: 下 38% (121px)</text>
+<text x="215.0" y="573" fill="#475569" font-size="12" font-family="sans-serif" text-anchor="middle">LCD幅: 320px (または 240px) / 高さ: 480px (または 320px)</text>
+</svg>

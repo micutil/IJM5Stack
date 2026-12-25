@@ -308,7 +308,10 @@ static int g_view_x = 0;
 static int g_view_y = 0;
 static int g_disp_dx = 0;
 static int g_disp_dy = 0;
+static int g_disp_dw = 256;
+static int g_disp_dh = 192;
 static float g_disp_scale = 1.0f;
+static bool g_force_ui_redraw = false;
 static bool g_prev_blink = false;
 static uint32_t g_prev_led = 0xFFFFFFFF;
 static int g_qr_mode = 0; // 0=normal, 1=Wi-Fi QR, 2=WebKbd URL QR
@@ -319,66 +322,151 @@ static uint32_t g_prev_gj_ui_seq = 0;
 static uint32_t g_prev_fg_rgb = 0xFFFFFFFF;
 static uint32_t g_prev_bg_rgb = 0xFFFFFFFF;
 
-struct VPadRect {
-  int x, y, w, h;
-};
+#include "src/ij_vpad_ui.h"
+#include "src/ij_skins.h"
 
-static void calc_vpad_rects(int w, int h, int dst_x, int dst_w, uint8_t pad_mode, VPadRect rects[6]) {
-  int r_margin = w - (dst_x + dst_w);
-  int lw = (dst_x >= 30) ? dst_x - 7 : 24;
-  if (lw > 56) lw = 56;
-  int rw = (r_margin >= 30) ? r_margin - 7 : 24;
-  if (rw > 56) rw = 56;
-  int lx = (dst_x >= lw + 4) ? (dst_x - lw) / 2 - 1 : 2;
-  if (lx < 1) lx = 1;
-  int rx = (r_margin >= rw + 4) ? (dst_x + dst_w + (r_margin - rw) / 2 + 1) : (w - rw - 2);
-  if (rx + rw > w - 1) rx = w - rw - 1;
-  int top_margin = 22;
-  int avail_h = h - top_margin - 8;
-  if (avail_h < 120) avail_h = 120;
-  if (pad_mode == 2) {
-    int bh3 = (avail_h - 12) / 3;
-    if (bh3 > 64) bh3 = 64;
-    int start_y3 = top_margin + (avail_h - (bh3 * 3 + 12)) / 2;
-    // Left: UP(0), DOWN(1), LEFT(2)
-    rects[0] = { lx, start_y3, lw, bh3 };
-    rects[1] = { lx, start_y3 + bh3 + 6, lw, bh3 };
-    rects[2] = { lx, start_y3 + (bh3 + 6) * 2, lw, bh3 };
-    // Right: A(4), B(5), RIGHT(3)
-    rects[4] = { rx, start_y3, rw, bh3 };
-    rects[5] = { rx, start_y3 + bh3 + 6, rw, bh3 };
-    rects[3] = { rx, start_y3 + (bh3 + 6) * 2, rw, bh3 };
+static void compute_screen_layout(int w, int h, int cw, int ch_px, int sw, int cx, int cy,
+                                  int disp_mode, const ij_gj_ui_t& ui, ij_screen_layout_t* out) {
+  int mx_l = ui.margin_left;
+  int mx_r = ui.margin_right;
+  int my_t = ui.margin_top;
+  int my_b = ui.margin_bottom;
+  if (my_b == 0 && ui.pad_mode >= 1) {
+    if (h > w) {
+      // Portrait: place IJ screen in upper half and reserve bottom half for touch pads
+      int reserve = (h >= 400) ? (h / 2) : ((h * 38) / 100);
+      if (reserve < 120) reserve = 120;
+      if (h - my_t - reserve >= 120) my_b = reserve;
+    } else if (ui.pad_mode >= 3) {
+      // Landscape: reserve bottom space for U-shape system bar or bottom panel
+      int reserve = 0;
+      if (ui.pad_mode == 3 || ui.pad_mode == 4) {
+        reserve = (ui.pad_mode == 3 && h < 300) ? 108 : ((h * 40) / 100);
+        if (reserve < 96) reserve = 96;
+      } else if (ui.pad_mode == 8 && w > h && w >= 400) {
+        // PAD 8 (Joy-Con style) uses wide left/right side areas on >= 400px landscape
+        reserve = 0;
+      } else {
+        // PAD 5 (GB), PAD 6 (PS), PAD 7 (SIMPLE), PAD 8 (narrow/portrait):
+        // On compact landscape screens (e.g. 320x240), reserve ~33% (80px) so IJ screen auto-fits
+        // and corner-wrapped D-pad/buttons have comfortable touch size.
+        reserve = (h >= 300) ? 44 : ((h * 33) / 100);
+        if (reserve < 44) reserve = 44;
+      }
+      if (h - my_t - reserve >= 120) my_b = reserve;
+    }
+  }
+  int area_x = mx_l;
+  int area_y = my_t;
+  int area_w = w - mx_l - mx_r;
+  int area_h = h - my_t - my_b;
+  if (area_w < 64) { area_x = 0; area_w = w; }
+  if (area_h < 64) { area_y = 0; area_h = h; }
+
+  auto calc_aligned_pos = [&](int zw, int zh, int* ox, int* oy) {
+    int base_x = area_x + (area_w - zw) / 2;
+    if (ui.pos_align_x == 1) base_x = area_x;
+    else if (ui.pos_align_x == 2) base_x = area_x + area_w - zw;
+    int base_y = area_y + (area_h - zh) / 2;
+    if (ui.pos_align_y == 1) base_y = area_y;
+    else if (ui.pos_align_y == 2) base_y = area_y + area_h - zh;
+    else if (w > h && ui.pad_mode >= 3 && ui.pos_off_y == 0) {
+      if (my_t > 0) {
+        base_y = area_y;
+      } else if ((ui.pad_mode == 7 || ui.pad_mode == 8) && w > h) {
+        // PAD 7 / 8 use side margins: center vertically when landscape margins are wide, else slightly lowered
+        if (area_w - zw < 144) {
+          base_y = (h >= 300) ? 24 : 12;
+          if (ui.title[0] != '\0' && base_y < 20) base_y = 20;
+        }
+      } else if ((ui.pad_mode == 5 || ui.pad_mode == 6) && w > h && h >= 300) {
+        base_y = (ui.title[0] != '\0') ? 22 : 16;
+      } else {
+        base_y = (ui.title[0] != '\0') ? 14 : 6;
+      }
+    }
+    *ox = base_x + ui.pos_off_x;
+    *oy = base_y + ui.pos_off_y;
+  };
+
+  out->src_x0 = 0;
+  out->src_y0 = 0;
+  out->src_w = cw;
+  out->src_h = ch_px;
+
+  if (ui.zoom_mode > 0 || disp_mode >= 2) {
+    int zoom = 1;
+    if (ui.zoom_mode > 0) {
+      zoom = ui.zoom_mode;
+    } else {
+      int min_zoom = (disp_mode == 3) ? 2 : 1;
+      int zx = area_w / cw;
+      int zy = area_h / ch_px;
+      zoom = (zx < zy) ? zx : zy;
+      if (zoom < min_zoom) zoom = min_zoom;
+    }
+    int zw = cw * zoom;
+    int zh = ch_px * zoom;
+    out->use_integer_zoom = 1;
+    out->zoom = zoom;
+    out->scale = (zoom > 0) ? (float)zoom : 1.0f;
+    if (area_w >= zw && area_h >= zh) {
+      out->dst_w = zw;
+      out->dst_h = zh;
+      calc_aligned_pos(zw, zh, &out->dst_x, &out->dst_y);
+    } else {
+      int vw_src = area_w / zoom;
+      if (vw_src < 8) vw_src = 8;
+      if (vw_src > cw) vw_src = cw;
+      int vh_src = area_h / zoom;
+      if (vh_src < 8) vh_src = 8;
+      if (vh_src > ch_px) vh_src = ch_px;
+      int vw = vw_src * zoom;
+      int vh = vh_src * zoom;
+      int cur_px = cx * 8;
+      int cur_py = cy * 8;
+      if (cur_px < g_view_x) g_view_x = cur_px;
+      if (cur_px + 8 > g_view_x + vw_src) g_view_x = cur_px + 8 - vw_src;
+      if (cur_py < g_view_y) g_view_y = cur_py;
+      if (cur_py + 8 > g_view_y + vh_src) g_view_y = cur_py + 8 - vh_src;
+      if (g_view_x < 0) g_view_x = 0;
+      if (g_view_y < 0) g_view_y = 0;
+      if (g_view_x > cw - vw_src) g_view_x = cw - vw_src;
+      if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
+      out->src_x0 = g_view_x;
+      out->src_y0 = g_view_y;
+      out->src_w = vw_src;
+      out->src_h = vh_src;
+      out->dst_w = vw;
+      out->dst_h = vh;
+      calc_aligned_pos(vw, vh, &out->dst_x, &out->dst_y);
+    }
   } else {
-    int bh4 = (avail_h - 12) / 4;
-    if (bh4 > 54) bh4 = 54;
-    int start_y4 = top_margin + (avail_h - (bh4 * 4 + 12)) / 2;
-    for (int i = 0; i < 4; i++) {
-      rects[i] = { lx, start_y4 + i * (bh4 + 4), lw, bh4 };
-    }
-    int bh2 = (avail_h - 16) / 2;
-    if (bh2 > 70) bh2 = 70;
-    int start_y2 = top_margin + (avail_h - (bh2 * 2 + 12)) / 2;
-    rects[4] = { rx, start_y2, rw, bh2 };
-    rects[5] = { rx, start_y2 + bh2 + 12, rw, bh2 };
-  }
-}
-
-static int hit_test_vpad(int tx, int ty, int w, int h, int dst_x, int dst_w, uint8_t pad_mode) {
-  VPadRect rects[6];
-  calc_vpad_rects(w, h, dst_x, dst_w, pad_mode, rects);
-  for (int i = 0; i < 6; i++) {
-    if (tx >= rects[i].x && tx < rects[i].x + rects[i].w &&
-        ty >= rects[i].y && ty < rects[i].y + rects[i].h) {
-      return i;
+    out->use_integer_zoom = 0;
+    out->zoom = 1;
+    if (area_w >= cw && area_h >= ch_px && sw == 32 && !(area_w >= 400 && area_h >= 280)) {
+      out->dst_w = cw;
+      out->dst_h = ch_px;
+      out->scale = 1.0f;
+      calc_aligned_pos(cw, ch_px, &out->dst_x, &out->dst_y);
+    } else {
+      float sx = (float)area_w / (float)cw;
+      float sy = (float)area_h / (float)ch_px;
+      float scale = (sx < sy) ? sx : sy;
+      int dw = (int)(cw * scale);
+      int dh = (int)(ch_px * scale);
+      if (dw < 1) dw = 1;
+      if (dh < 1) dh = 1;
+      out->dst_w = dw;
+      out->dst_h = dh;
+      out->scale = scale;
+      calc_aligned_pos(dw, dh, &out->dst_x, &out->dst_y);
     }
   }
-  return -1;
 }
 
 static void draw_outer_ui(int w, int h, int dst_x, int dst_y, int dst_w, int dst_h, int inv, const ij_gj_ui_t& ui) {
-  uint32_t b888 = (ui.border_rgb >= 0) ? (uint32_t)ui.border_rgb : (inv ? 0xFFFFFF : 0x000000);
-  if (ui.skin_id == 1 && ui.border_rgb < 0) b888 = 0x262B38; // Pocket game shell
-  if (ui.skin_id == 2 && ui.border_rgb < 0) b888 = 0x1E2024; // Retro monitor
+  uint32_t b888 = (ui.border_rgb >= 0) ? (uint32_t)ui.border_rgb : ij_skin_default_bg(ui.skin_id, inv);
   uint16_t b565 = IJ_DISPLAY.color565((b888 >> 16) & 0xFF, (b888 >> 8) & 0xFF, b888 & 0xFF);
   IJ_DISPLAY.fillScreen(b565);
 
@@ -390,24 +478,23 @@ static void draw_outer_ui(int w, int h, int dst_x, int dst_y, int dst_w, int dst
     else if (p.endsWith(".bmp")) IJ_DISPLAY.drawBmpFile(SPIFFS, ui.bgimg_path, 0, 0);
   }
 
-  if (ui.skin_id == 1) {
-    // Pocket game console bezel
-    int bx = (dst_x >= 3) ? dst_x - 3 : 0;
-    int by = (dst_y >= 3) ? dst_y - 3 : 0;
-    int bw = dst_w + (dst_x - bx) * 2;
-    int bh = dst_h + (dst_y - by) * 2;
-    IJ_DISPLAY.drawRoundRect(bx, by, bw, bh, 4, TFT_DARKGREY);
-    if (dst_y >= 16) {
-      IJ_DISPLAY.setTextColor(TFT_LIGHTGREY, b565);
-      IJ_DISPLAY.setFont(&fonts::Font0);
-      IJ_DISPLAY.setTextSize(1);
-      IJ_DISPLAY.drawCenterString("ICHIGOJAM POCKET", w / 2, h - 12);
-    }
-  } else if (ui.skin_id == 2) {
-    // Retro monitor bezel
-    int bx = (dst_x >= 3) ? dst_x - 3 : 0;
-    int by = (dst_y >= 3) ? dst_y - 3 : 0;
-    IJ_DISPLAY.drawRect(bx, by, dst_w + (dst_x - bx) * 2, dst_h + (dst_y - by) * 2, TFT_SILVER);
+  int pad = (ui.scr_bm > 0) ? ui.scr_bm : 0;
+  int px = (dst_x >= pad) ? (dst_x - pad) : 0;
+  int py = (dst_y >= pad) ? (dst_y - pad) : 0;
+  int pw = dst_w + (dst_x - px) * 2;
+  int ph = dst_h + (dst_y - py) * 2;
+  if (px + pw > w) pw = w - px;
+  if (py + ph > h) ph = h - py;
+
+  if (ui.skin_id > 0) {
+    ij_skin_draw(w, h, px, py, pw, ph, ui.skin_id, b565);
+  }
+
+  if (pad > 0) {
+    uint32_t fg888 = 0, bg888 = 0;
+    ij_gj_get_text_colors(inv, &fg888, &bg888);
+    uint16_t scr_bg565 = IJ_DISPLAY.color565((bg888 >> 16) & 0xFF, (bg888 >> 8) & 0xFF, bg888 & 0xFF);
+    IJ_DISPLAY.fillRect(px, py, pw, ph, scr_bg565);
   }
 
   if (ui.title[0] != '\0' && dst_y >= 12) {
@@ -421,18 +508,7 @@ static void draw_outer_ui(int w, int h, int dst_x, int dst_y, int dst_w, int dst
   }
 
   if (ui.pad_mode > 0) {
-    VPadRect rects[6];
-    calc_vpad_rects(w, h, dst_x, dst_w, ui.pad_mode, rects);
-    IJ_DISPLAY.setFont(&fonts::Font0);
-    IJ_DISPLAY.setTextSize(1);
-    for (int i = 0; i < 6; i++) {
-      uint16_t fill = (i >= 4) ? IJ_DISPLAY.color565(160, 40, 70) : IJ_DISPLAY.color565(55, 62, 78);
-      uint16_t edge = IJ_DISPLAY.color565(180, 190, 210);
-      IJ_DISPLAY.fillRoundRect(rects[i].x, rects[i].y, rects[i].w, rects[i].h, 4, fill);
-      IJ_DISPLAY.drawRoundRect(rects[i].x, rects[i].y, rects[i].w, rects[i].h, 4, edge);
-      IJ_DISPLAY.setTextColor(TFT_WHITE, fill);
-      IJ_DISPLAY.drawCenterString(ui.pad_labels[i], rects[i].x + rects[i].w / 2, rects[i].y + rects[i].h / 2 - 4);
-    }
+    ij_vpad_draw(w, h, dst_x, dst_y, dst_w, dst_h, ui);
   }
 }
 #endif
@@ -609,7 +685,7 @@ void setup() {
     Preferences p;
     uint16_t cal[8];
     if (p.begin("micjack", true)) {
-      if (p.isKey("touch_cal") && p.getBytes("touch_cal", cal, sizeof(cal)) == sizeof(cal)) {
+      if (false && p.isKey("touch_cal") && p.getBytes("touch_cal", cal, sizeof(cal)) == sizeof(cal)) {
         g_ext_lcd.setTouchCalibrate(cal);
       }
       p.end();
@@ -787,7 +863,21 @@ void loop() {
     int32_t tx = 0, ty = 0;
     bool tdown = false;
 #if IJ_EXT_ILI9341
-    tdown = g_ext_lcd.getTouch(&tx, &ty);
+    lgfx::touch_point_t tp;
+    if (g_ext_lcd.getTouchRaw(&tp, 1) > 0) {
+      int pw = (g_ext_lcd.getRotation() & 1) ? g_ext_lcd.height() : g_ext_lcd.width();
+      int ph = (g_ext_lcd.getRotation() & 1) ? g_ext_lcd.width()  : g_ext_lcd.height();
+      int px = ((3800 - (int)tp.x) * pw) / (3800 - 300);
+      int py = ((3800 - (int)tp.y) * ph) / (3800 - 300);
+      if (px < 0) px = 0; else if (px >= pw) px = pw - 1;
+      if (py < 0) py = 0; else if (py >= ph) py = ph - 1;
+      uint8_t r = g_ext_lcd.getRotation() & 3;
+      if (r == 0)      { tx = (pw - 1) - px; ty = py; }
+      else if (r == 1) { tx = (ph - 1) - py; ty = (pw - 1) - px; }
+      else if (r == 2) { tx = px;            ty = (ph - 1) - py; }
+      else             { tx = py;            ty = px; }
+      tdown = true;
+    }
 #elif IJ_HAS_LCD
     if (M5.Touch.isEnabled()) {
       auto td = M5.Touch.getDetail();
@@ -798,39 +888,26 @@ void loop() {
       }
     }
 #endif
-    static int s_vpad_prev = -1;
-    static uint32_t s_vpad_next_ms = 0;
     ij_gj_ui_t ui_now;
     ij_gj_get_ui(&ui_now);
-    int vpad_hit = -1;
-    if (tdown && ui_now.pad_mode > 0) {
-      int sw_tmp = ij_get_screen_w();
-      if (sw_tmp <= 0 || sw_tmp > 32) sw_tmp = 32;
-      int dst_w_tmp = (int)(sw_tmp * 8 * ((g_disp_scale > 0.01f) ? g_disp_scale : 1.0f));
-      vpad_hit = hit_test_vpad((int)tx, (int)ty, IJ_DISPLAY.width(), IJ_DISPLAY.height(), g_disp_dx, dst_w_tmp, ui_now.pad_mode);
-    }
-    ij_set_virtual_btn(vpad_hit == 5 ? 1 : 0);
-    if (vpad_hit >= 0) {
-      uint8_t k = ui_now.pad_keys[vpad_hit];
-      uint32_t now_ms = millis();
-      if (k > 0 && (vpad_hit != s_vpad_prev || now_ms >= s_vpad_next_ms)) {
-        ij_push_key(k);
-        s_vpad_next_ms = now_ms + ((vpad_hit != s_vpad_prev) ? 350 : 90);
-      }
-      s_vpad_prev = vpad_hit;
+    bool vpad_redraw = false;
+    bool vpad_consumed = ij_vpad_touch(tdown, (int)tx, (int)ty,
+                                       IJ_DISPLAY.width(), IJ_DISPLAY.height(),
+                                       g_disp_dx, g_disp_dy, g_disp_dw, g_disp_dh,
+                                       ui_now, &vpad_redraw);
+    if (vpad_redraw) g_force_ui_redraw = true;
+    if (vpad_consumed) {
       g_touch_down = 0;
     } else {
-      s_vpad_prev = -1;
       if (tdown) {
         g_touch_x = (int)tx;
         g_touch_y = (int)ty;
         int sw = ij_get_screen_w();
         int sh = ij_get_screen_h();
-        if (sw <= 0 || sw > 32) sw = 32;
-        if (sh <= 0 || sh > 24) sh = 24;
+        if (sw <= 0 || sh <= 0 || sw > 64 || sh > 48 || (sw * sh) > 768) { sw = 32; sh = 24; }
         float sc = (g_disp_scale > 0.01f) ? g_disp_scale : 1.0f;
-        int vx = (ij_get_disp_mode() >= 2) ? g_view_x : 0;
-        int vy = (ij_get_disp_mode() >= 2) ? g_view_y : 0;
+        int vx = (ij_get_disp_mode() >= 2 || ui_now.zoom_mode > 0) ? g_view_x : 0;
+        int vy = (ij_get_disp_mode() >= 2 || ui_now.zoom_mode > 0) ? g_view_y : 0;
         int cx = (int)(((float)tx - (float)g_disp_dx) / sc + (float)vx) / 8;
         int cy = (int)(((float)ty - (float)g_disp_dy) / sc + (float)vy) / 8;
         if (cx < 0) cx = 0; else if (cx >= sw) cx = sw - 1;
@@ -894,8 +971,7 @@ void loop() {
   if (v) {
     int sw = ij_get_screen_w();
     int sh = ij_get_screen_h();
-    if (sw <= 0 || sw > 32) sw = 32;
-    if (sh <= 0 || sh > 24) sh = 24;
+    if (sw <= 0 || sh <= 0 || sw > 64 || sh > 48 || (sw * sh) > 768) { sw = 32; sh = 24; }
     int inv = ij_get_screen_invert();
     int disp_mode = ij_get_disp_mode();
     int disp_rot = ij_get_disp_rot();
@@ -914,7 +990,7 @@ void loop() {
     uint32_t gj_ui_seq = ij_gj_get_ui_seq();
     if (memcmp(g_prev_vram, v, (size_t)(sw * sh)) != 0 || pcg_changed ||
         gj_active != g_prev_gj_active || (gj_active && gj_seq != g_prev_gj_seq) ||
-        gj_ui_seq != g_prev_gj_ui_seq ||
+        gj_ui_seq != g_prev_gj_ui_seq || g_force_ui_redraw ||
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
         sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
         disp_mode != g_prev_disp_mode || disp_rot != g_prev_disp_rot ||
@@ -924,7 +1000,8 @@ void loop() {
       uint32_t fg_rgb = 0xFFFFFF, bg_rgb = 0x000000;
       ij_gj_get_text_colors(inv, &fg_rgb, &bg_rgb);
       bool rot_changed = (disp_rot != g_prev_disp_rot && (disp_rot >= 0 || g_prev_disp_rot >= 0));
-      bool ui_changed = (gj_ui_seq != g_prev_gj_ui_seq);
+      bool ui_changed = (gj_ui_seq != g_prev_gj_ui_seq) || g_force_ui_redraw;
+      g_force_ui_redraw = false;
       memcpy(g_prev_vram, v, (size_t)(sw * sh));
       if (pcg_ram && pcg_bytes > 0) memcpy(g_prev_pcg, pcg_ram, (size_t)pcg_bytes);
       g_prev_cx = cx;
@@ -976,12 +1053,16 @@ void loop() {
       int h = IJ_DISPLAY.height();
       int cw = sw * 8;
       int ch_px = sh * 8;
+      ij_screen_layout_t layout;
+      compute_screen_layout(w, h, cw, ch_px, sw, cx, cy, disp_mode, ui_cfg, &layout);
+      g_disp_dx = layout.dst_x;
+      g_disp_dy = layout.dst_y;
+      g_disp_dw = layout.dst_w;
+      g_disp_dh = layout.dst_h;
+      g_disp_scale = layout.scale;
+
       if (size_changed || gj_toggled || ui_changed || rot_changed || inv != g_prev_inv || disp_mode != g_prev_disp_mode) {
-        int est_dx = (w > cw) ? (w - cw) / 2 : 0;
-        int est_dy = (h > ch_px) ? (h - ch_px) / 2 : 0;
-        int est_dw = (w >= cw) ? cw : w;
-        int est_dh = (h >= ch_px) ? ch_px : h;
-        draw_outer_ui(w, h, est_dx, est_dy, est_dw, est_dh, inv, ui_cfg);
+        draw_outer_ui(w, h, layout.dst_x, layout.dst_y, layout.dst_w, layout.dst_h, inv, ui_cfg);
       }
       g_prev_inv = inv;
       g_prev_disp_mode = disp_mode;
@@ -992,75 +1073,8 @@ void loop() {
           uint32_t c888 = ij_gj_get_palette_rgb888(pi);
           pal565[pi] = IJ_DISPLAY.color565((c888 >> 16) & 0xFF, (c888 >> 8) & 0xFF, c888 & 0xFF);
         }
-        int src_x0 = 0, src_y0 = 0, src_w = cw, src_h = ch_px;
-        int dst_x = 0, dst_y = 0, dst_w = cw, dst_h = ch_px;
-        if (disp_mode >= 2) {
-          int min_zoom = (disp_mode == 3) ? 2 : 1;
-          int zx = w / cw;
-          int zy = h / ch_px;
-          int zoom = (zx < zy) ? zx : zy;
-          if (zoom < min_zoom) zoom = min_zoom;
-          int zw = cw * zoom;
-          int zh = ch_px * zoom;
-          if (w >= zw && h >= zh) {
-            dst_w = zw;
-            dst_h = zh;
-            dst_x = (w - zw) / 2;
-            dst_y = (h - zh) / 2;
-            g_disp_dx = dst_x;
-            g_disp_dy = dst_y;
-            g_disp_scale = (float)zoom;
-          } else {
-            int vw_src = w / zoom;
-            if (vw_src > cw) vw_src = cw;
-            int vh_src = h / zoom;
-            if (vh_src > ch_px) vh_src = ch_px;
-            int vw = vw_src * zoom;
-            int vh = vh_src * zoom;
-            int cur_px = cx * 8;
-            int cur_py = cy * 8;
-            if (cur_px < g_view_x) g_view_x = cur_px;
-            if (cur_px + 8 > g_view_x + vw_src) g_view_x = cur_px + 8 - vw_src;
-            if (cur_py < g_view_y) g_view_y = cur_py;
-            if (cur_py + 8 > g_view_y + vh_src) g_view_y = cur_py + 8 - vh_src;
-            if (g_view_x < 0) g_view_x = 0;
-            if (g_view_y < 0) g_view_y = 0;
-            if (g_view_x > cw - vw_src) g_view_x = cw - vw_src;
-            if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
-            src_x0 = g_view_x;
-            src_y0 = g_view_y;
-            src_w = vw_src;
-            src_h = vh_src;
-            dst_w = vw;
-            dst_h = vh;
-            dst_x = (w - vw) / 2;
-            dst_y = (h - vh) / 2;
-            g_disp_dx = dst_x;
-            g_disp_dy = dst_y;
-            g_disp_scale = (zoom > 0) ? (float)zoom : 1.0f;
-          }
-        } else {
-          if (w >= cw && h >= ch_px && sw == 32 && !(w >= 400 && h >= 280)) {
-            dst_x = (w - cw) / 2;
-            dst_y = (h - ch_px) / 2;
-            g_disp_dx = dst_x;
-            g_disp_dy = dst_y;
-            g_disp_scale = 1.0f;
-          } else {
-            float sx = (float)w / (float)cw;
-            float sy = (float)h / (float)ch_px;
-            float scale = (sx < sy) ? sx : sy;
-            dst_w = (int)(cw * scale);
-            dst_h = (int)(ch_px * scale);
-            if (dst_w < 1) dst_w = 1;
-            if (dst_h < 1) dst_h = 1;
-            dst_x = (w - dst_w) / 2;
-            dst_y = (h - dst_h) / 2;
-            g_disp_dx = dst_x;
-            g_disp_dy = dst_y;
-            g_disp_scale = scale;
-          }
-        }
+        int src_x0 = layout.src_x0, src_y0 = layout.src_y0, src_w = layout.src_w, src_h = layout.src_h;
+        int dst_x = layout.dst_x, dst_y = layout.dst_y, dst_w = layout.dst_w, dst_h = layout.dst_h;
         if (dst_w > 480) dst_w = 480;
 
         ij_gj_spr_t sprs[IJ_GJ_MAX_SPR];
@@ -1069,7 +1083,7 @@ void loop() {
           if (!ij_gj_get_spr(si, &sprs[si])) sprs[si].active = 0;
         }
         int gj_mode_now = ij_gj_get_mode();
-        uint8_t idx_row[256];
+        uint8_t idx_row[512];
         uint16_t out_row[480];
         int prev_sy = -1;
         IJ_DISPLAY.startWrite();
@@ -1080,8 +1094,9 @@ void loop() {
             int max_gx = (cw < IJ_GJ_W) ? cw : IJ_GJ_W;
             if (sy >= 0 && sy < IJ_GJ_H) {
               for (int gx = 0; gx < max_gx; gx++) idx_row[gx] = ij_gj_get_pixel(gx, sy);
+              if (cw > max_gx) memset(idx_row + max_gx, 0, (size_t)(cw - max_gx));
             } else {
-              memset(idx_row, 0, (size_t)max_gx);
+              memset(idx_row, 0, (size_t)cw);
             }
             for (int si = 0; si < IJ_GJ_MAX_SPR; si++) {
               if (!sprs[si].active) continue;
@@ -1206,83 +1221,41 @@ void loop() {
       }
 
       if (!gj_active) {
-        if (disp_mode >= 2) {
-        int min_zoom = (disp_mode == 3) ? 2 : 1;
-        int zx = w / cw;
-        int zy = h / ch_px;
-        int zoom = (zx < zy) ? zx : zy;
-        if (zoom < min_zoom) zoom = min_zoom;
-        int zw = cw * zoom;
-        int zh = ch_px * zoom;
-        if (w >= zw && h >= zh) {
-          g_disp_dx = (w - zw) / 2;
-          g_disp_dy = (h - zh) / 2;
-          g_disp_scale = (float)zoom;
-          if (zoom <= 1) {
-            g_canvas.pushSprite((w - cw) / 2, (h - ch_px) / 2);
+        if (layout.use_integer_zoom) {
+          if (layout.src_w == cw && layout.src_h == ch_px) {
+            if (layout.zoom <= 1) {
+              g_canvas.pushSprite(layout.dst_x, layout.dst_y);
+            } else {
+              g_canvas.pushRotateZoom((float)layout.dst_x + (float)layout.dst_w * 0.5f,
+                                      (float)layout.dst_y + (float)layout.dst_h * 0.5f,
+                                      0.0f, (float)layout.zoom, (float)layout.zoom);
+            }
           } else {
-            g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, (float)zoom, (float)zoom);
+            IJ_DISPLAY.setClipRect(layout.dst_x, layout.dst_y, layout.dst_w, layout.dst_h);
+            if (layout.zoom <= 1) {
+              g_canvas.pushSprite(layout.dst_x - layout.src_x0, layout.dst_y - layout.src_y0);
+            } else {
+              float cx_dst = layout.dst_x - layout.src_x0 * (float)layout.zoom + cw * (float)layout.zoom * 0.5f;
+              float cy_dst = layout.dst_y - layout.src_y0 * (float)layout.zoom + ch_px * (float)layout.zoom * 0.5f;
+              g_canvas.pushRotateZoom(cx_dst, cy_dst, 0.0f, (float)layout.zoom, (float)layout.zoom);
+            }
+            IJ_DISPLAY.clearClipRect();
           }
         } else {
-          int vw_src = w / zoom;
-          if (vw_src > cw) vw_src = cw;
-          int vh_src = h / zoom;
-          if (vh_src > ch_px) vh_src = ch_px;
-          int vw = vw_src * zoom;
-          int vh = vh_src * zoom;
-          int cur_px = cx * 8;
-          int cur_py = cy * 8;
-          if (cur_px < g_view_x) g_view_x = cur_px;
-          if (cur_px + 8 > g_view_x + vw_src) g_view_x = cur_px + 8 - vw_src;
-          if (cur_py < g_view_y) g_view_y = cur_py;
-          if (cur_py + 8 > g_view_y + vh_src) g_view_y = cur_py + 8 - vh_src;
-          if (g_view_x < 0) g_view_x = 0;
-          if (g_view_y < 0) g_view_y = 0;
-          if (g_view_x > cw - vw_src) g_view_x = cw - vw_src;
-          if (g_view_y > ch_px - vh_src) g_view_y = ch_px - vh_src;
-          int dx = (w - vw) / 2;
-          int dy = (h - vh) / 2;
-          g_disp_dx = dx;
-          g_disp_dy = dy;
-          g_disp_scale = (zoom > 0) ? (float)zoom : 1.0f;
-          IJ_DISPLAY.setClipRect(dx, dy, vw, vh);
-          if (zoom <= 1) {
-            g_canvas.pushSprite(dx - g_view_x, dy - g_view_y);
+          if (layout.scale == 1.0f) {
+            g_canvas.pushSprite(layout.dst_x, layout.dst_y);
           } else {
-            float cx_dst = dx - g_view_x * (float)zoom + cw * (float)zoom * 0.5f;
-            float cy_dst = dy - g_view_y * (float)zoom + ch_px * (float)zoom * 0.5f;
-            g_canvas.pushRotateZoom(cx_dst, cy_dst, 0.0f, (float)zoom, (float)zoom);
+            g_canvas.pushRotateZoom((float)layout.dst_x + (float)layout.dst_w * 0.5f,
+                                    (float)layout.dst_y + (float)layout.dst_h * 0.5f,
+                                    0.0f, layout.scale, layout.scale);
           }
-          IJ_DISPLAY.clearClipRect();
         }
-      } else {
-        if (w >= 400 && h >= 280) {
-          float sx = (float)w / (float)cw;
-          float sy = (float)h / (float)ch_px;
-          float scale = (sx < sy) ? sx : sy;
-          g_disp_dx = (int)((w - cw * scale) * 0.5f);
-          g_disp_dy = (int)((h - ch_px * scale) * 0.5f);
-          g_disp_scale = scale;
-          g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
-        } else if (w >= cw && h >= ch_px && sw == 32) {
-          g_disp_dx = (w - cw) / 2;
-          g_disp_dy = (h - ch_px) / 2;
-          g_disp_scale = 1.0f;
-          g_canvas.pushSprite(g_disp_dx, g_disp_dy);
-        } else {
-          float sx = (float)w / (float)cw;
-          float sy = (float)h / (float)ch_px;
-          float scale = (sx < sy) ? sx : sy;
-          g_disp_dx = (int)((w - cw * scale) * 0.5f);
-          g_disp_dy = (int)((h - ch_px * scale) * 0.5f);
-          g_disp_scale = scale;
-          g_canvas.pushRotateZoom(w / 2.0f, h / 2.0f, 0.0f, scale, scale);
-        }
-      }
       } // end if (!gj_active)
 
+      bool vled_overlap = (layout.dst_x + layout.dst_w > w - 15) && (layout.dst_y < 15);
       bool show_vled = (ui_cfg.vled_mode == 2) ||
-                       (ui_cfg.vled_mode == 1 && ((w > cw && h > ch_px) || (IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL)));
+                       (ui_cfg.vled_mode == 1 && !vled_overlap &&
+                        ((w > layout.dst_w || h > layout.dst_h) || (IJ_LED_TYPE == IJ_LED_TYPE_VIRTUAL)));
       if (show_vled && w >= 128 && h >= 128) {
         int lx = w - 8;
         int ly = 8;
