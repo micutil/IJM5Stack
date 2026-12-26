@@ -1,5 +1,7 @@
 # IJM5Stack 仮想パッド（GJ PAD）＆ 画面レイアウトガイド
 
+🌐 **日本語** | [English (en/GJPadGuide.md)](en/GJPadGuide.md) / [English HTML](en/GJPadGuide.html)
+
 IJM5Stack では、`?"GJ PAD <番号>"` コマンドでタッチ液晶上に仮想コントローラーやタッチキーボードを表示できます。  
 画面の向き（横置き・縦置き）や解像度（`320×240` / `480×320`）に応じて、IJ 画面とパッド領域が自動レイアウトされます。
 

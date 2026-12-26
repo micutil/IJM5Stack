@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack 1.2.0 Local Web Installer Guide</title>
+  <link rel="icon" type="image/png" href="manuals/images/ijm5stack-icon-256.png" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 0 18px 48px;
+      color: #1e293b;
+      background: #f8fafc;
+      line-height: 1.7;
+    }
+    h1, h2 { color: #0f172a; }
+    h1 { font-size: 1.5rem; border-bottom: 2px solid #38bdf8; padding-bottom: 8px; }
+    .card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 18px 0;
+    }
+    code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+    a { color: #0284c7; }
+  </style>
+</head>
+<body>
+  <h1><img src="manuals/images/ijm5stack-logo-256.png" alt="IJM5Stack" style="height:38px;width:auto;vertical-align:middle;margin-right:8px;" />1.2.0 Local Web Installer</h1>
+  <p style="font-size:0.9rem;">🌐 <a href="README_LOCAL.html">日本語 (README_LOCAL.html)</a> | <strong>English</strong></p>
+
+  <div class="card">
+    <p>Extract this entire folder and double-click the launcher for your OS (<strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> is required):</p>
+    <ul>
+      <li><strong>macOS</strong>: <code>open_local_installer.command</code><br />
+        <small>If macOS warns that the developer cannot be verified on first launch, right-click (Control+click) the file and select <strong>Open</strong>.</small>
+      </li>
+      <li><strong>Windows</strong>: <code>open_local_installer.bat</code><br />
+        <small>Even without Python installed, it starts a local HTTP server via Windows built-in PowerShell and opens the installer in Chrome or Edge.</small>
+      </li>
+    </ul>
+    <p>Once the browser opens, select your <strong>Board</strong>, <strong>Program Size (1K / 4K)</strong>, and <strong>External SPI LCD (ILI9341 / ST7789 / ST7796 / ILI9488) &amp; Touch option</strong>, click <strong>INSTALL / CONNECT</strong>, and select your serial port to flash.</p>
+  </div>
+
+  <div class="card">
+    <h2>📚 Included Documentation</h2>
+    <ul>
+      <li><a href="../en/README.html">Full Guide (Pinouts, Connections, 4K Mode)</a> (<a href="manuals/README.html">日本語</a>)</li>
+      <li><a href="../en/SAMPLES.html">Sample Programs</a> (<a href="manuals/SAMPLES.html">日本語</a>)</li>
+      <li><a href="../en/MJRefer.html">MicJack Command Reference</a> (<a href="manuals/MJRefer.html">日本語</a>)</li>
+      <li><a href="../en/GJPadGuide.html">Virtual Pad (GJ PAD) &amp; Layout Guide</a> (<a href="../GJPadGuide.html">日本語</a>)</li>
+    </ul>
+  </div>
+</body>
+</html>

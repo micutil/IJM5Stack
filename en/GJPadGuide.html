@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack Virtual Pad (GJ PAD) &amp; Screen Layout Guide</title>
+  <link rel="icon" type="image/png" href="../images/ijm5stack-icon-256.png" />
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --accent: #d92d20;
+      --code-bg: #111827;
+      --code-text: #f9fafb;
+      --inline-bg: #f3f4f6;
+      --link: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    .header img { width: 52px; height: 52px; border-radius: 10px; }
+    h1 { margin: 0; font-size: 1.65rem; color: #0f172a; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    h2 { margin-top: 34px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 1.3rem; color: #0f172a; }
+    h3 { margin-top: 22px; font-size: 1.08rem; color: #1e293b; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+    tr:nth-child(even) td { background: #fafafa; }
+    code {
+      background: var(--inline-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .diagram-box {
+      margin: 16px 0 24px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+    .diagram-box img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .note { background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 14px; border-radius: 6px; margin: 14px 0; font-size: 0.94rem; }
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .nav-pills a {
+      text-decoration: none;
+      color: var(--link);
+      background: #eff6ff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-pills a:hover { background: #dbeafe; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="../images/ijm5stack-icon-256.png" alt="IJM5Stack" />
+      <div>
+        <h1>IJM5Stack Virtual Pad (GJ PAD) &amp; Screen Layout Guide</h1>
+        <p class="subtitle">Touchscreen virtual controllers (PAD 1–8) and screen positioning/margin parameters | <a href="../GJPadGuide.html">🌐 日本語版</a></p>
+      </div>
+    </div>
+
+    <div class="nav-pills">
+      <a href="#pad-list">1. PAD Modes</a>
+      <a href="#layout-params">2. Layout &amp; Defaults</a>
+      <a href="#preview-320x240">3. 320×240 (4:3) Previews</a>
+      <a href="#preview-480x320">4. 480×320 (3:2) Previews</a>
+      <a href="#pad3-kbd">5. PAD 3 Keyboard Pages</a>
+    </div>
+
+    <h2 id="pad-list">1. PAD Modes (<code>GJ PAD</code>)</h2>
+    <table>
+      <thead>
+        <tr><th>No.</th><th>Alias</th><th>Type</th><th>Main Features &amp; Button Layout</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td><code>OFF</code></td><td>Off</td><td>Virtual pad disabled</td></tr>
+        <tr><td><strong>1</strong></td><td>—</td><td>Side 4+2</td><td>Landscape: 4+2 centered in left/right margins / Portrait: 4 top + 2 bottom in lower half</td></tr>
+        <tr><td><strong>2</strong></td><td>—</td><td>Side 3+3</td><td>Landscape: 3+3 centered in left/right margins / Portrait: 3 top + 3 bottom in lower half</td></tr>
+        <tr><td><strong>3</strong></td><td><code>KBD</code></td><td>Keyboard</td><td>5-row touch keyboard (ABC / SYM / KANA1 / KANA2 / IJ Symbols)</td></tr>
+        <tr><td><strong>4</strong></td><td><code>CALC</code></td><td>Calculator / Numpad</td><td>Digits <code>0–9</code>, arithmetic operators, <code>BS</code> / <code>ESC</code> / <code>SPC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>5</strong></td><td><code>GB</code></td><td>2-Button Gamepad</td><td>D-pad + <code>A</code> / <code>B</code> + <code>ESC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>6</strong></td><td><code>PS</code>, <code>4BTN</code></td><td>4-Button Gamepad</td><td>D-pad + <code>○</code> / <code>×</code> / <code>□</code> / <code>△</code> (<code>A</code>/<code>B</code>/<code>X</code>/<code>Y</code>) + <code>ESC</code> / <code>ENT</code></td></tr>
+        <tr><td><strong>7</strong></td><td><code>SIMPLE</code>, <code>2BTN</code></td><td>Simple 2-Button</td><td>2 large round buttons (<code>&lt;</code> / <code>&gt;</code>) + <code>SELECT</code> / <code>START</code></td></tr>
+        <tr><td><strong>8</strong></td><td><code>JOYCON</code>, <code>SWITCH</code></td><td>Joy-Con Style</td><td>Left: <code>-</code> / <code>SPC</code> stick button / 4-way D-pad, Right: <code>+</code> / <code>XYAB</code> / <code>Z</code> stick button</td></tr>
+      </tbody>
+    </table>
+
+    <pre>?"GJ PAD 8"          : ' Show Joy-Con style pad
+?"GJ PAD JOYCON"     : ' Alias is also supported
+?"GJ SKIN 9"         : ' Apply Joy-Con style skin
+?"GJ SAVE"           : ' Save settings to Flash (NVS)</pre>
+
+    <h2 id="layout-params">2. Layout Structure &amp; Default Values (<code>SCRPOS</code> / <code>SCRBM</code> / <code>GAP</code> / <code>MARGIN</code>)</h2>
+
+    <h3>Landscape Layout Structure</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/layout_diagram_landscape.svg" alt="Landscape Layout Diagram" />
+    </div>
+
+    <h3>Portrait Layout Structure</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/layout_diagram_portrait.svg" alt="Portrait Layout Diagram" />
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Command</th><th>Meaning</th><th>Default</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GJ SCRPOS</code></td><td>IJ screen alignment and pixel offset</td><td>Center (<code>0, 0</code>)</td><td>Auto-adjusted per orientation/size for <code>PAD 3–8</code> to avoid overlap</td></tr>
+        <tr><td><code>GJ SCRBM</code></td><td>Background margin (<code>TCOL</code>) around IJ screen</td><td><strong><code>2</code></strong> px</td><td>Prevents characters from touching the bezel or frame</td></tr>
+        <tr><td><code>GJ GAP</code></td><td>Safe distance from IJ screen edge to PAD</td><td><strong><code>6</code></strong> px</td><td><code>TOP</code>/<code>RIGHT</code>/<code>BOTTOM</code>/<code>LEFT</code> configurable (<code>22px</code> / starts at <code>h/2</code> on <code>320×480</code> portrait)</td></tr>
+        <tr><td><code>GJ MARGIN</code></td><td>Reserved area from LCD outer edges for PAD</td><td><strong><code>0</code></strong> (Auto)</td><td>When <code>0</code>: <code>320×480</code> portrait reserves bottom <strong><code>50%</code> (240px)</strong>; landscape <code>KBD/CALC</code> <strong><code>40%</code></strong>; <code>GB/PS/7</code> <code>44px</code> (<strong><code>33%</code></strong> on <code>320×240</code>)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="preview-320x240">3. 320×240 (4:3) Previews (M5Stack Core2 / Core, etc.)</h2>
+    <div class="note">
+      Each preview pairs a <code>PAD</code> with a matching <code>SKIN</code> (<code>PAD 6</code> uses <code>SKIN 6</code>, <code>PAD 8</code> uses <code>SKIN 9</code>).
+    </div>
+
+    <h3>Landscape (<code>320×240</code>)</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/pad_320x240_landscape.svg" alt="320x240 Landscape PAD 1-8" />
+    </div>
+
+    <h3>Portrait (<code>240×320</code>)</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/pad_320x240_portrait.svg" alt="240x320 Portrait PAD 1-8" />
+    </div>
+
+    <h2 id="preview-480x320">4. 480×320 (3:2) Previews (CYD / 480×320 LCD, etc.)</h2>
+
+    <h3>Landscape (<code>480×320</code>)</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/pad_480x320_landscape.svg" alt="480x320 Landscape PAD 1-8" />
+    </div>
+
+    <h3>Portrait (<code>320×480</code>)</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/pad_480x320_portrait.svg" alt="320x480 Portrait PAD 1-8" />
+    </div>
+
+    <h2 id="pad3-kbd">5. PAD 3 (Keyboard) 5-Page Switching</h2>
+    <p><code>PAD 3</code> (<code>KBD</code>) supports <strong>5 switchable keyboard pages</strong> so you can touch-type alphanumeric characters, symbols, Japanese Katakana, and IchigoJam graphic/emoji characters.</p>
+    <table>
+      <thead>
+        <tr><th>Page</th><th>Name</th><th>Keys Included</th><th>How to Switch</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td><code>ABC</code></td><td>Digits <code>1–0</code>, uppercase <code>A–Z</code>, <code>"</code> <code>(</code> <code>)</code> <code>:</code> <code>?</code></td><td><code>SH</code> → Page 1, <code>KN</code> → Page 2</td></tr>
+        <tr><td><strong>1</strong></td><td><code>SYM</code></td><td>Symbols <code>! @ # $ % &amp; ' = - + * / &lt; &gt; [ ] ; , . _ ^ ~ \ | { } `</code></td><td><code>sh</code> → Page 0, <code>KN</code> → Page 2</td></tr>
+        <tr><td><strong>2</strong></td><td><code>KANA1</code></td><td>Katakana (<code>ｱ–ﾉ</code>, <code>ﾏ–ﾛ</code>), <code>ﾞ</code> <code>ﾟ</code> <code>ｰ</code> <code>･</code></td><td><code>KN2</code> → Page 3</td></tr>
+        <tr><td><strong>3</strong></td><td><code>KANA2</code></td><td>Katakana (<code>ﾊ–ﾎ</code>, <code>ﾜｦﾝ</code>, small kana), punctuation, some graphic chars</td><td><code>IJS</code> → Page 4</td></tr>
+        <tr><td><strong>4</strong></td><td><code>IJ_SYM</code></td><td>IchigoJam emoji &amp; semi-graphic chars (<code>0x80–0x9F</code>, <code>0xF1–0xFA</code>)</td><td><code>ABC</code> → Page 0</td></tr>
+      </tbody>
+    </table>
+
+    <h3>480×320 Portrait (<code>320×480</code>) 5-Page Preview</h3>
+    <div class="diagram-box">
+      <img src="../images/pad_guide/pad3_kbd_pages_480x320_portrait.svg" alt="PAD 3 Keyboard 5-Page Preview" />
+    </div>
+  </div>
+</body>
+</html>

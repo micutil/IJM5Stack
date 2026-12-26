@@ -83,6 +83,8 @@
       <a href="README.html">README</a>
       <a href="SAMPLES.html">サンプルプログラム集</a>
       <a href="MJRefer.html">MicJack コマンドリファレンス</a>
+      <a href="GJPadGuide.html">GJ PAD ガイド</a>
+      <a href="en/MJRefer.html">🌐 English</a>
     </nav>
     <h1 id="micjack-コマンドリファレンスijm5stack-対応状況付き"><img src="images/ijm5stack-icon-256.png" alt="" style="height:30px;width:auto;vertical-align:middle;margin-right:8px;" />MicJack コマンドリファレンス（<code>IJM5Stack</code> 対応状況付き）</h1>
 <p>元資料：<a href="https://github.com/micutil/MicJack">MicJack</a> 同梱 <code>MJRefer.pdf</code> をベースに、<strong><code>IJM5Stack</code> 内蔵 MicJack での対応状況</strong> を追記したリファレンスです。</p>
@@ -92,6 +94,11 @@
 <li><strong>🆕 M5内蔵拡張</strong>: <code>IJM5Stack</code> で追加・拡張したコマンドです</li>
 </ul>
 <blockquote><strong>プログラム内での返答取得について</strong>：<br><code>MJ</code> コマンドの応答（<code>&#x27;</code> で始まるコメント行や HTTP 受信データ）は IJM5Stack のキーボード入力バッファに届きます。ダイレクト実行時はそのまま画面に表示されますが、<code>RUN</code> 中に結果を受け取る場合は <code>INKEY()</code> や <code>INPUT</code> で読み取ってください。</blockquote>
+<div style="margin:14px 0;padding:12px 16px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;">
+  <strong>🔧 フォーク・独自拡張コマンドを追加される開発者の方へ（プレフィックスのお願い）</strong><br />
+  本プロジェクトでは、今後の機能拡張でも <code>MJ</code>・<code>GJ</code>・<code>BJ</code>・<code>TJ</code> のように<strong>2文字目を <code>J</code> に固定した <code>○J</code> 系プレフィックス</strong>を公式コマンドの予約領域として使用します。<br />
+  フォークやカスタムビルドで独自の <code>?"..."</code> コマンドを追加される場合は、将来の公式アップデートや他の拡張との衝突を防ぐため、<strong>2文字目に <code>J</code> を使わず、ご自身の識別文字（<code>J</code> 以外の 1文字）を 2文字目に固定した独自体系</strong>（例：<code>○X</code> → <code>MX</code> / <code>GX</code>、あるいは <code>○K</code> → <code>MK</code> / <code>GK</code> のように 1文字に統一）をご利用いただけますと幸いです。
+</div>
 <hr />
 <h2 id="コマンド一覧ijm5stack-対応状況">📋 コマンド一覧（<code>IJM5Stack</code> 対応状況）</h2>
 <h3 id="1-wi-fi-接続管理本体情報">1. 📶 Wi-Fi 接続・管理・本体情報</h3>

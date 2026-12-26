@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicJack Command Reference (IJM5Stack)</title>
+  <link rel="icon" type="image/png" href="../images/ijm5stack-icon-256.png" />
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--text:#1f2937;--border:#e5e7eb;--accent:#d92d20;--code-bg:#111827;--code-text:#f9fafb;--inline-bg:#f3f4f6;--link:#0969da;}
+    *{box-sizing:border-box;}
+    body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;}
+    .container{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 28px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+    nav{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:0.95rem;}
+    nav a{margin-right:16px;text-decoration:none;font-weight:600;color:var(--link);}
+    h1{margin-top:0;font-size:1.65rem;border-bottom:2px solid var(--accent);padding-bottom:10px;}
+    h2{margin-top:2.2rem;font-size:1.3rem;border-left:4px solid var(--accent);padding-left:10px;}
+    h3{margin-top:1.5rem;font-size:1.08rem;color:#111827;}
+    a{color:var(--link);}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--inline-bg);padding:2px 6px;border-radius:4px;font-size:0.91em;}
+    table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.93rem;}
+    th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+    th{background:#f3f4f6;}
+    blockquote{margin:14px 0;padding:12px 16px;background:#fef2f2;border-left:4px solid var(--accent);border-radius:6px;}
+    .note{margin:14px 0;padding:12px 16px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="README.html">README</a>
+      <a href="SAMPLES.html">Samples</a>
+      <a href="MJRefer.html">MicJack Reference</a>
+      <a href="GJPadGuide.html">GJ PAD Guide</a>
+      <a href="../MJRefer.html">🌐 日本語</a>
+    </nav>
+
+    <h1><img src="../images/ijm5stack-icon-256.png" alt="" style="height:30px;width:auto;vertical-align:middle;margin-right:8px;" />MicJack Command Reference (<code>IJM5Stack</code> Support Matrix)</h1>
+    <p>Based on <a href="https://github.com/micutil/MicJack">MicJack</a> <code>MJRefer.pdf</code>, annotated with built-in <code>IJM5Stack</code> support (<a href="../ijm5stack/src/ij_micjack.cpp">ij_micjack.cpp</a>).</p>
+
+    <blockquote><strong>Reading responses inside BASIC programs</strong>:<br />Responses from <code>MJ</code> commands (comment lines starting with <code>'</code> or HTTP body data) are pushed into the keyboard input buffer. In direct mode they print directly; inside <code>RUN</code>, read them using <code>INKEY()</code> or <code>INPUT</code>.</blockquote>
+
+    <div class="note">
+      <strong>🔧 Note for Forks &amp; Custom Extensions (Command Prefix Convention)</strong><br />
+      In this project, 2-letter prefixes ending with <code>J</code> (<code>MJ</code>, <code>GJ</code>, <code>BJ</code>, <code>TJ</code>, and future <code>?J</code> commands) are reserved for official extensions.<br />
+      When adding custom <code>?"..."</code> commands in a fork or custom build, please avoid using <code>J</code> as the second letter. Instead, choose <strong>one dedicated identifier letter other than <code>J</code></strong> for the second character and use it consistently across your extensions (e.g., <code>?X</code> such as <code>MX</code> / <code>GX</code>, or <code>?K</code> such as <code>MK</code> / <code>GK</code>) rather than mixing arbitrary letters per feature.
+    </div>
+
+    <h2>📋 Command Overview</h2>
+
+    <h3>1. 📶 Wi-Fi Connection, Management &amp; Device Info</h3>
+    <table><thead><tr><th>Command</th><th>Description</th><th><code>IJM5Stack</code></th></tr></thead><tbody>
+      <tr><td><code>MJ APC</code> / <code>TJ APC</code> / <code>FP APC</code></td><td>Connect to Wi-Fi AP (<code>&lt;SSID|idx&gt; &lt;PASS&gt;</code>, saves to NVS)</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ APCHEX</code></td><td>Connect using hex-encoded SSID/password</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ APD</code> / <code>MJ APL</code> / <code>MJ APS</code></td><td>Disconnect / Scan APs (0–9) / Check status (<code>1</code>/<code>0</code>, <code>S</code>=SSID)</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ SSID</code> / <code>MJ PWD</code> / <code>MJ SOFTAP</code></td><td>Get/set default SSID/password / Start SoftAP</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ RGA</code> / <code>RGC</code> / <code>RGL</code> / <code>RGD</code></td><td>Register (0–7) / Connect / List / Delete saved APs</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ LIP</code> / <code>MJ MAC</code> / <code>MJ MACADDR</code></td><td>Get local IP / MAC address</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ VER</code> / <code>MJ MJVER</code> / <code>MJ CONF</code> / <code>MJ RESET</code></td><td>Version / Pin &amp; status info / Reset reason</td><td>✅ Supported</td></tr>
+    </tbody></table>
+
+    <h3>2. 🌐 HTTP / HTTPS &amp; Kidspod;</h3>
+    <table><thead><tr><th>Command</th><th>Description</th><th><code>IJM5Stack</code></th></tr></thead><tbody>
+      <tr><td><code>MJ GET &lt;url&gt;</code> / <code>MJ GETS &lt;url&gt;</code></td><td>HTTP / HTTPS GET</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ POST START &lt;url&gt;</code> .. <code>END</code> / <code>MJ POSTS ...</code></td><td>HTTP / HTTPS POST (<code>CANCEL</code>/<code>STOP</code>/<code>ESC</code> to abort)</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ GETHOME</code> / <code>GETSHOME</code> / <code>GETLAST</code> / <code>GETSLAST</code></td><td>Home / last URL GET</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ PROXY</code> / <code>MJ PORT</code> / <code>MJ PCT</code></td><td>Proxy host/port / Comment output mode (<code>0|1</code>)</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ SPW</code> / <code>MJ GKP &lt;id&gt;</code> / <code>MJ PKP &lt;title&gt;</code></td><td>Kidspod; token / Download / Upload program</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ GSP &lt;name&gt;</code></td><td>Download built-in sample (<code>docs/samples/&lt;name&gt;.bas</code>)</td><td>🆕✅ Supported</td></tr>
+    </tbody></table>
+
+    <h3>3. 🖥️ LCD, Touch, Server, UDP &amp; Pin Config</h3>
+    <table><thead><tr><th>Command</th><th>Description</th><th><code>IJM5Stack</code></th></tr></thead><tbody>
+      <tr><td><code>MJ EXTLCD [0..5]</code> / <code>MJ EXTLCDPIN</code></td><td>External SPI LCD driver &amp; pin config</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ TOUCH</code> / <code>MJ TOUCHPIN</code> / <code>MJ TOUCHCAL</code></td><td>Read touch / XPT2046 pins / 4-point calibration</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ SVR</code> / <code>MJ SVR STOP</code></td><td>Start/stop Web Keyboard &amp; mirroring server (Port 80)</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ TCP</code> / <code>MJ UDP</code></td><td>TCP client &amp; UDP send/receive/broadcast</td><td>✅ Supported</td></tr>
+      <tr><td><code>MJ VOL [0..100]</code> / <code>MJ ROT [0..3]</code></td><td>Sound volume (default <code>13</code>) / LCD rotation</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ DISP [0..3] [&lt;rot&gt;]</code> / <code>MJ SCREEN</code></td><td>LCD font &amp; zoom mode / Virtual text screen size</td><td>🆕✅ Supported</td></tr>
+      <tr><td><code>MJ PIN</code> / <code>RGBPIN</code> / <code>I2C</code> / <code>ENV</code> / <code>IR</code> / <code>FACES</code></td><td>GPIO/RGB remap, I2C, ENV sensor, IR TX/RX, FACES panel</td><td>🆕✅ Supported</td></tr>
+    </tbody></table>
+
+    <h3>4. 💾 SPIFFS / microSD, 5. 🕒 NTP/RTC, 6. 🚁 Tello &amp; 7. ⌨️ BLE Keyboard</h3>
+    <ul>
+      <li><strong>SPIFFS</strong>: <code>MJ SAVE</code> / <code>LOAD</code> / <code>DELETE</code> / <code>FILES</code> (<code>DIR</code>)</li>
+      <li><strong>microSD</strong>: <code>MJ SDINIT</code> / <code>SDSAVE</code> / <code>SDLOAD</code> / <code>SDDIR</code> / <code>SDDEL</code> / <code>SDWRITE</code> / <code>SDREAD</code></li>
+      <li><strong>NTP / RTC / Sleep</strong>: <code>MJ NTP</code> / <code>MJ GETRTC</code> / <code>MJ SETRTC</code> / <code>MJ SLEEP &lt;sec&gt;</code></li>
+      <li><strong>Tello (<code>TJ</code> / <code>FP</code>)</strong>: <code>TJ INIT</code> / <code>CLOSE</code> / <code>STATE</code> / <code>RESON</code> / <code>RESOFF</code> / <code>TJ &lt;cmd&gt;</code> / <code>TJ Q&lt;cmd&gt;</code> / <code>QRUN</code> / <code>QCLR</code></li>
+      <li><strong>BLE Keyboard (<code>BJ</code>)</strong>: <code>BJ SCAN</code> / <code>BJ CONN</code> / <code>BJ STAT</code> / <code>BJ DISC</code> / <code>BJ FORGET</code> / <code>BJ JIS</code> / <code>BJ US</code></li>
+    </ul>
+
+    <h2>🎨 8. GraphicJack (<code>GJ</code> / <code>PC</code>) 16-Color Graphics, Sprites &amp; UI 🆕</h2>
+    <p>See <a href="GJPadGuide.html"><strong>GJPadGuide.html</strong></a> for virtual pads (<code>GJ PAD 1–8</code>), skins (<code>GJ SKIN 1–9</code>), and layout diagrams.</p>
+    <ul>
+      <li><strong>Graphics &amp; Sprites</strong>: <code>GJ MODE &lt;0|1|2&gt;</code>, <code>GJ OFF</code>, <code>GJ CLS</code>, <code>GJ PSET</code>, <code>GJ LINE</code>, <code>GJ BOX</code>, <code>GJ CIRCLE</code>, <code>GJ TEXT</code>, <code>GJ IMAGE &lt;0..5&gt;</code>, <code>GJ PSPR</code>, <code>GJ SPR</code>, <code>GJ DEF</code>, <code>GJ DSPR</code></li>
+      <li><strong>Colors &amp; Frame</strong>: <code>GJ TCOL</code>, <code>GJ BORDER</code>, <code>GJ SKIN &lt;0..9&gt;</code>, <code>GJ BGIMG</code>, <code>GJ TITLE</code></li>
+      <li><strong>Layout &amp; Virtual Pad</strong>: <code>GJ SCRPOS</code>, <code>GJ ZOOM</code>, <code>GJ MARGIN</code>, <code>GJ GAP</code> (default <code>6</code>), <code>GJ SCRBM</code> (default <code>2</code>), <code>GJ VLED</code>, <code>GJ PAD &lt;0..8|OFF|KBD|CALC|GB|PS|SIMPLE|JOYCON&gt;</code>, <code>GJ PADKEY</code>, <code>GJ SAVE</code>, <code>GJ RESET</code></li>
+    </ul>
+  </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack README (English)</title>
+  <link rel="icon" type="image/png" href="../images/ijm5stack-icon-256.png" />
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--text:#1f2937;--border:#e5e7eb;--accent:#d92d20;--code-bg:#111827;--code-text:#f9fafb;--inline-bg:#f3f4f6;--link:#0969da;}
+    *{box-sizing:border-box;}
+    body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;}
+    .container{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 28px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+    nav{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:0.95rem;}
+    nav a{margin-right:16px;text-decoration:none;font-weight:600;color:var(--link);}
+    h1{margin-top:0;font-size:1.65rem;border-bottom:2px solid var(--accent);padding-bottom:10px;}
+    h2{margin-top:2.2rem;font-size:1.3rem;border-left:4px solid var(--accent);padding-left:10px;}
+    h3{margin-top:1.5rem;font-size:1.08rem;color:#111827;}
+    a{color:var(--link);}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--inline-bg);padding:2px 6px;border-radius:4px;font-size:0.91em;}
+    pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.45;}
+    pre code{background:transparent;color:inherit;padding:0;}
+    table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:0.93rem;}
+    th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;}
+    th{background:#f3f4f6;}
+    .tip{margin:14px 0;padding:12px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;}
+    .caution{margin:18px 0;padding:16px 20px;background:#fef2f2;border:2px solid #d92d20;border-radius:10px;color:#7f1d1d;}
+    .note{margin:14px 0;padding:12px 16px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="README.html">README</a>
+      <a href="SAMPLES.html">Samples</a>
+      <a href="MJRefer.html">MicJack Reference</a>
+      <a href="GJPadGuide.html">GJ PAD Guide</a>
+      <a href="../README.html">🌐 日本語</a>
+    </nav>
+
+    <h1><img src="../images/ijm5stack-logo-256.png" alt="IJM5Stack" style="height:52px;width:auto;vertical-align:middle;" /></h1>
+    <p>An unofficial community port and extended <strong>IchigoJam BASIC 1.4 (MIT License edition) compatible firmware</strong> for M5Stack ESP32 / RISC-V devices and generic ESP32 boards.</p>
+
+    <div class="tip">
+      <strong>🚀 Web Installer (Flash directly from your browser)</strong>: <a href="https://micutil.github.io/IJM5Stack/?lang=en">https://micutil.github.io/IJM5Stack/?lang=en</a><br />
+      <span style="font-size:0.92em;color:#374151;">(Use Google Chrome or Microsoft Edge to flash your USB-connected M5Stack / ESP32 directly without installing any tools.)</span>
+    </div>
+
+    <p>In addition to the standard IchigoJam BASIC command set, this firmware includes <strong><a href="https://github.com/micutil/MicJack">MicJack</a></strong> (an enhanced evolution of <a href="http://mixjuice.shizentai.jp/">MixJuice</a>), providing built-in Wi-Fi, HTTP/HTTPS, UDP, NTP clock sync, SPIFFS/microSD storage, smartphone Web Keyboard, BLE keyboard pairing, Tello drone control, and the <strong>16-color graphics &amp; sprite extension <code>GraphicJack (GJ)</code></strong>.</p>
+    <p><img src="../images/IJM5Atom.jpg" alt="IJM5Stack demo" style="max-width:380px;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:10px;margin:10px 0;" /></p>
+
+    <h2>📚 Documentation</h2>
+    <ul>
+      <li><strong>Sample Programs</strong>: <a href="SAMPLES.md">SAMPLES.md</a> / <a href="SAMPLES.html">SAMPLES.html</a></li>
+      <li><strong>MicJack Command Reference</strong>: <a href="MJRefer.md">MJRefer.md</a> / <a href="MJRefer.html">MJRefer.html</a> (<a href="../MJRefer.html">日本語</a>)</li>
+      <li><strong>Virtual Pad (<code>GJ PAD</code>) &amp; Layout Guide</strong>: <a href="GJPadGuide.md">GJPadGuide.md</a> / <a href="GJPadGuide.html">GJPadGuide.html</a> (<a href="../GJPadGuide.html">日本語</a>)</li>
+      <li><strong>IchigoJam-T Adapter PCBs (12 Boards)</strong>: <a href="../docs/pcb/index.html">docs/pcb/index.html</a></li>
+      <li><strong>External SPI LCD Adapter PCBs (2 Boards)</strong>: <a href="../docs/pcb/ext_lcd_base/index.html">28P DIP Universal Base</a> / <a href="../docs/pcb/atom_ext_lcd/index.html">M5Atom Dedicated</a></li>
+    </ul>
+
+    <div class="caution">
+      <strong style="font-size:1.05rem;color:#b91c1c;">⚠️ IMPORTANT (Hardware Safety): All GPIOs are 3.3V ONLY (NO 5V INPUT!)</strong>
+      <p style="margin:8px 0 6px;"><strong>ESP32 / ESP32-S3 / ESP32-C3 GPIOs are NOT 5V-tolerant.</strong> Applying more than 3.6V (e.g., 5V) to <code>OUT</code> / <code>IN</code> / <code>ANA</code> / <code>I2C</code> / <code>UART</code> / <code>SPI</code> will permanently damage the IC. Always use 3.3V logic or a level shifter.</p>
+    </div>
+
+    <h2>📌 Supported Boards &amp; Pinouts</h2>
+    <p>Detailed pinout tables for M5Stack Core/Core2/CoreS3, M5StickC Plus/Plus2/StickS3, M5Atom Lite/Matrix/Echo/AtomS3, M5Stamp Pico/C3U/S3, M5Cardputer/Adv, and Generic ESP32/C3/S3 are available in <a href="README.md">README.md</a> and <a href="../README.html">README.html</a>.</p>
+
+    <h2>🖥️ LCD Display Mode (<code>?"MJ DISP ..."</code>)</h2>
+    <ul>
+      <li><code>?"MJ DISP 0"</code>: Built-in <code>Font0</code> + fit-to-screen</li>
+      <li><code>?"MJ DISP 1"</code>: 8×8 dot font + fit-to-screen</li>
+      <li><code>?"MJ DISP 2"</code> (Default): 8×8 dot font + integer zoom (1x / max integer fit) with cursor tracking</li>
+      <li><code>?"MJ DISP 3"</code>: 8×8 dot font + 2x (16×16px) cursor-tracking zoom</li>
+    </ul>
+
+    <h2>📺 External SPI LCD &amp; Touch (<code>-DIJ_EXT_ILI9341=1</code>)</h2>
+    <pre><code>?"MJ EXTLCD 1"                ' 0:ILI9341, 1:ST7796, 2:ILI9488, 3:ST7789, 4:ST7789 Inv, 5:ST7796 Inv
+?"MJ EXTLCDPIN OUT"           ' Use OUT1..OUT5 for 28P DIP Universal Base PCB (STD for board default)
+?"MJ TOUCHPIN 14 27 19 13"    ' Configure XPT2046 touch pins (&lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd_cs] | OFF)
+?"MJ TOUCHCAL"                ' Run 4-point touch calibration (saved to NVS)
+?"MJ ROT 1"                   ' Rotate LCD (0..3 in 90-degree steps)</code></pre>
+
+    <h2>⌨️ Keyboards &amp; Web Keyboard</h2>
+    <ul>
+      <li><strong>Built-in Keyboard</strong>: M5Cardputer / M5Cardputer-Adv</li>
+      <li><strong>USB Serial (115200 bps)</strong>: IJUtilities or any serial terminal</li>
+      <li><strong>Bluetooth (BLE) Keyboard</strong>: <code>?"BJ SCAN"</code> → <code>?"BJ CONN 0"</code> (<code>?"BJ JIS"</code> / <code>?"BJ US"</code>)</li>
+      <li><strong>M5Stack CardKB (I2C <code>0x5F</code>) &amp; FACES / JoyC</strong>: Auto-detected on boot</li>
+      <li><strong>Smartphone / PC Web Keyboard</strong>: Hold <code>BtnA</code> for 1.5s or run <code>?"MJ SVR"</code> to start SoftAP (<code>IJM5Stack</code>) and QR codes for full-dot mirroring &amp; virtual keyboard (<code>http://micjack.local/</code>).</li>
+    </ul>
+
+    <h2>📡 Built-in MicJack (<code>MJ</code> / <code>GJ</code> / <code>BJ</code> / <code>TJ</code>) Commands</h2>
+    <p>See <a href="MJRefer.html"><strong>MJRefer.html</strong></a> (<a href="MJRefer.md">Markdown</a>) for the full command reference, and <a href="GJPadGuide.html"><strong>GJPadGuide.html</strong></a> for virtual pads (<code>GJ PAD 1–8</code>), skins (<code>GJ SKIN 1–9</code>), and layout parameters.</p>
+    <div class="note">
+      <strong>🔧 Note for Forks &amp; Custom Extensions (Command Prefix Convention)</strong><br />
+      In this project, 2-letter prefixes ending with <code>J</code> (<code>MJ</code>, <code>GJ</code>, <code>BJ</code>, <code>TJ</code>, and future <code>?J</code> commands) are reserved for official extensions.<br />
+      When adding custom <code>?"..."</code> commands in a fork or custom build, please avoid using <code>J</code> as the second letter. Instead, choose <strong>one dedicated identifier letter other than <code>J</code></strong> for the second character and use it consistently across your extensions (e.g., <code>?X</code> such as <code>MX</code> / <code>GX</code>, or <code>?K</code> such as <code>MK</code> / <code>GK</code>) rather than mixing arbitrary letters per feature.
+    </div>
+
+    <h2>📄 License, Trademarks &amp; Disclaimer</h2>
+    <ul>
+      <li><strong>License</strong>: <strong>MIT License</strong> (<a href="../LICENSE">LICENSE</a>), inheriting <a href="https://github.com/IchigoJam/ichigojam-firm">IchigoJam/ichigojam-firm</a>.</li>
+      <li><strong>Trademarks</strong>: "IchigoJam" is a registered trademark of jig.jp Co., Ltd. "M5Stack", "M5Stick", "M5Atom", "M5Stamp", and "M5Cardputer" are trademarks of M5Stack Technology Co., Ltd. Unofficial community firmware.</li>
+      <li><strong>Disclaimer</strong>: Provided <strong>AS-IS</strong> without warranty. Always verify <strong>3.3V-only</strong> voltage levels and PCB Gerber files before hardware use. Generative AI was used in parts of code, docs, samples, and PCB data.</li>
+    </ul>
+  </div>
+</body>
+</html>

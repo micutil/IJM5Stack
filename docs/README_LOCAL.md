@@ -1,4 +1,6 @@
-# <img src="manuals/images/ijm5stack-icon-256.png" height="30" align="absmiddle" alt=""> IJM5Stack 1.0.0 ローカル Web インストーラ
+# <img src="manuals/images/ijm5stack-icon-256.png" height="30" align="absmiddle" alt=""> IJM5Stack 1.2.0 ローカル Web インストーラ
+
+🌐 **日本語** | [English (README_LOCAL_en.md)](README_LOCAL_en.md) / [English HTML](README_LOCAL_en.html)
 
 このフォルダ一式をそのまま展開し、お使いの OS に合わせて以下をダブルクリックしてください（Google Chrome または Microsoft Edge が必要です）。
 

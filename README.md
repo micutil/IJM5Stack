@@ -1,5 +1,7 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="images/ijm5stack-logo-white-512.png"><img alt="IJM5Stack" src="images/ijm5stack-logo-512.png" height="60"></picture>
 
+🌐 **日本語** | [English (en/README.md)](en/README.md) / [English HTML](en/README.html)
+
 M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボード向けの **IchigoJam BASIC 1.4（MIT ライセンス版）互換ファームウェア**（コミュニティによる非公式移植・拡張プロジェクト）です。
 
 > [!TIP]
@@ -478,6 +480,11 @@ arduino-cli compile \
 
 ## 📡 内蔵 MicJack（Wi-Fi / HTTP / HTTPS / UDP / NTP / SPIFFS / Tello）コマンド
 [MicJack](https://github.com/micutil/MicJack)（[MixJuice](http://mixjuice.shizentai.jp/) 互換機能拡張版）をファームウェアに内蔵しており、BASIC プログラムやコマンドから `?"MJ ..."`（Tello は `?"TJ ..."` / `?"FP ..."`）を出力するだけで動作します。各コマンドの詳細な書式や引数・対応状況は **[MicJack コマンドリファレンス（MJRefer.md）](MJRefer.md)** / [HTML版](MJRefer.html) をご参照ください。
+
+> [!NOTE]
+> **🔧 フォーク・独自拡張コマンドを追加される開発者の方へ（プレフィックスのお願い）**  
+> 本プロジェクトでは、今後の機能拡張でも **`MJ`・`GJ`・`BJ`・`TJ` のように、2文字目を `J` に固定した `○J` 系プレフィックス** を公式コマンドの予約領域として使用します。  
+> フォークやカスタムビルドで独自の `?"..."` コマンドを追加される場合は、将来の公式アップデートや他の拡張との衝突を防ぐため、**2文字目に `J` を使わず、ご自身の識別文字（`J` 以外の 1文字）を 2文字目に固定した独自体系**（例：`○X` → `MX` / `GX`、あるいは `○K` → `MK` / `GK` のように 1文字に統一）をご利用いただけますと幸いです。
 
 ### 📶 Wi-Fi 接続・AP 管理・本体情報
 - `?"MJ APL"`: 周囲の Wi-Fi アクセスポイント一覧を表示（番号付き）

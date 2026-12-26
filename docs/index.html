@@ -35,6 +35,28 @@
     header {
       text-align: center;
       margin-bottom: 28px;
+      position: relative;
+    }
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    .lang-btn {
+      appearance: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .lang-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
     }
     header h1 {
       margin: 0 0 8px;
@@ -194,14 +216,17 @@
       ブラウザのセキュリティ制限（CORS）により、<code>file://</code> からはマニフェスト（<code>.json</code>）を読み込めず <code>Failed to download manifest</code> エラーになります。<br />
       <code>docs/</code> フォルダで <code>python3 -m http.server 8080</code> を起動し、Chrome / Edge で <code>http://localhost:8080</code> を開くか、GitHub Pages 上からご利用ください。
     </div>
+    <div class="lang-bar">
+      <button type="button" id="lang-toggle" class="lang-btn">🌐 English</button>
+    </div>
     <header>
       <h1><img src="manuals/images/ijm5stack-logo-white-256.png" alt="IJM5Stack" style="height:52px;width:auto;vertical-align:middle;" /> <span style="font-size:1.3rem;vertical-align:middle;color:var(--accent);">1.2.0</span></h1>
-      <p>IJM5Stack v1.2.0 — IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
-      <p style="margin-top:4px;font-size:0.9rem;">＊ここ（要：Google Chrome または Microsoft Edge）でファームを書き込めます</p>
+      <p id="hdr-sub1">IJM5Stack v1.2.0 — IchigoJam BASIC 1.4（MITライセンス版）互換ファームウェア（非公式）</p>
+      <p id="hdr-sub2" style="margin-top:4px;font-size:0.9rem;">＊ここ（要：Google Chrome または Microsoft Edge）でファームを書き込めます</p>
     </header>
 
     <div class="card">
-      <div class="step-title">STEP 1. 機種を選択</div>
+      <div class="step-title" id="step1-title">STEP 1. 機種を選択</div>
       <div class="grid" id="board-grid">
         <button class="opt-btn selected" data-board="m5stack_core">
           <span class="opt-name"><img class="opt-icon" src="manuals/images/core-color-128.png" alt="" />M5Stack Core</span>
@@ -283,29 +308,29 @@
     </div>
 
     <div class="card">
-      <div class="step-title">STEP 2. プログラム領域サイズを選択</div>
+      <div class="step-title" id="step2-title">STEP 2. プログラム領域サイズを選択</div>
       <div class="grid" id="mem-grid">
         <button class="opt-btn selected" data-mem="1k">
-          <span class="opt-name">1K 版（標準）</span>
-          <span class="opt-desc">プログラム 1024B / 配列 [0..101] / NVS保存</span>
+          <span class="opt-name" id="mem-1k-name">1K 版（標準）</span>
+          <span class="opt-desc" id="mem-1k-desc">プログラム 1024B / 配列 [0..101] / NVS保存</span>
         </button>
         <button class="opt-btn" data-mem="4k">
-          <span class="opt-name">4K 版（拡張）</span>
-          <span class="opt-desc">プログラム 4096B / 配列 [0..1023] / SPIFFS保存</span>
+          <span class="opt-name" id="mem-4k-name">4K 版（拡張）</span>
+          <span class="opt-desc" id="mem-4k-desc">プログラム 4096B / 配列 [0..1023] / SPIFFS保存</span>
         </button>
       </div>
     </div>
 
     <div class="card">
-      <div class="step-title">STEP 3. 外付け SPI 液晶・タッチ対応を選択</div>
+      <div class="step-title" id="step3-title">STEP 3. 外付け SPI 液晶・タッチ対応を選択</div>
       <div class="grid" id="lcd-grid">
         <button class="opt-btn selected" data-lcd="none">
-          <span class="opt-name">なし（通常版）</span>
-          <span class="opt-desc">本体 LCD（Core2 / CoreS3 は内蔵タッチ対応）またはシリアル / Webモニター出力</span>
+          <span class="opt-name" id="lcd-none-name">なし（通常版）</span>
+          <span class="opt-desc" id="lcd-none-desc">本体 LCD（Core2 / CoreS3 は内蔵タッチ対応）またはシリアル / Webモニター出力</span>
         </button>
         <button class="opt-btn" data-lcd="ili9341" id="btn-ili9341">
-          <span class="opt-name">あり（外付け SPI 液晶・タッチ対応）</span>
-          <span class="opt-desc">ILI9341 / ST7789 (240×320)・ST7796 / ILI9488 (480×320)・XPT2046 タッチ対応（MJ EXTLCD で切替）</span>
+          <span class="opt-name" id="lcd-ili-name">あり（外付け SPI 液晶・タッチ対応）</span>
+          <span class="opt-desc" id="lcd-ili-desc">ILI9341 / ST7789 (240×320)・ST7796 / ILI9488 (480×320)・XPT2046 タッチ対応（MJ EXTLCD で切替）</span>
         </button>
       </div>
       <div id="no-ili-note" class="notice hidden">
@@ -314,9 +339,9 @@
     </div>
 
     <div class="card">
-      <div class="step-title">STEP 4. 書き込みを実行</div>
+      <div class="step-title" id="step4-title">STEP 4. 書き込みを実行</div>
       <div class="summary-box">
-        選択中のファームウェア: <strong id="selected-label">-</strong><br />
+        <span id="lbl-selected-fw">選択中のファームウェア:</span> <strong id="selected-label">-</strong><br />
         <span style="color: var(--muted); font-size: 0.82rem;">Manifest: <code id="selected-manifest">-</code></span>
       </div>
 
@@ -327,7 +352,7 @@
       <div style="margin-top:10px;">
         <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;">
           <input type="checkbox" id="keep-nvs" checked style="width:16px;height:16px;accent-color:var(--accent);" />
-          <span><strong>Wi-Fi / BLE 設定を残す</strong>（NVS 領域 <code>0x9000-0xDFFF</code> を保護してアップデート）</span>
+          <span id="nvs-keep-label"><strong>Wi-Fi / BLE 設定を残す</strong>（NVS 領域 <code>0x9000-0xDFFF</code> を保護してアップデート）</span>
         </label>
         <div id="nvs-status" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
       </div>
@@ -335,20 +360,20 @@
       <div id="boot-guide" class="notice"></div>
 
       <div id="ili-wiring" class="info-box hidden" style="margin-top: 14px;">
-        <strong>外付け SPI 液晶 配線表（ILI9341 / ST7789 / ST7796 / ILI9488 共通）</strong>
+        <strong id="ili-wiring-title">外付け SPI 液晶 配線表（ILI9341 / ST7789 / ST7796 / ILI9488 共通）</strong>
         <table id="wiring-table"></table>
-        <div style="font-size:0.82rem;color:var(--muted);margin-top:8px;">
+        <div id="ili-wiring-hint" style="font-size:0.82rem;color:var(--muted);margin-top:8px;">
           💡 液晶切替: <code>?"MJ EXTLCD 0..5"</code>（0:ILI9341 / 1:ST7796 / 2:ILI9488 / 3:ST7789 / 4:ST7789反転 / 5:ST7796反転）<br />
           💡 カスタムピン: <code>?"MJ EXTLCDPIN &lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl]"</code> ／ XPT2046タッチ: <code>?"MJ TOUCHPIN &lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd]"</code>
         </div>
       </div>
-      <div class="notice" style="margin-top: 14px; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fecaca;">
+      <div id="warn-33v" class="notice" style="margin-top: 14px; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fecaca;">
         <strong>⚠️ 破損注意：GPIO・外部接続はすべて 3.3V 専用（5V 直結厳禁）</strong><br />
         ESP32 / ESP32-S3 の GPIO には 5V 耐性がありません。外付け ILI9341（<code>VCC</code> / <code>LED</code>）・センサー・<code>IN</code> / <code>ANA</code> / <code>UART</code> には <strong>必ず 3.3V</strong> で接続してください（Grove の赤線は 5V のため、市販 5V 専用センサーの直結は破損の原因になります）。
       </div>
     </div>
 
-    <div class="card info-box">
+    <div id="tips-card" class="card info-box">
       <strong>💡 使い方のヒント</strong>
       <ul>
         <li>Google Chrome または Microsoft Edge で開いてください（Safari / Firefox は Web Serial 非対応）。</li>
@@ -358,7 +383,7 @@
       </ul>
     </div>
 
-    <div class="card info-box">
+    <div id="docs-card" class="card info-box">
       <strong>📚 同梱ドキュメント（マニュアル・サンプル）</strong>
       <ul>
         <li><a href="manuals/README.html" target="_blank" style="color: var(--accent);">全体説明書（ピン配置・各種接続方法・4K 仕様）</a>（<a href="manuals/README.md" target="_blank" style="color: var(--muted);">Markdown</a>）</li>
@@ -369,7 +394,7 @@
       </ul>
     </div>
 
-    <div class="card info-box" style="border-color: rgba(248, 113, 113, 0.35);">
+    <div id="license-card" class="card info-box" style="border-color: rgba(248, 113, 113, 0.35);">
       <strong>📄 ライセンス・免責事項（ご利用前に必ずお読みください）</strong>
       <ul>
         <li><strong>ライセンス</strong>: 本ファームウェア（<strong>IJM5Stack</strong>）は <a href="https://github.com/IchigoJam/ichigojam-firm" target="_blank" style="color: var(--accent);">IchigoJam/ichigojam-firm</a> のライセンスを継承し、<strong>MIT License</strong> で公開しています。内蔵ライブラリ（MicJack / M5Unified / M5GFX / LovyanGFX / NimBLE-Arduino / Arduino-ESP32 等）は各作者のライセンスに従います。</li>
@@ -535,19 +560,28 @@
       const manifest = `manifests/${id}.json`;
       const binPath = `firmware/${id}_merged.bin`;
 
-      const memLabel = state.mem === "4k" ? "4K 拡張版" : "1K 標準版";
-      const lcdLabel = state.lcd === "ili9341" ? " + 外付け SPI 液晶・タッチ対応" : "";
-      document.getElementById("selected-label").textContent = `${BOARD_NAMES[state.board]} / ${memLabel}${lcdLabel}`;
+      const memLabel = (currentLang === "en")
+        ? (state.mem === "4k" ? "4K Extended" : "1K Standard")
+        : (state.mem === "4k" ? "4K 拡張版" : "1K 標準版");
+      const lcdLabel = (currentLang === "en")
+        ? (state.lcd === "ili9341" ? " + External SPI LCD & Touch" : "")
+        : (state.lcd === "ili9341" ? " + 外付け SPI 液晶・タッチ対応" : "");
+      const bName = (currentLang === "en" && BOARD_NAMES_EN[state.board]) ? BOARD_NAMES_EN[state.board] : BOARD_NAMES[state.board];
+      const bGuide = (currentLang === "en" && BOOT_GUIDES_EN[state.board]) ? BOOT_GUIDES_EN[state.board] : BOOT_GUIDES[state.board];
+      document.getElementById("selected-label").textContent = `${bName} / ${memLabel}${lcdLabel}`;
       document.getElementById("selected-manifest").textContent = manifest;
       applyManifestWithNvsOption(manifest);
       document.getElementById("bin-download").setAttribute("href", binPath);
-      document.getElementById("boot-guide").textContent = BOOT_GUIDES[state.board];
+      document.getElementById("boot-guide").textContent = bGuide;
 
       const wiringBox = document.getElementById("ili-wiring");
       const wiringTable = document.getElementById("wiring-table");
       if (state.lcd === "ili9341" && WIRING[state.board]) {
         wiringBox.classList.remove("hidden");
-        wiringTable.innerHTML = "<tr><th>外付け液晶ピン</th><th>本体ピン</th></tr>" +
+        const hdr = (currentLang === "en")
+          ? "<tr><th>External LCD Pin</th><th>Board Pin</th></tr>"
+          : "<tr><th>外付け液晶ピン</th><th>本体ピン</th></tr>";
+        wiringTable.innerHTML = hdr +
           WIRING[state.board].map(([k, v]) => `<tr><td>${k}</td><td><code>${v}</code></td></tr>`).join("");
       } else {
         wiringBox.classList.add("hidden");
@@ -591,10 +625,14 @@
       if (!keepNvsEl || !keepNvsEl.checked) {
         revokeNvsBlobs();
         inst.setAttribute("manifest", manifestPath);
-        if (nvsStatusEl) nvsStatusEl.textContent = "初期化モード: NVS 設定領域も含めて丸ごと書き込みます";
+        if (nvsStatusEl) nvsStatusEl.textContent = (currentLang === "en")
+          ? "Clean install mode: full flash including NVS settings"
+          : "初期化モード: NVS 設定領域も含めて丸ごと書き込みます";
         return;
       }
-      if (nvsStatusEl) nvsStatusEl.textContent = "NVS 保護用マニフェストを準備中...";
+      if (nvsStatusEl) nvsStatusEl.textContent = (currentLang === "en")
+        ? "Preparing NVS-preserving manifest..."
+        : "NVS 保護用マニフェストを準備中...";
       try {
         const mRes = await fetch(manifestPath);
         const manifest = await mRes.json();
@@ -623,11 +661,15 @@
         const dynUrl = URL.createObjectURL(new Blob([JSON.stringify(dynManifest)], { type: "application/json" }));
         activeBlobUrls.push(part1Url, part2Url, dynUrl);
         inst.setAttribute("manifest", dynUrl);
-        if (nvsStatusEl) nvsStatusEl.textContent = "設定保護モード準備完了（Wi-Fi / BLE 設定は保持されます）";
+        if (nvsStatusEl) nvsStatusEl.textContent = (currentLang === "en")
+          ? "NVS protection ready (Wi-Fi / BLE settings preserved)"
+          : "設定保護モード準備完了（Wi-Fi / BLE 設定は保持されます）";
       } catch (err) {
         if (seq !== nvsReqSeq) return;
         inst.setAttribute("manifest", manifestPath);
-        if (nvsStatusEl) nvsStatusEl.textContent = "通常モードで準備（保護モード読込失敗時は丸ごと書込になります）";
+        if (nvsStatusEl) nvsStatusEl.textContent = (currentLang === "en")
+          ? "Standard mode ready (full flash if protection fails)"
+          : "通常モードで準備（保護モード読込失敗時は丸ごと書込になります）";
       }
     }
 
@@ -639,7 +681,161 @@
       document.getElementById("file-proto-warn").classList.remove("hidden");
     }
 
-    updateUI();
+    const BOARD_NAMES_EN = {
+      m5stack_core: "M5Stack Core",
+      m5stamp_s3: "M5StampS3",
+      m5cardputer: "M5Cardputer",
+      m5cardputer_adv: "M5Cardputer-Adv",
+      m5stickc_plus2: "M5StickC Plus2",
+      m5stick_s3: "M5StickS3",
+      m5stack_core2: "M5Stack Core2",
+      m5stack_cores3: "M5Stack CoreS3",
+      m5atom_echo: "M5Atom Echo",
+      m5stickc_plus: "M5StickC Plus",
+      m5stickc: "M5StickC (Original)",
+      m5atom: "M5Atom Lite / Matrix",
+      m5atoms3: "M5AtomS3",
+      m5stamp_c3u: "M5Stamp C3U",
+      m5stamp_c3: "M5Stamp C3 (Original)",
+      m5stamp_pico: "M5Stamp Pico",
+      generic_esp32: "Generic ESP32",
+      generic_esp32c3: "Generic ESP32-C3",
+      generic_esp32s3: "Generic ESP32-S3"
+    };
+
+    const BOOT_GUIDES_EN = {
+      m5stack_core: "M5Stack Core usually flashes directly over USB-C by clicking INSTALL.",
+      m5stamp_s3: "If M5StampS3 fails to connect, hold the G0 (BOOT) button while plugging in USB-C to enter download mode. Unplug and replug USB-C after flashing.",
+      m5cardputer: "Power off M5Cardputer, hold G0 (BOOT) while plugging in USB-C, then flash. Unplug and replug USB-C afterward.",
+      m5cardputer_adv: "Power off M5Cardputer-Adv, hold G0 (BOOT) while plugging in USB-C, then flash. Unplug and replug USB-C afterward.",
+      m5stickc_plus2: "M5StickC Plus2 usually flashes directly over USB-C by clicking INSTALL.",
+      m5stick_s3: "If M5StickS3 fails to connect, hold G0 (or side button) while plugging in USB-C to enter download mode. Reboot after flashing.",
+      m5stack_core2: "M5Stack Core2 usually flashes directly over USB-C by clicking INSTALL.",
+      m5stack_cores3: "If M5Stack CoreS3 fails to connect, hold the reset button until the green LED lights up (download mode), then flash.",
+      m5atom_echo: "M5Atom Echo usually flashes directly over USB-C by clicking INSTALL.",
+      m5stickc_plus: "M5StickC Plus usually flashes directly over USB-C by clicking INSTALL.",
+      m5stickc: "M5StickC (Original) usually flashes directly over USB-C by clicking INSTALL.",
+      m5atom: "M5Atom Lite / Matrix usually flashes directly over USB-C by clicking INSTALL.",
+      m5atoms3: "If M5AtomS3 fails to connect, hold the side reset button until the green LED lights up, then flash.",
+      m5stamp_c3u: "If M5Stamp C3U fails to connect, hold the center button (G9) while plugging in USB-C to enter download mode.",
+      m5stamp_c3: "M5Stamp C3 (Original) usually flashes directly over USB-C by clicking INSTALL.",
+      m5stamp_pico: "Connect a 3.3V USB-UART adapter to G1/G3/GND/3V3 on M5Stamp Pico and pull G0 to GND on boot before flashing.",
+      generic_esp32: "Connect Generic ESP32 (DevKitC, etc.) via USB and click INSTALL. Hold BOOT (G0) if connection fails.",
+      generic_esp32c3: "If Generic ESP32-C3 (SuperMini / XIAO, etc.) fails to connect, hold BOOT (G9) while plugging in USB-C. Replug after flashing.",
+      generic_esp32s3: "If Generic ESP32-S3 (DevKitC-1, etc.) fails to connect, hold BOOT (G0) while plugging in USB-C. Replug after flashing."
+    };
+
+    const BOARD_DESCS_EN = {
+      m5stack_core: "ESP32 / 320×240 LCD / Speaker",
+      m5stack_core2: "ESP32 / 320×240 LCD / Touch / I2S Audio",
+      m5stack_cores3: "ESP32-S3 / 320×240 LCD / Touch / Audio",
+      m5stickc: 'ESP32 / 0.96" LCD / Red LED / HAT',
+      m5stickc_plus: 'ESP32 / 1.14" LCD / Buzzer / Red LED',
+      m5stickc_plus2: 'ESP32 / 1.14" 135×240 LCD / Buzzer',
+      m5stick_s3: 'ESP32-S3 / 1.14" IPS / ES8311 Audio',
+      m5atom: "ESP32 / SK6812 (1 or 5×5) / USB-C",
+      m5atom_echo: "ESP32 / Built-in I2S Speaker / RGB LED",
+      m5atoms3: 'ESP32-S3 / 0.85" 128×128 LCD / USB-C',
+      m5stamp_pico: "ESP32 / External UART / Ultra-Compact",
+      m5stamp_c3: "ESP32-C3 / USB-UART / RGB LED",
+      m5stamp_c3u: "ESP32-C3 / USB-CDC / RGB LED",
+      m5stamp_s3: "ESP32-S3 / Compact / USB-C",
+      m5cardputer: "Gen-1 V1.0/V1.1 / 240×135 LCD / KB",
+      m5cardputer_adv: "14P Expansion / I2C KB / 240×135 LCD",
+      generic_esp32: "WROOM-32 / DevKitC (UART0)",
+      generic_esp32c3: "SuperMini / XIAO / DevKitM (USB-CDC)",
+      generic_esp32s3: "DevKitC-1, etc. (USB-CDC / RGB G48)"
+    };
+
+    const JA_CACHE = {};
+    const I18N_IDS = [
+      "file-proto-warn", "hdr-sub1", "hdr-sub2", "step1-title", "step2-title",
+      "mem-1k-name", "mem-1k-desc", "mem-4k-name", "mem-4k-desc",
+      "step3-title", "lcd-none-name", "lcd-none-desc", "lcd-ili-name", "lcd-ili-desc",
+      "no-ili-note", "step4-title", "lbl-selected-fw", "bin-download", "nvs-keep-label",
+      "ili-wiring-title", "ili-wiring-hint", "warn-33v", "tips-card", "docs-card", "license-card"
+    ];
+    I18N_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) JA_CACHE[id] = el.innerHTML;
+    });
+    document.querySelectorAll("#board-grid .opt-btn").forEach(b => {
+      const d = b.querySelector(".opt-desc");
+      if (d) JA_CACHE["bd_" + b.dataset.board] = d.textContent;
+      const n = b.querySelector(".opt-name");
+      if (n) JA_CACHE["bn_" + b.dataset.board] = n.innerHTML;
+    });
+
+    const EN_MAP = {
+      "file-proto-warn": '<strong>⚠️ Opened as a local file (<code>file://</code>)</strong><br />Browser CORS restrictions prevent loading <code>.json</code> manifests from <code>file://</code>.<br />Run <code>python3 -m http.server 8080</code> inside <code>docs/</code> and open <code>http://localhost:8080</code> in Chrome/Edge, or use GitHub Pages.',
+      "hdr-sub1": "IJM5Stack v1.2.0 — Unofficial IchigoJam BASIC 1.4 (MIT Edition) Compatible Firmware",
+      "hdr-sub2": "* Flash firmware directly from here (Google Chrome or Microsoft Edge required)",
+      "step1-title": "STEP 1. Select Board",
+      "step2-title": "STEP 2. Select Program Memory Size",
+      "mem-1k-name": "1K Edition (Standard)",
+      "mem-1k-desc": "1024B Program / Array [0..101] / NVS Save",
+      "mem-4k-name": "4K Edition (Extended)",
+      "mem-4k-desc": "4096B Program / Array [0..1023] / SPIFFS Save",
+      "step3-title": "STEP 3. External SPI LCD & Touch",
+      "lcd-none-name": "None (Standard)",
+      "lcd-none-desc": "Built-in LCD (Core2 / CoreS3 touch supported) or Serial / Web Monitor output",
+      "lcd-ili-name": "With External SPI LCD & Touch",
+      "lcd-ili-desc": "Supports ILI9341 / ST7789 (240×320), ST7796 / ILI9488 (480×320), XPT2046 Touch (MJ EXTLCD)",
+      "no-ili-note": "* Original M5Cardputer / M5Atom Echo do not have enough free pins for an external SPI LCD.",
+      "step4-title": "STEP 4. Flash Firmware",
+      "lbl-selected-fw": "Selected Firmware:",
+      "bin-download": "Download Merged Binary (.bin)",
+      "nvs-keep-label": "<strong>Keep Wi-Fi / BLE settings</strong> (Preserve NVS <code>0x9000-0xDFFF</code> during update)",
+      "ili-wiring-title": "External SPI LCD Wiring (ILI9341 / ST7789 / ST7796 / ILI9488)",
+      "ili-wiring-hint": '💡 Switch LCD: <code>?"MJ EXTLCD 0..5"</code> (0:ILI9341 / 1:ST7796 / 2:ILI9488 / 3:ST7789 / 4:ST7789 Inv / 5:ST7796 Inv)<br />💡 Custom pins: <code>?"MJ EXTLCDPIN &lt;sck&gt; &lt;mosi&gt; &lt;dc&gt; &lt;cs&gt; &lt;rst&gt; [bl]"</code> / XPT2046 Touch: <code>?"MJ TOUCHPIN &lt;cs&gt; &lt;irq&gt; &lt;miso&gt; [sd]"</code>',
+      "warn-33v": '<strong>⚠️ WARNING: All GPIOs are 3.3V ONLY (NO 5V INPUT!)</strong><br />ESP32 / ESP32-S3 GPIOs are not 5V-tolerant. Always use <strong>3.3V</strong> for external LCD (<code>VCC</code>/<code>LED</code>), sensors, <code>IN</code>, <code>ANA</code>, and <code>UART</code> (Grove red wire is 5V — never connect 5V-only sensors directly).',
+      "tips-card": '<strong>💡 Quick Tips</strong><ul><li>Open this page in Google Chrome or Microsoft Edge (Safari / Firefox do not support Web Serial).</li><li>In 4K mode, <code>SAVE 0–9</code> / <code>LOAD 0–9</code> use internal SPIFFS (first save takes a few seconds to format).</li><li>When flashing reaches 100%, you can close the dialog with <code>×</code> or inspect serial output via <code>Logs &amp; Console</code>.</li><li>Serial console settings: <code>115200 bps</code> (NL/CR).</li></ul>',
+      "docs-card": '<strong>📚 Documentation &amp; Samples</strong><ul><li><a href="../en/README.html" target="_blank" style="color: var(--accent);">Full Guide (Pinouts, Connections, 4K Mode)</a> (<a href="manuals/README.html" target="_blank" style="color: var(--muted);">日本語</a>)</li><li><a href="../en/SAMPLES.html" target="_blank" style="color: var(--accent);">Sample Programs</a> (<a href="manuals/SAMPLES.html" target="_blank" style="color: var(--muted);">日本語</a>)</li><li><a href="../en/MJRefer.html" target="_blank" style="color: var(--accent);">MicJack Command Reference</a> (<a href="manuals/MJRefer.html" target="_blank" style="color: var(--muted);">日本語</a>)</li><li><a href="../en/GJPadGuide.html" target="_blank" style="color: var(--accent);">Virtual Pad (GJ PAD) &amp; Layout Guide</a> (<a href="../GJPadGuide.html" target="_blank" style="color: var(--muted);">日本語</a>)</li><li><a href="pcb/index.html" target="_blank" style="color: var(--accent);">IchigoJam-T Adapter PCBs (Gerbers &amp; Schematics — 12 Boards)</a></li><li><a href="README_LOCAL_en.html" target="_blank" style="color: var(--accent);">Local Web Installer Guide</a> (<a href="README_LOCAL.html" target="_blank" style="color: var(--muted);">日本語</a>)</li></ul>',
+      "license-card": '<strong>📄 License &amp; Disclaimer (Please read before use)</strong><ul><li><strong>License</strong>: Released under the <strong>MIT License</strong>, inheriting <a href="https://github.com/IchigoJam/ichigojam-firm" target="_blank" style="color: var(--accent);">IchigoJam/ichigojam-firm</a>. Bundled libraries follow their respective licenses.</li><li><strong>Trademarks</strong>: "IchigoJam" is a registered trademark of jig.jp Co., Ltd. "M5Stack", "M5Stick", "M5Atom", "M5Stamp", and "Cardputer" are trademarks of M5Stack Technology Co., Ltd. Unofficial community firmware.</li><li><strong>Generative AI</strong>: Generative AI was used in parts of the firmware, web installer, docs, and samples.</li><li><strong>No Warranty</strong>: Provided AS-IS. Always verify <strong>3.3V-only</strong> wiring and PCB Gerbers before use.</li></ul>'
+    };
+
+    let currentLang = "ja";
+    try {
+      const qp = new URLSearchParams(location.search).get("lang");
+      const saved = localStorage.getItem("ijm5_lang");
+      if (qp === "en" || qp === "ja") currentLang = qp;
+      else if (saved === "en" || saved === "ja") currentLang = saved;
+    } catch (e) {}
+
+    function setLang(lang) {
+      currentLang = (lang === "en") ? "en" : "ja";
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem("ijm5_lang", currentLang); } catch (e) {}
+      const btn = document.getElementById("lang-toggle");
+      if (btn) btn.textContent = (currentLang === "en") ? "🌐 日本語" : "🌐 English";
+      I18N_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = (currentLang === "en" && EN_MAP[id]) ? EN_MAP[id] : JA_CACHE[id];
+      });
+      document.querySelectorAll("#board-grid .opt-btn").forEach(b => {
+        const key = b.dataset.board;
+        const d = b.querySelector(".opt-desc");
+        if (d) d.textContent = (currentLang === "en" && BOARD_DESCS_EN[key]) ? BOARD_DESCS_EN[key] : JA_CACHE["bd_" + key];
+        const n = b.querySelector(".opt-name");
+        if (n) {
+          if (currentLang === "en" && (key === "m5stickc" || key === "m5stamp_c3" || key.startsWith("generic_"))) {
+            const img = n.querySelector("img");
+            n.textContent = (img ? "" : "🔌 ") + BOARD_NAMES_EN[key];
+            if (img) n.prepend(img);
+          } else {
+            n.innerHTML = JA_CACHE["bn_" + key];
+          }
+        }
+      });
+      updateUI();
+    }
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      setLang(currentLang === "en" ? "ja" : "en");
+    });
+
+    setLang(currentLang);
   </script>
 </body>
 </html>

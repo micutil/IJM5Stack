@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJM5Stack Sample Programs (English)</title>
+  <link rel="icon" type="image/png" href="../images/ijm5stack-icon-256.png" />
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--text:#1f2937;--border:#e5e7eb;--accent:#d92d20;--code-bg:#111827;--code-text:#f9fafb;--inline-bg:#f3f4f6;--link:#0969da;}
+    *{box-sizing:border-box;}
+    body{margin:0;padding:24px 16px 48px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;}
+    .container{max-width:940px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 28px;box-shadow:0 2px 10px rgba(0,0,0,0.04);}
+    nav{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:0.95rem;}
+    nav a{margin-right:16px;text-decoration:none;font-weight:600;color:var(--link);}
+    h1{margin-top:0;font-size:1.65rem;border-bottom:2px solid var(--accent);padding-bottom:10px;}
+    h2{margin-top:2.2rem;font-size:1.3rem;border-left:4px solid var(--accent);padding-left:10px;}
+    h3{margin-top:1.5rem;font-size:1.08rem;color:#111827;}
+    a{color:var(--link);}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--inline-bg);padding:2px 6px;border-radius:4px;font-size:0.91em;}
+    pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.45;}
+    pre code{background:transparent;color:inherit;padding:0;}
+    hr{border:none;border-top:1px solid var(--border);margin:28px 0;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="README.html">README</a>
+      <a href="SAMPLES.html">Samples</a>
+      <a href="MJRefer.html">MicJack Reference</a>
+      <a href="GJPadGuide.html">GJ PAD Guide</a>
+      <a href="../SAMPLES.html">🌐 日本語</a>
+    </nav>
+    <h1><img src="../images/ijm5stack-icon-256.png" height="32" align="absmiddle" alt=""> IJM5Stack Sample Programs
+
+🌐 [日本語 (../SAMPLES.md)](../SAMPLES.md) / [日本語 HTML](../SAMPLES.html) | **English**</h1>
+<p>A collection of BASIC programs (compatible with IchigoJam BASIC 1.4 MIT edition) ready to run on <strong>IJM5Stack</strong>.</p>
+<p>Includes universal starter samples, hardware-specific games (3-button, <code>?"MJ DISP 2"</code>, 5×5 LED matrix, speaker, touch, OLED), MicJack (Wi-Fi / BLE) examples, and GraphicJack (<code>GJ</code>) demos.</p>
+<h3>🌐 Quick Download via Wi-Fi (<code>MJ GSP</code>)</h3>
+<p>Once connected to Wi-Fi, run <strong><code>?"MJ GSP &lt;name&gt;"</code></strong> to download and load any sample directly from GitHub Pages (<code>micutil/IJM5Stack</code>), then type <strong><code>RUN</code></strong>.</p>
+<pre><code>?&quot;MJ GSP&quot;          &#x27; ダウンロードできるサンプル一覧を表示
+?&quot;MJ GSP lchika&quot;   &#x27; 例: lchika を読み込む
+RUN                &#x27; 実行する</code></pre>
+<hr />
+<h2>1. ✨ Universal Samples (All Boards)</h2>
+<h3>1-1. Button LED Blink (Test)</h3>
+<ul>
+<li><strong>Name</strong>: Button LED Blink (Test)</li>
+<li><strong>Description</strong>: Simplest test program: LED turns on while holding the board button and off when released.</li>
+<li><strong>Controls</strong>: <code>RUN</code>, then press/release the main button (<code>BtnA</code>). Press <code>ESC</code> to stop.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP lchika"</code></li>
+</ul>
+<pre><code>10 LED BTN()
+20 WAIT 1
+30 GOTO 10</code></pre>
+<h3>1-2. LED Timing Roulette</h3>
+<ul>
+<li><strong>Name</strong>: LED Timing Roulette</li>
+<li><strong>Description</strong>: LED cycles colors; press the button right when it turns green (<code>LED 2</code>) to score and speed up.</li>
+<li><strong>Controls</strong>: <code>RUN</code> to start; press <code>BtnA</code> when green (<code>LED 2</code>) lights up.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP roulette"</code></li>
+</ul>
+<pre><code>10 CLS:S=0:W=18
+20 @START
+30 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  SPEED:&quot;;19-W;&quot;  &quot;
+40 LOCATE 0,2:?&quot;PRESS BTN AT GREEN!&quot;
+50 @LOOP
+60 C=C%6+1:LED C
+70 FOR I=0 TO W
+80 IF BTN() GOTO @HIT
+90 WAIT 1
+100 NEXT
+110 GOTO @LOOP
+120 @HIT
+130 IF C=2 GOTO @OK
+140 LED 1:LOCATE 0,4:?&quot;MISS! SCORE:&quot;;S
+150 WAIT 60:LED 0:GOTO 10
+160 @OK
+170 S=S+1:IF W&gt;3 W=W-2
+180 LOCATE 0,4:?&quot;GREAT!          &quot;
+190 FOR I=0 TO 4:LED 2:WAIT 4:LED 0:WAIT 4:NEXT
+200 WAIT 20:GOTO 30</code></pre>
+<h3>1-3. 1-Button Jump Road</h3>
+<ul>
+<li><strong>Name</strong>: 1-Button Jump Road</li>
+<li><strong>Description</strong>: Side-scrolling action game: jump over incoming obstacles (<code>*</code>).</li>
+<li><strong>Controls</strong>: <code>RUN</code> to start; press <code>BtnA</code> or <code>Space</code> to jump. Any key/button to retry.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP jumproad"</code></li>
+</ul>
+<pre><code>10 CLS:S=0:Y=10:V=0:E=25
+20 @LOOP
+30 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  BTN/SPACE:JUMP&quot;
+40 LOCATE 0,11:FOR I=0 TO 28:?&quot;=&quot;;:NEXT
+50 LOCATE 3,Y:?&quot; &quot;
+60 IF Y=10 IF BTN() OR INKEY()=32 V=-3:LED 4
+70 Y=Y+V:IF Y&lt;10 V=V+1 ELSE Y=10:V=0:LED 2
+80 IF Y&lt;6 Y=6
+90 LOCATE 3,Y:?&quot;O&quot;
+100 LOCATE E,10:?&quot; &quot;
+110 E=E-1:IF E&lt;1 E=27:S=S+1
+120 IF E=3 IF Y=10 GOTO @OVER
+130 LOCATE E,10:?&quot;*&quot;
+140 WAIT 4:GOTO @LOOP
+150 @OVER
+160 LED 1:LOCATE 8,5:?&quot;GAME OVER!&quot;
+170 LOCATE 8,7:?&quot;SCORE: &quot;;S
+180 LOCATE 5,9:?&quot;PRESS BTN TO RETRY&quot;
+190 IF BTN()=0 IF INKEY()=0 WAIT 1:GOTO 190
+200 WAIT 20:LED 0:GOTO 10</code></pre>
+<h3>1-4. High &amp; Low Number Guessing (with LED Hints)</h3>
+<ul>
+<li><strong>Name</strong>: High &amp; Low Number Guessing (with LED Hints)</li>
+<li><strong>Description</strong>: Guess the secret number (1–99). Red LED = too low, Blue = too high, Green = correct!</li>
+<li><strong>Controls</strong>: <code>RUN</code>, enter 1–99 + <code>Enter</code>. Enter <code>1</code> to retry.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP highlow"</code></li>
+</ul>
+<pre><code>10 CLS:LED 4:N=RND(99)+1:T=0
+20 ?&quot;=== NUMBER GUESS (1-99) ===&quot;
+30 @ASK
+40 T=T+1
+50 INPUT &quot;YOUR GUESS? &quot;,G
+60 IF G=N GOTO @WIN
+70 IF G&lt;N LED 1:?&quot;MORE BIG!&quot;:GOTO @ASK
+80 LED 4:?&quot;MORE SMALL!&quot;:GOTO @ASK
+90 @WIN
+100 ?&quot;BINGO! TRIES: &quot;;T
+110 FOR I=0 TO 5:LED 2:WAIT 5:LED 0:WAIT 5:NEXT
+120 INPUT &quot;RETRY? (1=YES) &quot;,G
+130 IF G=1 GOTO 10
+140 LED 0:END</code></pre>
+<hr />
+<h2>2. 🕹️ Board-Specific &amp; Arcade Samples</h2>
+<h3>&lt;img src="../images/core-color-128.png" height="24" align="absmiddle" alt=""&gt; 2-1. M5Stack Core River Rafting (Kawakudari)</h3>
+<ul>
+<li><strong>Name</strong>: M5Stack Core River Rafting</li>
+<li><strong>Description</strong>: Classic IchigoJam river-rafting game using the 3 buttons and 32×24 screen on Core / Core2 / CoreS3.</li>
+<li><strong>Controls</strong>: <code>BtnB</code> to start/pause/retry; <code>BtnA</code>/Left and <code>BtnC</code>/Right to steer.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP kawakudari"</code></li>
+</ul>
+<pre><code>10 CLS:VIDEO 1:?&quot;MJ DISP 2&quot;
+20 L=8:W=15:X=15:S=0
+30 LOCATE 10,10:?&quot;KAWA KUDARI&quot;
+40 LOCATE 7,12:?&quot;BTN(B) TO START&quot;
+50 IF IN(1) WAIT 1:GOTO 50
+60 CLS:WAIT 15
+70 @LOOP
+80 IF !IN(1) LOCATE 25,0:?&quot;PAUSE&quot;:WAIT 15:GSB @PAUSE
+90 O=X
+100 X=X-BTN()-BTN(LEFT)+!IN(2)+BTN(RIGHT)
+110 IF X&lt;0 X=0
+120 IF X&gt;30 X=30
+130 LOCATE O,4:?&quot; &quot;
+140 IF SCR(X,5)&lt;&gt;0 GOTO @OVER
+150 LOCATE X,5:?&quot;V&quot;
+160 IF RND(3)=0 L=L+RND(3)-1
+170 IF L&lt;1 L=1
+180 IF L+W&gt;29 L=29-W
+190 IF S%50=0 IF W&gt;6 W=W-1
+200 LOCATE 0,23:FOR I=0 TO L-1:?&quot;#&quot;;:NEXT
+210 LOCATE L+W,23:FOR I=L+W TO 30:?&quot;#&quot;;:NEXT
+220 IF RND(4)=0 LOCATE L+RND(W),23:?&quot;*&quot;
+230 S=S+1
+240 SCROLL UP
+250 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;   &quot;
+260 WAIT 4:GOTO @LOOP
+270 @PAUSE
+280 IF IN(1) WAIT 1:GOTO @PAUSE
+290 LOCATE 25,0:?&quot;     &quot;:WAIT 15:RTN
+300 @OVER
+310 BEEP 30,20
+320 LOCATE 10,11:?&quot;GAME OVER&quot;
+330 LOCATE 8,13:?&quot;SCORE: &quot;;S
+340 LOCATE 6,15:?&quot;BTN(B) TO RETRY&quot;
+350 IF IN(1) WAIT 1:GOTO 350
+360 WAIT 15:GOTO 20</code></pre>
+<h3>2-2. Speed Typing Game (Kidspod 2249)</h3>
+<ul>
+<li><strong>Name</strong>: Speed Typing Game (Kidspod 2249)</li>
+<li><strong>Description</strong>: Type displayed letters (<code>A–Z</code>) as fast as possible within the time limit (30×16 screen).</li>
+<li><strong>Controls</strong>: <code>RUN</code>, press any key to start, type <code>A–Z</code>, <code>Space</code> to retry.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP typing"</code></li>
+</ul>
+<pre><code>10 CLS:VIDEO 1:?&quot;MJ DISP 2&quot;:CLT
+20 S=0:T=600
+30 LOCATE 8,5:?&quot;TYPING GAME&quot;
+40 LOCATE 6,8:?&quot;PRESS ANY KEY&quot;
+50 IF INKEY()=0 WAIT 1:GOTO 50
+60 CLS
+70 @NEXT
+80 C=65+RND(26)
+90 X=2+RND(24):Y=3+RND(11)
+100 LOCATE X,Y:?CHR$(C)
+110 @WAIT
+120 K=INKEY()
+130 IF K&gt;=97 IF K&lt;=122 K=K-32
+140 T=T-1:LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/30;&quot;  &quot;
+150 IF T&lt;=0 GOTO @END
+160 IF K=0 WAIT 2:GOTO @WAIT
+170 IF K=C BEEP 10,3:S=S+1:LOCATE X,Y:?&quot; &quot;:GOTO @NEXT
+180 BEEP 40,5:GOTO @WAIT
+190 @END
+200 CLS:BEEP 20,15
+210 LOCATE 8,6:?&quot;TIME UP!&quot;
+220 LOCATE 8,8:?&quot;SCORE: &quot;;S
+230 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
+240 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 240
+250 GOTO 20</code></pre>
+<h3>2-3. Falling-Letter Typing Defense (Kidspod 2250)</h3>
+<ul>
+<li><strong>Name</strong>: Falling-Letter Typing Defense (Kidspod 2250)</li>
+<li><strong>Description</strong>: Type falling letters before they hit the ground (<code>===</code>).</li>
+<li><strong>Controls</strong>: <code>RUN</code>, <code>Space</code> to start, type falling letters.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP droptyping"</code></li>
+</ul>
+<pre><code>10 CLS:VIDEO 1:?&quot;MJ DISP 2&quot;
+20 S=0:L=3
+30 LOCATE 7,5:?&quot;DROP TYPING&quot;
+40 LOCATE 5,8:?&quot;PRESS SPACE KEY&quot;
+50 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 50
+60 CLS
+70 @SPAWN
+80 C=65+RND(26):X=1+RND(27):Y=2
+90 @LOOP
+100 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  LIFE:&quot;;L;&quot;  &quot;
+110 LOCATE 0,14:FOR I=0 TO 28:?&quot;=&quot;;:NEXT
+120 LOCATE X,Y:?CHR$(C)
+130 FOR I=0 TO 8
+140 K=INKEY()
+150 IF K&gt;=97 IF K&lt;=122 K=K-32
+160 IF K=C BEEP 12,3:LOCATE X,Y:?&quot;*&quot;:WAIT 3:LOCATE X,Y:?&quot; &quot;:S=S+1:GOTO @SPAWN
+170 WAIT 2
+180 NEXT
+190 LOCATE X,Y:?&quot; &quot;
+200 Y=Y+1
+210 IF Y&lt;14 GOTO @LOOP
+220 BEEP 35,10:L=L-1
+230 IF L&gt;0 GOTO @SPAWN
+240 CLS:LOCATE 9,6:?&quot;GAME OVER&quot;
+250 LOCATE 9,8:?&quot;SCORE: &quot;;S
+260 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
+270 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 270
+280 GOTO 20</code></pre>
+<h3>2-4. Mental Math Speed Challenge (Kidspod 2251)</h3>
+<ul>
+<li><strong>Name</strong>: Mental Math Speed Challenge (Kidspod 2251)</li>
+<li><strong>Description</strong>: Fast single-digit addition quiz (answers 0–9).</li>
+<li><strong>Controls</strong>: <code>RUN</code>, press any key to start, press <code>0–9</code>, <code>Space</code> to retry.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP math"</code></li>
+</ul>
+<pre><code>10 CLS:VIDEO 1:?&quot;MJ DISP 2&quot;
+20 S=0:T=600
+30 LOCATE 8,5:?&quot;FLASH MATH&quot;
+40 LOCATE 5,8:?&quot;PRESS ANY KEY&quot;
+50 IF INKEY()=0 WAIT 1:GOTO 50
+60 CLS
+70 @Q
+80 A=RND(6):B=RND(5):C=A+B
+90 LOCATE 8,7:?A;&quot; + &quot;;B;&quot; = ?  &quot;
+100 @WAIT
+110 K=INKEY()
+120 T=T-1:LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  TIME:&quot;;T/30;&quot;  &quot;
+130 IF T&lt;=0 GOTO @END
+140 IF K=0 WAIT 2:GOTO @WAIT
+150 IF K=48+C BEEP 10,3:S=S+1:GOTO @Q
+160 BEEP 40,5:GOTO @WAIT
+170 @END
+180 CLS:BEEP 20,15
+190 LOCATE 8,6:?&quot;TIME UP!&quot;
+200 LOCATE 8,8:?&quot;SCORE: &quot;;S
+210 LOCATE 5,11:?&quot;SPACE TO RETRY&quot;
+220 IF INKEY()&lt;&gt;32 WAIT 1:GOTO 220
+230 GOTO 20</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 2-5. M5Atom Matrix Full-Color Runner</h3>
+<ul>
+<li><strong>Name</strong>: M5Atom Matrix Full-Color Runner</li>
+<li><strong>Description</strong>: Runs a glowing pixel across the M5Atom Matrix 5×5 RGB LED grid.</li>
+<li><strong>Controls</strong>: <code>RUN</code>; press <code>BtnA</code> to cycle Green → Red → Blue.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP matrix_run"</code></li>
+</ul>
+<pre><code>10 FOR I=0 TO 74:[I]=0:NEXT:P=0:C=0
+20 @LOOP
+30 FOR I=0 TO 74:[I]=0:NEXT
+40 IF BTN() C=(C+1)%3:WAIT 15
+50 [P*3+C]=25:WS.LED 25
+60 P=(P+1)%25:WAIT 4:GOTO @LOOP</code></pre>
+<h3>2-6. 1-Button Reflex Test</h3>
+<ul>
+<li><strong>Name</strong>: 1-Button Reflex Test</li>
+<li><strong>Description</strong>: Measures reaction time (in 1/60s ticks) when the LED turns green (<code>LED 2</code>).</li>
+<li><strong>Controls</strong>: <code>RUN</code>, wait for green, then press <code>BtnA</code> immediately.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP reflex"</code></li>
+</ul>
+<pre><code>10 CLS:LED 0
+20 ?&quot;WAIT GREEN...&quot;
+30 WAIT 60+RND(180)
+40 IF BTN() LED 1:?&quot;FLYING!&quot;:WAIT 60:GOTO 10
+50 LED 2:CLT
+60 IF BTN()=0 WAIT 1:GOTO 60
+70 T=TICK()
+80 LED 4:?&quot;TIME: &quot;;T;&quot;/60 sec&quot;
+90 WAIT 90:GOTO 10</code></pre>
+<h3>2-7-1. MML Music: Song of the Frog</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Song of the Frog</li>
+<li><strong>Description</strong>: 内蔵スピーカーまたは外付けサウンダで「Song of the Frog」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。音量を変えたい場合は事前に ?"MJ VOL 50" などで設定してください。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP kaeru"</code></li>
+</ul>
+<pre><code>10 TEMPO 120
+20 PLAY &quot;CDEFEDCR EFGAGFER CRCRCRCR CCDDEEDD CR&quot;</code></pre>
+<h3>2-7-2. MML Music: Twinkle Twinkle Little Star</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Twinkle Twinkle Little Star</li>
+<li><strong>Description</strong>: 内蔵スピーカーまたは外付けサウンダで「Twinkle Twinkle Little Star」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP kirakira"</code></li>
+</ul>
+<pre><code>10 TEMPO 120
+20 PLAY &quot;CCGGAAG2FFEEDDC2GGFFEED2GGFFEED2CCGGAAG2FFEEDDC2&quot;</code></pre>
+<h3>2-7-3. MML Music: Mary Had a Little Lamb</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Mary Had a Little Lamb</li>
+<li><strong>Description</strong>: 内蔵スピーカーまたは外付けサウンダで「Mary Had a Little Lamb」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP merry"</code></li>
+</ul>
+<pre><code>10 TEMPO 130
+20 PLAY &quot;EDCDEEE2DDD2EGG2EDCDEEEEDDEDC2&quot;</code></pre>
+<h3>2-7-4. MML Music: Ode to Joy</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Ode to Joy</li>
+<li><strong>Description</strong>: ベートーヴェン交響曲第9番「Ode to Joy」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP joy"</code></li>
+</ul>
+<pre><code>10 TEMPO 120
+20 PLAY &quot;EEFGGFEDCCDEED4.E8E2EEFGGFEDCCDED4.C8C2&quot;</code></pre>
+<h3>2-7-5. MML Music: Butterfly (Chocho)</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Butterfly (Chocho)</li>
+<li><strong>Description</strong>: 童謡「Butterfly (Chocho)」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP chocho"</code></li>
+</ul>
+<pre><code>10 TEMPO 120
+20 PLAY &quot;GEE2FDD2CDEFGGG2GEE2FDD2CEGGC2&quot;</code></pre>
+<h3>2-7-6. MML Music: Turkish March</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Turkish March</li>
+<li><strong>Description</strong>: モーツァルト「Turkish March」の冒頭フレーズを MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP turkish"</code></li>
+</ul>
+<pre><code>10 TEMPO 140
+20 PLAY &quot;O4L16BAG+A&lt;C8R8DC&gt;B&lt;CE8R8FED+EBAG+ABAG+A&lt;C8&gt;A8&quot;</code></pre>
+<h3>2-7-7. MML Music: Für Elise</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Für Elise</li>
+<li><strong>Description</strong>: ベートーヴェン「Für Elise」の冒頭フレーズを MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP elise"</code></li>
+</ul>
+<pre><code>10 TEMPO 120
+20 PLAY &quot;O5L16ED+ED+E&gt;B&lt;DC&gt;A8R8CEAB8R8EG+B&lt;C8&quot;</code></pre>
+<h3>2-7-8. MML Music: When the Saints Go Marching In</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: When the Saints Go Marching In</li>
+<li><strong>Description</strong>: スタンダード曲「When the Saints Go Marching In」を MML 演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP saints"</code></li>
+</ul>
+<pre><code>10 TEMPO 160
+20 PLAY &quot;O4L4CEFG2R4CEFG2R4CEFG2E2C2E2D2.&quot;</code></pre>
+<h3>2-7-9. MML Music: Minuet in G (Long)</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Minuet in G (Long)</li>
+<li><strong>Description</strong>: バッハ「メヌエット ト長調」を連続 PLAY 待機サブルーチン付きでロング演奏します。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。ESC キーで途中停止できます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP minuet"</code></li>
+</ul>
+<pre><code>10 TEMPO 130
+20 PLAY &quot;O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4&quot;:GSB 100
+30 PLAY &quot;O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4F+8G8A8B8G4A2.&quot;:GSB 100
+40 PLAY &quot;O5L4D8G8A8B8&lt;C8&gt;D4G4G4E8C8D8E8F+8G4&gt;G4G4&quot;:GSB 100
+50 PLAY &quot;O5L4C8D8C8&gt;B8A4B8&lt;C8&gt;B8A8G4A8B8A8F+8G2.&quot;:GSB 100
+60 END
+100 IF SOUND() WAIT 1:GOTO 100
+110 RETURN</code></pre>
+<h3>2-7-10. MML Music: Twinkle Twinkle Little Star＆Ode to Joyメドレー</h3>
+<ul>
+<li><strong>Name</strong>: MML Music: Twinkle Twinkle Little Star＆Ode to Joyメドレー</li>
+<li><strong>Description</strong>: 「Twinkle Twinkle Little Star」と「Ode to Joy」を連続演奏するロングメドレーです。</li>
+<li><strong>Controls</strong>: RUN で演奏が始まります。ESC キーで途中停止できます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP medley"</code></li>
+</ul>
+<pre><code>10 TEMPO 130
+20 PLAY &quot;O4L4CCGGAAG2FFEEDDC2&quot;:GSB 100
+30 PLAY &quot;O4L4GGFFEED2GGFFEED2&quot;:GSB 100
+40 PLAY &quot;O4L4CCGGAAG2FFEEDDC2&quot;:GSB 100
+50 PLAY &quot;O4L4EEFGGFEDCCDEED4.E8E2&quot;:GSB 100
+60 PLAY &quot;O4L4EEFGGFEDCCDED4.C8C2&quot;:GSB 100
+70 END
+100 IF SOUND() WAIT 1:GOTO 100
+110 RETURN</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 2-8. M5AtomS3 Jump Dodge Game (16×16)</h3>
+<ul>
+<li><strong>Name</strong>: M5AtomS3 Jump Dodge Game (16×16)</li>
+<li><strong>Description</strong>: M5AtomS3 の 128×128 画面（?"MJ DISP 2" = 16×16 文字）と正面ボタンに合わせた 1 ボタン障害物避けゲームです。</li>
+<li><strong>Controls</strong>: RUN で開始します。正面ボタン（BtnA）を押して障害物 # をジャンプで飛び越えてください。ゲームオーバー時はボタンを押すとリトライします。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP atoms3_jump"</code></li>
+</ul>
+<pre><code>10 ?&quot;MJ DISP 2&quot;:CLS:S=0:Y=13:V=0:X=15:H=1
+20 LOCATE 0,0:?&quot;SCORE:&quot;;S;&quot;  &quot;
+30 LOCATE 0,14:?&quot;================&quot;
+40 IF BTN() &amp;&amp; Y=13 V=-3:LED 1 ELSE LED 0
+50 LOCATE 3,Y:?&quot; &quot;
+60 Y=Y+V:V=V+1:IF Y&gt;=13 Y=13:V=0
+70 IF Y&lt;2 Y=2
+80 LOCATE 3,Y:?&quot;@&quot;
+90 LOCATE X,13:?&quot; &quot;:IF H=2 LOCATE X,12:?&quot; &quot;
+100 X=X-1:IF X&lt;0 X=15:S=S+1:H=RND(2)+1
+110 LOCATE X,13:?&quot;#&quot;:IF H=2 LOCATE X,12:?&quot;#&quot;
+120 IF X=3 &amp;&amp; Y&gt;13-H GOTO 200
+130 WAIT 5:GOTO 20
+200 LED 1:LOCATE 2,6:?&quot;GAME OVER!&quot;
+210 LOCATE 2,8:?&quot;BTN:RETRY&quot;
+220 IF BTN()=0 WAIT 1:GOTO 220
+230 WAIT 20:GOTO 10</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 2-9. M5AtomS3 10-Second Stop Challenge (8×8 Big Text)</h3>
+<ul>
+<li><strong>Name</strong>: M5AtomS3 10-Second Stop Challenge (8×8 Big Text)</li>
+<li><strong>Description</strong>: ?"MJ DISP 3"（2倍拡大）の大きな文字で見やすく表示する 10.0 秒ぴったり止めチャレンジです。</li>
+<li><strong>Controls</strong>: RUN 実行後、正面ボタン（BtnA）を押して計測スタートし、10.0 秒だと思ったタイミングで再度ボタンを押してストップします。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP atoms3_10sec"</code></li>
+</ul>
+<pre><code>10 ?&quot;MJ DISP 3&quot;:CLS:LED 0
+20 LOCATE 0,0:?&quot;10 SEC!&quot;
+30 LOCATE 0,2:?&quot;PUSH BTN&quot;
+40 IF BTN()=0 WAIT 1:GOTO 40
+50 WAIT 15:CLT:LED 2
+60 T=TICK()/6
+70 LOCATE 0,4:?&quot;TIME&quot;
+80 LOCATE 0,5:?T/10;&quot;.&quot;;T%10;&quot;  &quot;
+90 IF BTN()=0 WAIT 1:GOTO 60
+100 LED 0:LOCATE 0,6:?&quot;STOP!&quot;
+110 WAIT 60:GOTO 40</code></pre>
+<hr />
+<h2>3. 🌐 Built-in MicJack Samples (Wi-Fi / HTTP / HTTPS / UDP / NTP / BLE)</h2>
+<h3>3-1. Fetch NTP Time via Button</h3>
+<ul>
+<li><strong>Name</strong>: Fetch NTP Time via Button</li>
+<li><strong>Description</strong>: Runs <code>MJ NTP</code> when <code>BtnA</code> is pressed while connected to Wi-Fi.</li>
+<li><strong>Controls</strong>: Connect to Wi-Fi (<code>MJ APL</code>/<code>MJ APC</code>), <code>RUN</code>, then press <code>BtnA</code>.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP ntp"</code></li>
+</ul>
+<pre><code>10 LED 4:?&quot;PRESS BTN FOR NTP&quot;
+20 IF BTN()=0 WAIT 1:GOTO 20
+30 LED 6:?&quot;MJ NTP&quot;
+40 FOR I=0 TO 60
+50 K=INKEY():IF K ?CHR$(K);:IF K=10 I=60
+60 IF K=0 WAIT 5
+70 NEXT
+80 LED 2:WAIT 30:GOTO 10</code></pre>
+<h3>3-2. HTTPS GET Test</h3>
+<ul>
+<li><strong>Name</strong>: HTTPS GET Test</li>
+<li><strong>Description</strong>: Performs HTTPS GET to <code>mj.micutil.com/index.txt</code> and prints the response via <code>INKEY()</code>.</li>
+<li><strong>Controls</strong>: Connect to Wi-Fi and <code>RUN</code>.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP https"</code></li>
+</ul>
+<pre><code>10 CLS:?&quot;FETCHING...&quot;
+20 ?&quot;MJ GETS mj.micutil.com/index.txt&quot;
+30 T=0
+40 @LOOP
+50 K=INKEY()
+60 IF K ?CHR$(K);:T=0:GOTO @LOOP
+70 T=T+1:IF T&lt;80 WAIT 2:GOTO @LOOP
+80 ?&quot;&quot;:?&quot;--- DONE ---&quot;</code></pre>
+<h3>3-3. Download Programs from Kidspod;</h3>
+<ul>
+<li><strong>Name</strong>: Kidspod; Download (Direct Command)</li>
+<li><strong>Description</strong>: Downloads programs published on <code>kidspod.club</code> by ID.</li>
+<li><strong>Controls</strong>: After Wi-Fi connect, run the command below and type <code>RUN</code> (<code>2249</code>: typing, <code>2250</code>: droptyping, <code>2251</code>: mental math).</li>
+<li><strong>Download</strong>: <code>?"MJ GKP 2249"</code> or <code>?"MJ GSP typing"</code></li>
+</ul>
+<pre><code>?&quot;MJ GKP 2249&quot;</code></pre>
+<h3>3-4. UDP Packet Send Test</h3>
+<ul>
+<li><strong>Name</strong>: UDP Packet Send Test</li>
+<li><strong>Description</strong>: Minimal example sending a UDP message to <code>192.168.1.100:20001</code>.</li>
+<li><strong>Controls</strong>: Edit IP/port if needed, then <code>RUN</code>.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP udp"</code></li>
+</ul>
+<pre><code>10 ?&quot;MJ UDP 192.168.1.100 20001 HELLO FROM M5&quot;</code></pre>
+<h3>3-5. Nearby BLE Device Scan</h3>
+<ul>
+<li><strong>Name</strong>: Nearby BLE Device Scan</li>
+<li><strong>Description</strong>: Runs <code>BJ SCAN</code> to discover nearby BLE keyboards and beacons.</li>
+<li><strong>Controls</strong>: <code>RUN</code> to scan for ~4 seconds and list detected devices.</li>
+<li><strong>Download</strong>: <code>?"MJ GSP blescan"</code></li>
+</ul>
+<pre><code>10 CLS:?&quot;SCANNING BLE...&quot;
+20 ?&quot;BJ SCAN&quot;
+30 T=0
+40 @LOOP
+50 K=INKEY()
+60 IF K ?CHR$(K);:T=0:GOTO @LOOP
+70 T=T+1:IF T&lt;250 WAIT 2:GOTO @LOOP
+80 ?&quot;&quot;:?&quot;--- SCAN END ---&quot;</code></pre>
+<hr />
+<h2>4. 🔧 Hardware-Specific &amp; GraphicJack (<code>GJ</code>) Samples</h2>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-1. M5Atom Matrix 5×5 Rainbow Color</h3>
+<ul>
+<li><strong>Name</strong>: M5Atom Matrix 5×5 Rainbow Color</li>
+<li><strong>Description</strong>: M5Atom Matrix の前面 25 個のフルカラー LED をレインボー風にローテーション点灯させるデモです。</li>
+<li><strong>Controls</strong>: RUN でアニメーションが開始します。前面ボタン（BtnA）を押すと全消灯して停止します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP matrix_rain"</code></li>
+</ul>
+<pre><code>10 &#x27;M5Atom Matrix 5x5 Rainbow
+20 CLS:?&quot;ATOM MATRIX 5x5 LED&quot;
+30 FOR I=0 TO 24
+40 LET [I*3],(I*10)%64,(63-I*2)%64,(I*7)%64
+50 NEXT
+60 WS.LED 25
+70 WAIT 10
+80 &#x27;Rotate pattern
+90 A=[0]:B=[1]:C=[2]
+100 FOR I=0 TO 71:[I]=[I+3]:NEXT
+110 [72]=A:[73]=B:[74]=C
+120 IF BTN()=0 GOTO 60
+130 FOR I=0 TO 74:[I]=0:NEXT:WS.LED 25</code></pre>
+<h3>&lt;img src="../images/core-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-2. M5Stack Core / Core2 / CoreS3 Hardware Demo</h3>
+<ul>
+<li><strong>Name</strong>: M5Stack Core / Core2 / CoreS3 Hardware Demo</li>
+<li><strong>Description</strong>: 320×240 液晶表示（?"MJ DISP 2"）と本体ボタン、仮想 LED、スピーカーを組み合わせた基本動作確認デモです。</li>
+<li><strong>Controls</strong>: RUN で実行し、左ボタン（BtnA）を押している間ビープ音が鳴り、仮想 LED（赤）が点灯します。ESC キーで終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP core_demo"</code></li>
+</ul>
+<pre><code>10 &#x27;Core/Core2/CoreS3 Demo
+20 ?&quot;MJ DISP 2&quot;:CLS:?&quot;M5STACK CORE DEMO&quot;
+30 ?&quot;PRESS BTNA TO BEEP &amp; LED&quot;
+40 @LOOP
+50 IF BTN() LED 1:BEEP 10,5 ELSE LED 0
+60 LOCATE 0,5:?&quot;TICK:&quot;;TICK();&quot;  &quot;
+70 WAIT 5:GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/stick-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-3. M5StickC / Plus / StickS3 Mini Monitor</h3>
+<ul>
+<li><strong>Name</strong>: M5StickC / Plus / StickS3 Mini Monitor</li>
+<li><strong>Description</strong>: 小型液晶（135×240）で見やすい ?"MJ DISP 2" 表示を使い、ボタン状態とアナログ入力値（ANA(0)）をリアルタイム表示します。</li>
+<li><strong>Controls</strong>: RUN でモニター表示を開始します。本体正面の「M5」ボタン（BtnA）を押すと数値変化と LED 点灯が確認できます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP stick_mon"</code></li>
+</ul>
+<pre><code>10 &#x27;StickC / StickS3 Mini Monitor
+20 ?&quot;MJ DISP 2&quot;
+30 @LOOP
+40 CLS:?&quot;STICK MONITOR&quot;
+50 ?&quot;BTN:&quot;;BTN();&quot; ANA:&quot;;ANA(0)
+60 LED BTN()
+70 WAIT 10:GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-4. M5AtomS3 / AtomS3R Big Counter</h3>
+<ul>
+<li><strong>Name</strong>: M5AtomS3 / AtomS3R Big Counter</li>
+<li><strong>Description</strong>: 0.85 インチ超小型液晶でもくっきり読める 2 倍拡大表示（?"MJ DISP 3"）のデジタルカウンターです。</li>
+<li><strong>Controls</strong>: RUN で起動し、液晶表面のボタン（BtnA）を押すたびにカウントが +1 されます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP atoms3_cnt"</code></li>
+</ul>
+<pre><code>10 &#x27;AtomS3 Big Counter
+20 ?&quot;MJ DISP 3&quot;:N=0
+30 @LOOP
+40 CLS:?&quot;CNT:&quot;;N
+50 IF BTN() N=N+1:WAIT 15
+60 WAIT 3:GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/cardputer-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-5. M5Cardputer / Adv Mini Piano</h3>
+<ul>
+<li><strong>Name</strong>: M5Cardputer / Adv Mini Piano</li>
+<li><strong>Description</strong>: 本体キーボードの数字キー 1〜8 でドレミファソラシドを演奏できるミニ電子ピアノです。</li>
+<li><strong>Controls</strong>: RUN で起動後、キーボードの 1〜8 キーを押すと音階が鳴ります。ESC キーで終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP piano"</code></li>
+</ul>
+<pre><code>10 &#x27;Cardputer Mini Piano
+20 CLS:?&quot;KEYS 1-8: PLAY, ESC: END&quot;
+30 @LOOP
+40 K=INKEY()
+50 IF K=27 END
+60 IF K=49 PLAY &quot;O4C&quot;
+70 IF K=50 PLAY &quot;O4D&quot;
+80 IF K=51 PLAY &quot;O4E&quot;
+90 IF K=52 PLAY &quot;O4F&quot;
+100 IF K=53 PLAY &quot;O4G&quot;
+110 IF K=54 PLAY &quot;O4A&quot;
+120 IF K=55 PLAY &quot;O4B&quot;
+130 IF K=56 PLAY &quot;O5C&quot;
+140 GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/stick-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-6. M5StickC 系＋JoyC Visual Monitor</h3>
+<ul>
+<li><strong>Name</strong>: M5StickC 系＋JoyC Visual Monitor</li>
+<li><strong>Description</strong>: M5StickC / Plus / Plus2 に JoyC HAT を装着した状態で、左右アナログスティックの動き（3×3 マップ＆0〜200 換算値＆方向テキスト）と押し込みボタン・M5 ボタンの状態をリアルタイム表示します。縦向き（9文字幅）でも画面ズレせずに表示できます。</li>
+<li><strong>Controls</strong>: RUN で自動縦向き（MJ ROT 0）に切り替わって開始します。JoyC の左右スティックを倒す／押し込む、or M5 ボタンを押して各値の反応を確認できます。ESC キーで終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP joyc_mon"</code></li>
+</ul>
+<pre><code>10 &#x27;JoyC Visual Monitor
+20 ?&quot;MJ ROT 0&quot;:?&quot;MJ DISP 2&quot;:WAIT 10
+25 FOR I=0 TO 15:K=INKEY():NEXT:CLS
+30 LOCATE 0,1:?&quot;+---+---+&quot;;
+40 LOCATE 0,5:?&quot;+---+---+&quot;;
+50 @LOOP
+60 X=ANA(0):Y=ANA(1):S=ANA(2):T=ANA(3)
+70 J=!IN(2):K=!IN(3):L=BTN()
+80 P=1+(X&lt;340)-(X&gt;680):Q=1+(Y&lt;340)-(Y&gt;680)
+90 U=1+(S&lt;340)-(S&gt;680):V=1+(T&lt;340)-(T&gt;680)
+100 LED J+K+L
+110 LOCATE 0,0:?&quot;L&quot;;J;&quot; R&quot;;K;&quot; M5&quot;;L;
+120 FOR I=2 TO 4:LOCATE 0,I:?&quot;|   |   |&quot;;:NEXT
+130 LOCATE 2,3:?&quot;+&quot;;:LOCATE 6,3:?&quot;+&quot;;
+140 LOCATE 1+P,2+Q:?CHR$(79-15*J);
+150 LOCATE 5+U,2+V:?CHR$(79-15*K);
+160 LOCATE 0,6:?&quot;L:&quot;;DEC$(X*20/102,3);&quot;,&quot;;DEC$(Y*20/102,3);
+170 LOCATE 0,7:?&quot;R:&quot;;DEC$(S*20/102,3);&quot;,&quot;;DEC$(T*20/102,3);
+180 LOCATE 0,8:?&quot;L:&quot;;:GSB @DIR
+190 P=U:Q=V:LOCATE 0,9:?&quot;R:&quot;;:GSB @DIR
+200 LOCATE 8,9:WAIT 2:GOTO @LOOP
+300 @DIR
+310 IF P=1 &amp;&amp; Q=1 ?&quot;CENTER&quot;;:RTN
+320 IF Q=0 ?&quot;UP &quot;;
+330 IF Q=2 ?&quot;DN &quot;;
+340 IF Q=1 ?&quot;-- &quot;;
+350 IF P=0 ?&quot;LT &quot;;
+360 IF P=2 ?&quot;RT &quot;;
+370 IF P=1 ?&quot;-- &quot;;
+380 RTN</code></pre>
+<h3>&lt;img src="../images/stick-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-7. M5StickC 系＋JoyC Space Shooter (JOYC SHOT)</h3>
+<ul>
+<li><strong>Name</strong>: M5StickC 系＋JoyC Space Shooter (JOYC SHOT)</li>
+<li><strong>Description</strong>: JoyC の左右スティックとボタンを使って遊ぶ、M5StickC 縦画面（1K モード完全対応）向けの本格シューティングゲームです。隕石 # を撃ち落とすと +2 点（かわすと +1 点）、ボーナス星 $ を取ると +5 点になります。</li>
+<li><strong>Controls</strong>: RUN で自動縦向き（MJ ROT 0）で起動し、スティック押し込みor M5 ボタンでスタートします。左スティックで自機 A を移動し、右スティックを倒すかボタンを押してレーザー | を発射します（10 @ARUN にして SAVE 0 すると電源オン自動起動で遊べます）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP joyc_shot"</code></li>
+</ul>
+<pre><code>10 &#x27;JoyC Shot
+15 ?&quot;MJ ROT 0&quot;:?&quot;MJ DISP 2&quot;:WAIT 10
+20 IF INKEY() GOTO 20
+30 CLS:LED 0:LC 0,5:?&quot;JOYC SHOT&quot;:LC 0,9:?&quot;PUSH BTN&quot;
+40 LC 8,1:WAIT 15
+45 IF BTN()=0&amp;&amp;IN(2)&amp;&amp;IN(3) WAIT 2:GOTO 45
+50 CLS:D=0:S=0:X=4:Y=15:B=0:T=0:LC 0,1:?&quot;--------&quot;;:LET [0],RND(9),RND(9),RND(9),2,9,5
+60 T=(T+1)%12:LC X,Y:?&quot; &quot;;:IF B LC A,B:?&quot; &quot;;
+70 X=X+(ANA(0)&lt;340)-(ANA(0)&gt;680):X=X+(X&lt;0)-(X&gt;8):Y=Y+(ANA(1)&lt;340)-(ANA(1)&gt;680):Y=Y+(Y&lt;4)-(Y&gt;16)
+80 IF B B=B-1:IF B&lt;2 B=0
+90 J=BTN()+!IN(2)+!IN(3)+(ABS(ANA(2)-511)+ABS(ANA(3)-511)&gt;200):IF B=0&amp;&amp;J A=X:B=Y-1:LED 1
+100 K=4-(S&gt;19)-(S&gt;49)
+110 FOR I=0 TO 2:E=[I]:F=[I+3]
+120 IF I&lt;2&amp;&amp;B&amp;&amp;A=E&amp;&amp;ABS(B-F)&lt;2 LC E,F:?&quot; &quot;;:S=S+2:B=0:E=RND(9):F=2
+130 IF T%K=0 LC E,F:?&quot; &quot;;:F=F+1:IF F&gt;16 F=2:E=RND(9):S=S+(I&lt;2)
+140 D=D+(X=E&amp;&amp;Y=F&amp;&amp;I&lt;2):IF X=E&amp;&amp;Y=F&amp;&amp;I=2 S=S+5:E=RND(9):F=2
+150 [I]=E:[I+3]=F:LC E,F:?CHR$(35+(I=2));:NEXT:IF D GOTO 180
+160 IF B LC A,B:?&quot;|&quot;; ELSE LED 0
+170 LC X,Y:?&quot;A&quot;;:LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);:LC 8,1:WAIT 2:GOTO 60
+180 LC X,Y:?&quot;*&quot;;:LED 1:LC 0,6:?&quot;GAME OVER&quot;:LC 0,9:?&quot;PUSH BTN&quot;:WAIT 15:LED 0:GOTO 45</code></pre>
+<h3>4-8. External SPI LCD Driver Switch（<code>ILI9341</code> / <code>ST7796</code> / <code>ILI9488</code> / <code>ST7789</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 外付け SPI 液晶ドライバ切り替え（ダイレクトコマンド）</li>
+<li><strong>Description</strong>: 外付け液晶対応版（<code>*_ili9341</code> 系ファームウェア）において、接続した外部 SPI 液晶モジュールに合わせてドライバ（解像度・色形式・反転）を切り替えます。</li>
+<li><strong>Controls</strong>: 使用する液晶に合わせて下記いずれかのコマンドを実行します。設定は NVS に保存され、自動で再起動して画面が表示されます（設定後は <code>?"MJ DISP 2"</code> で全画面表示できます）。</li>
+<li><strong>Download</strong>: Direct command (no download needed)</li>
+</ul>
+<pre><code>?&quot;MJ EXTLCD 0   &#x27; ILI9341 (320x240)
+?&quot;MJ EXTLCD 1   &#x27; ST7796  (480x320)
+?&quot;MJ EXTLCD 2   &#x27; ILI9488 (480x320, 18bit)
+?&quot;MJ EXTLCD 3   &#x27; ST7789  (240x320)
+?&quot;MJ EXTLCD 4   &#x27; ST7789  (240x320, 色反転パネル用)
+?&quot;MJ EXTLCD 5   &#x27; ST7796  (480x320, 色反転パネル用)</code></pre>
+<h3>4-9. Infrared (IR) TX/RX &amp; Learning（<code>MJ IR</code> / NEC・AEHA・SONY・学習再生）</h3>
+<ul>
+<li><strong>Name</strong>: 赤外線リモコン（内蔵 IR / M5Stack Unit IR <code>U002</code>）送受信</li>
+<li><strong>Description</strong>: 内蔵 IR LED（Atom Lite / Matrix / StickC 系 / StickS3 / AtomS3 / Cardputer 等）および Grove 赤外線ユニット（<code>Unit IR U002</code>）を使い、NEC / AEHA（家電製品協会）/ SONY SIRC / RAW 形式の赤外線信号を送受信・学習再生（<code>REPLAY</code>）します。Grove ポートが <code>I2C</code>（CardKB 等）と共用している機種では、<code>?"MJ I2C OFF"</code> で I2C を解放するか、空いている GPIO に <code>?"MJ IR PIN &lt;tx&gt; &lt;rx&gt;"</code> で割り当てます（ピン設定は NVS に自動保存）。</li>
+<li><strong>Controls</strong>: 直接コマンドを実行するか、<code>?"MJ GSP ir_demo"</code> でサンプルを読み込み、<code>RUN</code> して本体ボタンを押すと NEC 送信をテストできます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP ir_demo"</code></li>
+</ul>
+<pre><code>&#x27; --- 送信テスト（内蔵IR搭載機: Atom Lite / StickC / Cardputer 等） ---
+?&quot;MJ IR                      &#x27; 現在の TX/RX ピン設定と最終フレームを確認
+?&quot;MJ IR 20DF10EF             &#x27; NEC 32bit をそのまま送信
+?&quot;MJ IR NEC2 00 45           &#x27; Addr=0x00, Cmd=0x45 (自動反転付き標準NEC)
+?&quot;MJ IR AEHA 0220E00400000006 &#x27; 家電協(AEHA) 形式を送信
+?&quot;MJ IR SONY A90 12          &#x27; SONY SIRC (12bit / 40kHz) を送信
+
+&#x27; --- Grove IR ユニット (U002) 等を使う場合の受信学習・再送例 ---
+?&quot;MJ I2C OFF                 &#x27; Grove (SDA/SCL) を使うため I2C を解放
+?&quot;MJ IR GROVE                &#x27; 機種標準の Grove TX/RX ピンへ切替
+?&quot;MJ IR RX 5000              &#x27; 5秒待機してリモコン信号を受信・自動判別
+?&quot;MJ IR REPLAY               &#x27; 直前に受信・学習した信号をそのまま再送信</code></pre>
+<h3>4-9-2. TV Channel Control (Built-in IR / <code>tv_ch_in</code>）</h3>
+<ul>
+<li><strong>Name</strong>: テレビ チャンネル変更（内蔵 IR 送信）</li>
+<li><strong>Target Boards</strong>: M5Atom Lite / Matrix / AtomS3 / M5StickC / Plus / Plus2 / M5StickS3 / M5Cardputer 系</li>
+<li><strong>Description</strong>: 内蔵 IR を使い、本体ボタン（<code>BTN</code>）を押すたびに <strong>CH+</strong> / <strong>CH-</strong> を交互に送信します（初期設定 <code>M=0</code> は SONY / Panasonic / 東芝REGZA の 3 社を連続送信するためそのまま試せます。キーボードの <code>1</code>〜<code>3</code> でメーカー固定、<code>0</code> で全社送信、<code>↑</code>/<code>+</code> と <code>↓</code>/<code>-</code> で明示操作も可能です）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP tv_ch_in"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;TV CH Remote (Built-in IR)
+20 CLS:?&quot;TV CH (BUILTIN IR)&quot;
+30 ?&quot;MJ IR DEFAULT&quot;:?&quot;MJ I2C ON&quot;
+40 M=0:D=0:?&quot;0:ALL 1:SONY 2:PANA 3:REGZ&quot;
+50 ?&quot;BTN:CH+/CH- KEY:0-3,+/-&quot;
+60 @LOOP
+70 K=INKEY()
+80 IF K&gt;=48 &amp;&amp; K&lt;=51 M=K-48:?&quot;M=&quot;;M
+90 IF K=30 OR K=43 D=0:GSB @TX
+100 IF K=31 OR K=45 D=1:GSB @TX
+110 IF BTN() GSB @TX:D=1-D:WAIT 30
+120 WAIT 2:GOTO @LOOP
+200 @TX:LED 1:?&quot;TX &quot;;
+210 IF D ?&quot;CH-&quot; ELSE ?&quot;CH+&quot;
+220 IF M=0 OR M=1 GSB @SO
+230 IF M=0 OR M=2 GSB @PA
+240 IF M=0 OR M=3 GSB @RE
+250 LED 0:RTN
+300 @SO:IF D ?&quot;MJ IR SONY 890 12&quot; ELSE ?&quot;MJ IR SONY 090 12&quot;
+310 RTN
+320 @PA:IF D ?&quot;MJ IR AEHA 40040100ACAD&quot; ELSE ?&quot;MJ IR AEHA 400401002C2D&quot;
+330 RTN
+340 @RE:IF D ?&quot;MJ IR 02FDF807&quot; ELSE ?&quot;MJ IR 02FDD827&quot;
+350 RTN</code></pre>
+<h3>4-9-3. TV Channel Control &amp; Learning (Grove Unit IR <code>U002</code> / <code>tv_ch_grv</code>）</h3>
+<ul>
+<li><strong>Name</strong>: テレビ チャンネル変更＆学習リモコン（Grove <code>Unit IR U002</code>）</li>
+<li><strong>Target Boards</strong>: 全機種（M5GO / M5Stack Core / StickC / Atom / Stamp 等）</li>
+<li><strong>Description</strong>: Grove Port.A（赤）に繋いだ <code>Unit IR (U002)</code> から CH+ / CH- を送信します（M5GO の黒 Port.B に繋ぐ場合は 30 行目を <code>?"MJ IR PIN 26 36"</code> に変更すると Port.A I2C を止めずに使えます）。さらに <strong><code>R</code> キー</strong> を押すと手持ちのテレビリモコン信号を 5 秒待機で受信・学習し、以後は <code>BTN</code> でその信号をそのまま再送信できます（<code>0</code>〜<code>3</code> キーでプリセット送信へ戻せます）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP tv_ch_grv"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;TV CH Remote (Grove U002)
+20 CLS:?&quot;TV CH (GROVE U002)&quot;
+30 ?&quot;MJ I2C OFF&quot;:?&quot;MJ IR GROVE&quot;
+40 &#x27;M5GO PortB: ?&quot;MJ IR PIN 26 36&quot;
+50 M=0:D=0:?&quot;0:ALL 1:SONY 2:PANA 3:REGZ&quot;
+60 ?&quot;BTN:TX R:LEARN KEY:0-3,+/-&quot;
+70 @LOOP
+80 K=INKEY()
+90 IF K&gt;=48 &amp;&amp; K&lt;=51 M=K-48:?&quot;M=&quot;;M
+100 IF K=30 OR K=43 D=0:GSB @TX
+110 IF K=31 OR K=45 D=1:GSB @TX
+120 IF K=82 OR K=114 GSB @RX
+130 IF BTN() GSB @TX:D=1-D:WAIT 30
+140 WAIT 2:GOTO @LOOP
+200 @TX:LED 1
+210 IF M=4 ?&quot;REPLAY&quot;:?&quot;MJ IR REPLAY&quot;:LED 0:RTN
+220 ?&quot;TX &quot;;:IF D ?&quot;CH-&quot; ELSE ?&quot;CH+&quot;
+230 IF M=0 OR M=1 GSB @SO
+240 IF M=0 OR M=2 GSB @PA
+250 IF M=0 OR M=3 GSB @RE
+260 LED 0:RTN
+300 @SO:IF D ?&quot;MJ IR SONY 890 12&quot; ELSE ?&quot;MJ IR SONY 090 12&quot;
+310 RTN
+320 @PA:IF D ?&quot;MJ IR AEHA 40040100ACAD&quot; ELSE ?&quot;MJ IR AEHA 400401002C2D&quot;
+330 RTN
+340 @RE:IF D ?&quot;MJ IR 02FDF807&quot; ELSE ?&quot;MJ IR 02FDD827&quot;
+350 RTN
+400 @RX:?&quot;PUSH REMOTE (5s)...&quot;
+410 ?&quot;MJ IR RX 5000&quot;
+420 M=4:?&quot;BTN=REPLAY (0-3:MAKER)&quot;:RTN</code></pre>
+<h3>4-10. I2C Device Scan（<code>MJ I2C SCAN</code>）</h3>
+<ul>
+<li><strong>Name</strong>: I2C バス接続デバイススキャン</li>
+<li><strong>Description</strong>: 本体の <code>SDA</code> / <code>SCL</code> 端子（Grove Port.A 等）に繋がっている I2C デバイスのアドレス（<code>0x03〜0x77</code>）を一覧表示します（CardKB は <code>0x5F</code> 等）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP i2c_scan"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;I2C Bus Scanner (MJ I2C SCAN)
+20 CLS:?&quot;I2C SCANNER&quot;
+30 ?&quot;MJ I2C SCAN
+40 ?&quot;PUSH BTN TO RESCAN&quot;
+50 @LOOP
+60 IF BTN() ?&quot;MJ I2C SCAN&quot;:WAIT 30
+70 WAIT 5:GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/core-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-11. M5Stack FACES 4-Panel Samples (QWERTY / GameBoy / Calc / Joystick)</h3>
+<h4>① FACES QWERTY キーボードテスト（<code>faces_kbd</code>）</h4>
+<ul>
+<li><strong>Description</strong>: <code>?"MJ FACES KBD"</code> を有効にし、打った文字と文字コード（ASCII・矢印・BS・Enter 等）を画面に表示します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP faces_kbd"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;FACES QWERTY Keyboard Test
+20 CLS:?&quot;MJ FACES KBD&quot;
+30 ?&quot;=== FACES QWERTY TEST ===&quot;
+40 ?&quot;TYPE KEYS (ESC=STOP)&quot;
+50 X=0:Y=3
+60 @LOOP
+70 K=INKEY():IF K=0 WAIT 1:GOTO @LOOP
+80 BEEP 30,2
+90 LC 0,2:?&quot;CODE:&quot;;K;&quot;  CHAR:&quot;;
+100 IF K&gt;=32 &amp;&amp; K&lt;=126 ?CHR$(K);&quot; &quot;; ELSE ?&quot;[CTL]&quot;;
+110 IF K=10 X=0:Y=Y+1:GOTO @CHK
+120 IF K=8 &amp;&amp; X&gt;0 X=X-1:LC X,Y:?&quot; &quot;;:GOTO @LOOP
+130 IF K=28 &amp;&amp; X&gt;0 X=X-1:GOTO @LOOP
+140 IF K=29 &amp;&amp; X&lt;31 X=X+1:GOTO @LOOP
+150 IF K=30 &amp;&amp; Y&gt;3 Y=Y-1:GOTO @LOOP
+160 IF K=31 &amp;&amp; Y&lt;22 Y=Y+1:GOTO @LOOP
+170 IF K&gt;=32 &amp;&amp; K&lt;=126 LC X,Y:?CHR$(K);:X=X+1
+180 @CHK:IF X&gt;=32 X=0:Y=Y+1
+190 IF Y&gt;=23 CLS:?&quot;TYPE KEYS (ESC=STOP)&quot;:Y=3
+200 GOTO @LOOP</code></pre>
+<h4>② FACES GameBoy ゲーム＆ボタンテスト（<code>faces_gb</code>）</h4>
+<ul>
+<li><strong>Description</strong>: <code>?"MJ FACES GBKEY"</code> に切り替え、十字キー（<code>!IN(1..4)</code>）でキャラを動かして <code>*</code> を集めます。A / B / SELECT / START（<code>START</code> でスコアリセット、<code>SELECT</code> で <code>*</code> 再配置）の <strong>全 8 ボタン</strong> に反応し、押したボタンが上段の <code>LAST:</code> に表示されます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP faces_gb"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;FACES GameBoy 8-Button Test
+20 CLS:?&quot;MJ FACES GBKEY&quot;
+30 X=15:Y=12:S=0:A=RND(30)+1:B=RND(18)+4:Z=0
+40 @LOOP
+50 U=!IN(1):D=!IN(2):L=!IN(3):R=!IN(4):F=BTN()
+60 FOR I=0 TO 7:K=INKEY():IF K GSB @KEY
+70 NEXT
+80 LC 0,0:?&quot;FACES GB  SC:&quot;;S;&quot; LAST:&quot;;:IF Z ?CHR$(Z);&quot;  &quot;; ELSE ?&quot;-  &quot;;
+90 LC 0,1:?&quot;U:&quot;;U;&quot; D:&quot;;D;&quot; L:&quot;;L;&quot; R:&quot;;R;&quot; BTN:&quot;;F;&quot; &quot;
+100 LC X,Y:?&quot; &quot;;
+110 X=X+R-L:Y=Y+D-U
+120 IF X&lt;1 X=1
+130 IF X&gt;30 X=30
+140 IF Y&lt;3 Y=3
+150 IF Y&gt;22 Y=22
+160 LC A,B:?&quot;*&quot;;
+170 LC X,Y:?CHR$(236);
+180 IF X=A &amp;&amp; Y=B S=S+1:BEEP 10,4:A=RND(30)+1:B=RND(18)+4
+190 WAIT 3:GOTO @LOOP
+200 @KEY
+210 IF K=32 Z=65:BEEP 5,3:RTN
+220 IF K=66 Z=66:BEEP 20,3:RTN
+230 IF K=90 Z=83:BEEP 30,3:LC A,B:?&quot; &quot;;:A=RND(30)+1:B=RND(18)+4:RTN
+240 IF K=10 Z=84:BEEP 40,5:S=0:LC 10,11:?&quot;RESET!&quot;:WAIT 15:CLS
+250 RTN</code></pre>
+<h4>③ FACES 電卓パネル（<code>faces_calc</code>）</h4>
+<ul>
+<li><strong>Description</strong>: <code>?"MJ FACES KBD"</code> で電卓パネル（<code>0-9</code>, <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>=</code>, <code>C</code>）から 4 則演算を行うテストプログラムです（押したキーの ASCII コードも下部に表示されます）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP faces_calc"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;FACES Calculator Test
+20 CLS:?&quot;MJ FACES KBD&quot;
+30 A=0:N=0:O=0:F=0
+40 LC 0,0:?&quot;=== FACES CALCULATOR ===&quot;
+50 LC 0,1:?&quot;KEYS: 0-9 + - * / = C&quot;
+60 @DRAW
+70 LC 0,3:?&quot;[ &quot;;
+80 IF F ?N; ELSE ?A;
+90 ?&quot; ] &quot;;:IF O ?CHR$(O); ELSE ?&quot; &quot;;
+100 ?&quot;              &quot;
+110 @LOOP
+120 K=INKEY():IF K=0 WAIT 1:GOTO @LOOP
+130 BEEP 35,2:LC 0,6:?&quot;KEY:&quot;;K;&quot; &quot;;
+140 IF K&gt;=32 &amp;&amp; K&lt;=126 ?CHR$(K);&quot; &quot;; ELSE ?&quot;[CTL]&quot;;
+150 IF K&gt;=48 &amp;&amp; K&lt;=57 GSB @NUM:GOTO @DRAW
+160 IF K=43 OR K=45 OR K=42 OR K=47 GSB @OP:GOTO @DRAW
+170 IF K=61 OR K=10 GSB @EQ:GOTO @DRAW
+180 IF K=67 OR K=99 OR K=65 OR K=97 OR K=8 A=0:N=0:O=0:F=0:LC 0,5:?&quot;          &quot;:GOTO @DRAW
+190 GOTO @LOOP
+300 @NUM
+310 IF F=0 N=0:F=1
+320 IF N&lt;3200 N=N*10+(K-48)
+330 RTN
+340 @OP
+350 IF F GSB @DO ELSE O=K:RTN
+360 O=K:N=0:F=0:RTN
+370 @EQ
+380 IF F=0 &amp;&amp; O=0 RTN
+390 GSB @DO:O=0:N=0:F=0:RTN
+400 @DO
+410 IF O=0 A=N:RTN
+420 IF O=43 A=A+N:RTN
+430 IF O=45 A=A-N:RTN
+440 IF O=42 A=A*N:RTN
+450 IF O&lt;&gt;47 RTN
+460 IF N&lt;&gt;0 A=A/N ELSE LC 0,5:?&quot;DIV BY 0!&quot;:BEEP 50,10
+470 RTN</code></pre>
+<h4>④ FACES ジョイスティック（<code>0x5E</code> / <code>faces_joy</code>）</h4>
+<ul>
+<li><strong>Description</strong>: 自動検出された FACES Joystick の <code>ANA(0)</code>（X）、<code>ANA(1)</code>（Y）、押込ボタン（<code>!IN(2)</code> / <code>BTN()</code>）を画面の十字カーソル <code>+</code> と数値で表示します。スティックを押し込むと軌跡（お絵かき）モードの ON / リセットが切り替わります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP faces_joy"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;FACES Joystick Test (0x5E)
+20 CLS:?&quot;=== FACES JOYSTICK (0x5E) ===&quot;
+30 ?&quot;PUSH=PEN/CLR  ESC=STOP&quot;
+40 P=15:Q=12:E=0
+50 @LOOP
+60 X=ANA(0):Y=ANA(1):B=(!IN(2)+BTN())&gt;0
+70 LC 0,1:?&quot;X:&quot;;X;&quot;  Y:&quot;;Y;&quot;  PUSH:&quot;;B;&quot;  &quot;
+80 U=1+X*29/1023:V=3+Y*19/1023
+90 IF U&lt;&gt;P OR V&lt;&gt;Q GSB @MV
+100 LC U,V:?&quot;+&quot;;:P=U:Q=V
+110 IF B GSB @PUSH
+120 WAIT 2:GOTO @LOOP
+200 @MV:LC P,Q:IF E ?&quot;.&quot;; ELSE ?&quot; &quot;;
+210 RTN
+300 @PUSH:BEEP 15,3:E=1-E
+310 IF E=0 CLS:?&quot;=== FACES JOYSTICK (0x5E) ===&quot;:?&quot;PUSH=PEN/CLR  ESC=STOP&quot;:LC U,V:?&quot;+&quot;;
+320 WAIT 15:RTN</code></pre>
+<h3>4-12. M5 ENV Unit Temp/Humidity/Pressure Monitor（<code>MJ ENV</code> / <code>env_demo</code>）</h3>
+<ul>
+<li><strong>Name</strong>: M5 ENV Unit Temp/Humidity/Pressure Monitor</li>
+<li><strong>Description</strong>: Grove I2C に繋いだ初代 ENV ユニット（<code>DHT12 0x5C</code> + <code>BMP280 0x76</code>）や ENV II（<code>SHT30+BMP280</code>）から、約 3 秒おき（or <code>BTN</code> 押下時）に温度・湿度・気圧を読み取って表示します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP env_demo"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;M5 ENV Sensor Demo (MJ ENV)
+20 CLS:?&quot;=== M5 ENV MONITOR ===&quot;
+30 ?&quot;BTN=NOW (ESC TO STOP)&quot;
+40 @LOOP
+50 ?&quot;MJ ENV&quot;
+60 FOR I=0 TO 48
+70 K=INKEY():IF K ?CHR$(K);:IF K=10 I=48
+80 IF K=0 WAIT 1
+90 NEXT
+100 FOR W=0 TO 35:IF BTN() W=35
+110 WAIT 5:NEXT
+120 GOTO @LOOP</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-13. ATOMIC GPS Base Raw NMEA Monitor（<code>gps_mon</code>）</h3>
+<ul>
+<li><strong>Name</strong>: ATOMIC GPS Base Raw NMEA Monitor</li>
+<li><strong>Description</strong>: M5Atom Lite ＋ ATOMIC GPS Base（非 v2.0 系、<code>GPS TX → G22</code>）から届く生の NMEA-0183 センテンスを受信表示します。受信ごとに LED が青⇔シアンで切り替わり、<code>BTN()</code> 押下で <code>UART 0,0</code> を実行して綺麗に終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gps_mon"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;Atomic GPS NMEA Monitor
+20 ?&quot;MJ PIN UART 21 22&quot;:WAIT 5:FOR I=0 TO 15:K=INKEY():NEXT
+30 ?&quot;GPS MONITOR (BTN=STOP)&quot;:BPS 9600:UART 0,1:F=0
+40 @LP:IF BTN() UART 0,0:LED 0:?&quot;GPS STOP&quot;:END
+50 K=INKEY():IF K=0 GOTO @LP
+60 IF K=36 F=!F:LED 4+F*2
+70 ?CHR$(K);:GOTO @LP</code></pre>
+<h3>&lt;img src="../images/atom-color-128.png" height="24" align="absmiddle" alt=""&gt; 4-14. ATOMIC GPS Base Google Maps Coordinates（<code>gps_map</code>）</h3>
+<ul>
+<li><strong>Name</strong>: ATOMIC GPS Base Google Maps Coordinates（5秒おき）</li>
+<li><strong>Description</strong>: M5Atom Lite ＋ ATOMIC GPS Base の <code>$GNRMC</code> を解析し、5 秒おきに測位状態（<code>A</code>/<code>V</code>）・JST 時刻・Google マップにそのまま貼り付けられる <strong>10進数緯度経度（小数点以下6桁）</strong> を表示します（LED は未測位 <code>V</code>=青 / 測位 <code>A</code>=緑、本体ボタンで停止）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gps_map"</code></li>
+</ul>
+<pre><code>NEW
+10 &#x27;GPS Map 5s (Atomic GPS Base)
+20 ?&quot;MJ PIN UART 21 22&quot;:WAIT 5:CLK:BPS 9600:UART 0,1:A=#700:N=4
+30 @LP:IF BTN() UART 0,0:LED 0:END
+40 K=INKEY():IF K=10 GSB @P:P=0:GOTO @LP
+50 IF K&gt;31 IF P&lt;110 POKE A+P,K:P=P+1
+60 GOTO @LP
+70 @P:IF P&lt;10||PEEK(A+3)!=82||PEEK(A+5)!=67 RTN
+80 C=0:[12]=0:FOR I=0 TO P-1:IF PEEK(A+I)=44 IF C&lt;9 C=C+1:[10+C]=I+1
+90 NEXT:IF ![12] RTN
+100 S=PEEK(A+[12]):LED 4-(S=65)*2:N=(N+1)%5:IF N RTN
+110 ?CHR$(S);&quot; &quot;;:IF [12]-[11]&gt;6 GSB @T ELSE ?&quot;--:--:--&quot;;
+120 IF S!=65 ?&quot; WAIT FIX&quot;:RTN
+130 ?&quot; &quot;;:IF PEEK(A+[14])=83 ?&quot;-&quot;;
+140 X=[13]:Y=[14]-1:GSB @L:?&quot;,&quot;;:IF PEEK(A+[16])=87 ?&quot;-&quot;;
+150 X=[15]:Y=[16]-1:GSB @L:?:RTN
+160 @T:U=[11]:?DEC$((PEEK(A+U)*10+PEEK(A+U+1)-519)%24,2);
+170 FOR I=2 TO 5:IF I%2=0 ?&quot;:&quot;;
+180 ?CHR$(PEEK(A+U+I));:NEXT:RTN
+190 @L:Z=0:FOR I=X TO Y-1:IF PEEK(A+I)=46 Z=I
+200 NEXT:IF Z&lt;X+3 ?&quot;0&quot;;:RTN
+210 FOR I=X TO Z-3:?CHR$(PEEK(A+I));:NEXT:&quot;.&quot;;:R=PEEK(A+Z-2)*10+PEEK(A+Z-1)-528
+220 FOR I=1 TO 6:W=0:IF Z+I&lt;Y W=PEEK(A+Z+I)-48
+230 R=R*10+W:?R/60;:R=R%60:NEXT:RTN</code></pre>
+<h3>4-15. 0.96" Dual-Color OLED 6-App Launcher（<code>oled_launcher</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED 6-App Launcher（<code>oled_launcher</code>）</li>
+<li><strong>Description</strong>: 汎用 ESP32 ＋ 0.96インチ 2色 OLED（SSD1306 / I2C <code>0x3C</code>）向けの自動起動ランチャー（<code>SAVE 0</code> 用）。起動時に保存済み Wi-Fi へ自動接続し、<code>BOOT</code> ボタン短押しで選択・長押しで Slot 1〜6 のアプリを <code>LRUN</code> します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_launcher"</code></li>
+</ul>
+<p><img src="../images/oled_launcher.jpeg" alt="0.96インチ 2色 OLED 6アプリ切替ランチャー" width="210"></p>
+<pre><code>NEW
+1 &#x27;ARUN
+2 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+3 ?&quot;MJ APC&quot;
+4 CLS:LC2,0:?&quot;2C LAUNCHER&quot;:LC1,1:?&quot;TAP:+ HOLD:GO&quot;
+5 LC1,2:?&quot;1.JUMP!&quot;:LC1,3:?&quot;2.STACK!&quot;:LC1,4:?&quot;3.UFO SHOT!&quot;
+6 LC1,5:?&quot;4.2C SLOT!&quot;:LC1,6:?&quot;5.WIFI CLOCK&quot;:LC1,7:?&quot;6.WEATHER&quot;
+7 S=1:GSB18:X=0:Y=2:C=62:GSB19
+9 IF !BTN() WAIT2:GOTO9
+10 T=0
+11 WAIT2:T=T+1:IF BTN()*(T&lt;20) GOTO11
+12 IF T&gt;=20 BEEP10,8:GOTO15
+13 BEEP20,2:X=0:Y=1+S:C=32:GSB19:S=S%6+1:Y=1+S:C=62:GSB19:GOTO9
+15 WAIT2:IF BTN() GOTO15
+16 LRUN S
+18 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB19:NEXT:NEXT:RTN
+19 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+20 POKE#700,#40:FORJ=0TO7:B=0
+21 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN</code></pre>
+<h3>4-16. 0.96" Dual-Color OLED 1-Button Jump Game（<code>oled_jump</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED 1-Button Jump Game（<code>oled_jump</code>）</li>
+<li><strong>Description</strong>: 黄色エリアにスコア／ハイスコア、青色エリアにプレイ画面を配置したチラつき削減版ジャンプゲーム（Slot 1 用）。<code>BOOT</code> ボタンor <code>Space</code> で障害物を飛び越えます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_jump"</code></li>
+</ul>
+<p><img src="../images/oled_jump.png" alt="0.96インチ 2色 OLED 1ボタン・ジャンプゲーム" width="160"></p>
+<pre><code>NEW
+10 CLV:H=0:FORI=9TO16:POKE#700+I,0:NEXT
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC5,0:?&quot;JUMP!&quot;:LC4,1:?&quot;HI:&quot;;H:LC4,4:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;S:0&quot;:LC2,5:?&quot;&gt;&quot;:LC0,1:?&quot;================&quot;:GSB400
+60 P=5:V=0:E=15:F=5:S=0:BEEP10,5
+70 Q=P:IF (P=5)*(BTN()+(INKEY()=32)) V=-2:BEEP20,3
+80 P=P+V:IF V&lt;0 V=V+1 ELSE IF P&lt;5 P=P+1
+90 IF P&gt;=5 P=5:V=0
+100 IF P&lt;&gt;Q X=2:Y=Q:C=32:GSB500:Y=P:C=62:GSB500
+110 E=E-1:IF E&lt;0 X=0:Y=F:C=32:GSB500:E=15:F=5-RND(2):S=S+10:LC2,0:?S:GSB600
+120 X=E:Y=F:C=42:W=17-(E=15)*8:GSB500:W=9
+130 IF E=2 AND P=F GOTO150
+140 WAIT3:GOTO70
+150 BEEP30,20:IF S&gt;H H=S
+160 LC5,3:?&quot;OVER!&quot;:LC4,5:?&quot;RETRY?&quot;:GSB400:WAIT20
+170 IF !BTN()*(INKEY()&lt;&gt;32) GOTO170
+180 GOTO30
+400 W=9:FORY=0TO7:FORX=0TO15:C=PEEK(#900+Y*32+X):GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,W):RTN
+600 FORX=2TO5:Y=0:C=PEEK(#900+X):GSB500:NEXT:RTN</code></pre>
+<h3>4-17. 0.96" Dual-Color OLED Block Stacker（<code>oled_stack</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED Block Stacker（<code>oled_stack</code>）</li>
+<li><strong>Description</strong>: 左右に動くブロックを <code>BOOT</code> ボタンで止めて積み上げ、上の黄色エリア（<code>Y=1</code>）を目指すタイミングゲーム（Slot 2 用）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_stack"</code></li>
+</ul>
+<p><img src="../images/oled_stack.png" alt="0.96インチ 2色 OLED ブロック積みゲーム" width="160"></p>
+<pre><code>NEW
+10 CLV
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC4,0:?&quot;2C STACK!&quot;:LC2,3:?&quot;GOAL:YELLOW!&quot;
+35 LC3,5:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;STACK!  LV:1&quot;:GSB400
+60 Y=7:L=5:W=6:V=1
+70 P=0:D=1:FORX=0TOW-1:C=35:GSB500:NEXT
+80 WAIT 4+Y
+90 IF BTN() OR INKEY()=32 GOTO120
+100 Q=P:P=P+D
+105 IF D&gt;0 X=Q:C=32:GSB500:X=P+W-1:C=35:GSB500
+110 IF D&lt;0 X=Q+W-1:C=32:GSB500:X=P:C=35:GSB500
+115 IF P&lt;=0 OR P+W&gt;=16 D=-D
+118 GOTO80
+120 BEEP15,5:IF Y&lt;7 W=W-ABS(P-L):IF P&gt;L L=P
+125 IF Y=7 L=P
+130 IF W&lt;=0 BEEP30,20:LC3,0:?&quot;GAME OVER!&quot;:GSB400:GOTO200
+140 FORX=0TO15:C=32+(X&gt;=L)*(X&lt;L+W)*3:GSB500:NEXT
+150 Y=Y-1:IF Y&gt;=1 GOTO70
+160 BEEP10,30:LC2,0:?&quot;CLEAR! W=&quot;;W:GSB400
+200 WAIT20:IF BTN() OR INKEY()=32 GOTO200
+210 IF !BTN()*(INKEY()&lt;&gt;32) GOTO210
+220 GOTO30
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,9):RTN</code></pre>
+<h3>4-18. 0.96" Dual-Color OLED UFO Shooter（<code>oled_ufo</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED UFO Shooter（<code>oled_ufo</code>）</li>
+<li><strong>Description</strong>: 上の黄色エリアを飛ぶ UFO（<code>W</code>）を、下の青色エリアの砲台 <code>A</code> から <code>BOOT</code> ボタンで撃ち落とす 1 ボタンシューティング（Slot 3 用）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_ufo"</code></li>
+</ul>
+<p><img src="../images/oled_ufo.png" alt="0.96インチ 2色 OLED UFO撃ちシューティング" width="160"></p>
+<pre><code>NEW
+10 CLV
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:R=I2CW(60,#700,9)
+30 CLS:LC3,0:?&quot;UFO SHOT!&quot;:LC4,3:?&quot;HIT UFO!&quot;:LC4,5:?&quot;PUSH BTN&quot;:GSB400
+40 IF !BTN()*(INKEY()&lt;&gt;32) GOTO40
+50 CLS:?&quot;S:0&quot;:LC10,0:?&quot;L:5&quot;:LC7,7:?&quot;A&quot;:GSB400
+60 S=0:L=5:U=7:D=1:M=0:W=4:BEEP10,5
+80 WAIT W
+90 IF !M*(BTN()+(INKEY()=32)) M=6:X=7:Y=6:C=124:GSB500:BEEP25,2
+100 Q=U:U=U+D:X=Q:Y=1:C=32:GSB500:X=U:C=87:GSB500:IF U&lt;=0 OR U&gt;=15 D=-D
+120 IF !M GOTO80
+130 X=7:Y=M:C=32:GSB500:M=M-1
+140 IF M&gt;1 X=7:Y=M:C=124:GSB500:GOTO80
+150 M=0:IF U=7 GOTO170
+160 BEEP40,10:L=L-1:X=12:Y=0:C=48+L:GSB500:IF L GOTO80
+165 GOTO190
+170 BEEP10,8:S=S+10:IF W&gt;1 W=W-1
+175 LC2,0:?S:FORX=2TO5:Y=0:C=PEEK(#900+X):GSB500:NEXT:GOTO80
+190 BEEP30,20:LC5,3:?&quot;OVER!&quot;:LC4,5:?&quot;RETRY?&quot;:GSB400
+200 WAIT20:IF !BTN()*(INKEY()&lt;&gt;32) GOTO200
+210 GOTO30
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:R=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:R=I2CW(60,#700,9):RTN</code></pre>
+<h3>4-19. 0.96" Dual-Color OLED Slot Machine（<code>oled_slot</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED Slot Machine（<code>oled_slot</code>）</li>
+<li><strong>Description</strong>: 3 つのリールを <code>BOOT</code> ボタンで順番に止めて揃えるスロットマシン（Slot 4 用）。<code>777</code> で +500 コイン！</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_slot"</code></li>
+</ul>
+<p><img src="../images/oled_slot.png" alt="0.96インチ 2色 OLED スロットマシン" width="160"></p>
+<pre><code>NEW
+10 CLV:M=100:T=&quot;7$*#@&quot;
+20 POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+30 CLS:LC5,0:?&quot;C:&quot;;M:LC4,1:?&quot;777:500&quot;
+40 LC2,3:?&quot;[ ] [ ] [ ]&quot;:LC5,6:?&quot;PUSH!&quot;:GSB400
+60 WAIT10:IF BTN()+(INKEY()=32) GOTO60
+65 M=M-10:GSB600:R=0:BEEP10,3
+70 FORI=R TO 2:[I]=([I]+1)%5:X=3+I*4:Y=3:C=PEEK(T+[I]):GSB500:NEXT
+80 WAIT4:IF !BTN()*(INKEY()&lt;&gt;32) GOTO70
+90 BEEP20,4:R=R+1
+100 WAIT10:IF BTN()+(INKEY()=32) GOTO100
+110 IF R&lt;3 GOTO70
+120 W=([0]=[1] OR [1]=[2] OR [0]=[2])*20
+125 IF [0]=[1] AND [1]=[2] W=100+([0]=0)*400
+130 M=M+W:BEEP10+(W=0)*30,10
+140 LC3,5:IF W ?&quot;WIN+&quot;;W ELSE ?&quot;MISS!&quot;
+150 GSB600:IF M&lt;=0 LC3,5:?&quot;OVER!&quot;:M=100
+160 FORX=3TO10:Y=5:C=PEEK(#900+160+X):GSB500:NEXT
+170 IF !BTN()*(INKEY()&lt;&gt;32) GOTO170
+180 GOTO60
+400 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT:RTN
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN
+600 LC7,0:?M;&quot; &quot;:Y=0:FORX=7TO10:C=PEEK(#900+X):GSB500:NEXT:RTN</code></pre>
+<h3>4-20. 0.96" Dual-Color OLED Wi-Fi NTP 2x Clock（<code>oled_clock</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED Wi-Fi NTP 2x Clock（<code>oled_clock</code>）</li>
+<li><strong>Description</strong>: MicJack の <code>MJ NTP</code> で時刻を取得し、黄色エリアに日付、青色エリアに 2 倍角（16×16 ドット）のデジタル時刻を表示する卓上時計（Slot 5 用）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_clock"</code></li>
+</ul>
+<p><img src="../images/oled_clock.png" alt="0.96インチ 2色 OLED Wi-Fi NTP 2倍角デジタル時計" width="160"></p>
+<pre><code>NEW
+10 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+20 CLS:LC1,0:?&quot;2C WIFI CLOCK&quot;:LC4,7:?&quot;BTN:SYNC&quot;
+30 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB500:NEXT:NEXT
+40 FORI=0TO25:POKE#740+I,0:NEXT
+50 ?&quot;MJ NTP&quot;:N=0:T=0
+60 K=INKEY():IF K=0 WAIT1:T=T+1:IF T&lt;400 GOTO60 ELSE GOTO50
+70 IF K=39 N=0:GOTO60
+80 IF K=10 GOTO100
+90 IF N&lt;24 POKE#720+N,K:N=N+1
+95 GOTO60
+100 IF N&lt;19 GOTO150
+110 FORI=0TO9:C=PEEK(#720+I):IF C&lt;&gt;PEEK(#740+I) POKE#740+I,C:X=3+I:Y=1:GSB500
+120 NEXT
+130 FORI=0TO7:C=PEEK(#72B+I):IF C&lt;&gt;PEEK(#74B+I) POKE#74B+I,C:X=I:GSB600
+140 NEXT
+150 WAIT 45:IF BTN() BEEP20,4
+160 GOTO50
+500 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+510 POKE#700,#40:FORJ=0TO7:B=0
+520 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+530 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN
+600 FORP=0TO1:POKE#700,0,#21,X*16,127,#22,4+P,4+P:Z=I2CW(60,#700,7)
+610 POKE#700,#40:FORJ=0TO7:B=0:FORK=0TO3:IFPEEK(C*8+P*4+K)&amp;(128&gt;&gt;J) B=B|(3&lt;&lt;(K*2))
+620 NEXT:POKE#701+J*2,B:POKE#702+J*2,B:NEXT:Z=I2CW(60,#700,17):NEXT:RTN</code></pre>
+<h3>4-21. 0.96" Dual-Color OLED Weather Monitor（<code>oled_weather</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 0.96" Dual-Color OLED Weather Monitor（<code>oled_weather</code>）</li>
+<li><strong>Description</strong>: <code>MJ GET</code> で <code>wttr.in</code> から現在の地域・天気（半角カタカナ変換）・気温・湿度を取得して 2 色 OLED に表示します（Slot 6 用、<code>BOOT</code> ボタンで再取得）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP oled_weather"</code></li>
+</ul>
+<p><img src="../images/oled_weather.png" alt="0.96インチ 2色 OLED ネット天気・気温モニター" width="160"></p>
+<pre><code>NEW
+1 CLV:POKE#700,0,#AE,#8D,#14,#20,0,#A1,#C8,#AF:Z=I2CW(60,#700,9)
+2 CLS:LC3,0:?&quot;2C WEATHER&quot;:LC0,3:?&quot;WTH :WAIT&quot;:GSB18
+3 ?&quot;MJ GET wttr.in/?format=%l|%C|%t|%h&quot;
+4 T=0:N=0:Y=1:X=0:CLS:LC3,0:?&quot;2C WEATHER&quot;:LC4,7:?&quot;BTN:RE&quot;
+5 LC0,3:?&quot;WTH :&quot;:LC0,5:?&quot;TEMP:&quot;:LC0,6:?&quot;HUM :&quot;
+6 K=INKEY():IF K=0 WAIT1:T=T+1:IF T&lt;400 GOTO6 ELSE GOTO12
+7 IF K=10 GOTO12
+8 IF K&gt;127 GOTO6
+9 IF K=124 N=N+1:X=6*(N&gt;0):Y=1+(N=1)*2+(N=2)*4+(N=3)*5:GOTO6
+10 IF X&lt;16 POKE#900+Y*32+X,K:X=X+1
+11 T=0:GOTO6
+12 A=PEEK(#966):W=A*256+PEEK(#967):LC5,3:?&quot;           &quot;:LC6,3
+13 IF W=21365 OR W=17260 ?CHR$(202,218)
+14 IF A=79 OR A=80 OR W=17263 ?CHR$(184,211,216)
+15 IF A=82 OR A=68 OR W=21352 ?CHR$(177,210)
+16 IF W=21358 ?CHR$(213,183)
+17 GSB18:WAIT2:IF !BTN()*(INKEY()&lt;&gt;32) GOTO17 ELSE BEEP20,4:GOTO2
+18 FORI=0TO7:FORX=0TO15:C=PEEK(#900+I*32+X):Y=I:GSB19:NEXT:NEXT:RTN
+19 POKE#700,0,#21,X*8,127,#22,Y,Y:Z=I2CW(60,#700,7)
+20 POKE#700,#40:FORJ=0TO7:B=0
+21 FORK=0TO7:IFPEEK(C*8+K)&amp;(128&gt;&gt;J) B=B|(1&lt;&lt;K)
+22 NEXT:POKE#701+J,B:NEXT:Z=I2CW(60,#700,9):RTN</code></pre>
+<h3>4-22. Touchscreen Paint Tool（<code>touch_paint</code>）</h3>
+<ul>
+<li><strong>Name</strong>: Touchscreen Paint Tool（<code>touch_paint</code>）</li>
+<li><strong>Target Boards</strong>: M5Stack Core2 / CoreS3、or <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+<li><strong>Description</strong>: <code>ANA(10)</code>（押下判定）と <code>ANA(13), ANA(14)</code>（画面の文字座標）を使って、画面上をタッチペンや指でなぞってお絵描きできるツールです。IchigoJam フォントのグラデーションブロック（文字コード <code>1</code>=100%白、<code>2</code>=75%、<code>3</code>=50%、<code>4</code>=25%、<code>[ERS]</code>=黒/消去）を画面下のパレットからタッチで切り替えられます（<code>POKE #900+...</code> で描画するため右端・右下でもスクロールしません）。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP touch_paint"</code></li>
+</ul>
+<p><img src="../images/touch_paint.png" alt="Touchscreen Paint Tool" width="135"></p>
+<pre><code>NEW
+10 CLS:P=1:GSB 300:GSB 200
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
+30 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
+40 IF Y=23 GSB 100:GOTO 20
+50 POKE #900+X+Y*32,P:WAIT 1:GOTO 20
+100 IF X&lt;5 CLS:GSB 200:BEEP 10,3:WAIT 15:RTN
+110 IF X&gt;=6&amp;&amp;X&lt;9 P=1:BEEP 20,2
+120 IF X&gt;=10&amp;&amp;X&lt;13 P=2:BEEP 20,2
+130 IF X&gt;=14&amp;&amp;X&lt;17 P=3:BEEP 20,2
+140 IF X&gt;=18&amp;&amp;X&lt;21 P=4:BEEP 20,2
+150 IF X&gt;=22&amp;&amp;X&lt;27 P=32:BEEP 15,2
+160 GSB 200:WAIT 10:RTN
+200 LC 29,0:?&quot;[X]&quot;;:LC 0,23:?&quot;[CLR] [ ] [ ] [ ] [ ] [ERS] P: &quot;;
+210 FOR I=1 TO 4:POKE #900+23*32+3+I*4,I:NEXT
+220 POKE #900+23*32+30,P:RTN
+300 FOR Y=12 TO 19:W=Y-12
+310 FOR X=8-W TO 10+W:D=(Y&gt;14)+(Y&gt;16)+(Y&gt;18)+1
+320 POKE #900+X+Y*32,D:NEXT:NEXT
+330 FOR Y=3 TO 7:FOR X=23 TO 27
+340 R=ABS(X-25)+ABS(Y-5):IF R&lt;=2 POKE #900+X+Y*32,(R=2)*2+1
+350 NEXT:NEXT
+360 FOR Y=17 TO 21:FOR X=0 TO 31:IF Y&lt;20&amp;&amp;X&lt;18 GOTO 380
+370 D=4:IF ABS(X-25)&lt;=2-(Y-17)/2 D=2+(Y&gt;19)
+375 POKE #900+X+Y*32,D
+380 NEXT:NEXT:LC 2,2:?&quot;.   *   .&quot;:LC 5,6:?&quot;*&quot;:LC 10,4:?&quot;.&quot;:RTN</code></pre>
+<h3>4-23. Touchscreen 3×3 Whack-a-Mole（<code>touch_mogura</code>）</h3>
+<ul>
+<li><strong>Name</strong>: Touchscreen 3×3 Whack-a-Mole（<code>touch_mogura</code>）</li>
+<li><strong>Target Boards</strong>: M5Stack Core2 / CoreS3、or <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+<li><strong>Description</strong>: 画面いっぱいに並んだ 3×3 の穴（土台グラデーション付き）から、宇宙人キャラと爆弾が飛び出します。キャラを叩くと <code>*HIT*</code>（+1点）、爆弾を叩くと <code>BOOM!</code>（-2点）になる見た目もゲーム性も豪華なモグラ叩きです。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP touch_mogura"</code></li>
+</ul>
+<p><img src="../images/touch_mogura.png" alt="Touchscreen 3×3 Whack-a-Mole" width="135"></p>
+<pre><code>NEW
+10 CLS:S=0:T=300:LC 4,8:?&quot;=== TOUCH MOGURA DX ===&quot;:LC 8,12:?&quot;TOUCH TO START&quot;
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,4:WAIT 15:CLS:GSB 200
+40 H=RND(9):X=5+(H%3)*10:Y=5+(H/3)*6:B=(RND(5)=0):C=236-B*3
+50 LC X-1,Y:?CHR$(32,C,32);:W=20
+60 LC 0,0:?&quot;SCORE:&quot;;DEC$(S,3);&quot;   TIME:&quot;;DEC$(T/10,2);&quot;      [X]&quot;;
+65 IF BTN() LRUN 0
+70 IF ANA(10) IF ANA(14)=0&amp;&amp;ANA(13)&gt;=29 BEEP 30,2:WAIT 10:LRUN 0
+75 IF ANA(10) IF ABS(ANA(13)-X)&lt;=3&amp;&amp;ABS(ANA(14)-Y)&lt;=2 GOTO 110
+80 WAIT 2:T=T-1:W=W-1:IF T&lt;=0 GOTO 150
+90 IF W&gt;0 GOTO 60
+100 LC X-1,Y:?&quot;   &quot;;:IF T&gt;0 GOTO 40
+110 IF B S=S-(S&gt;1)*2:LC X-2,Y:?&quot;BOOM!&quot;:BEEP 50,12 ELSE S=S+1:LC X-2,Y:?&quot;*HIT*&quot;:BEEP 10,3
+120 WAIT 6:LC X-2,Y:?&quot;     &quot;;:GOTO 40
+150 CLS:LC 10,9:?&quot;TIME UP!&quot;:LC 9,11:?&quot;SCORE: &quot;;S
+160 LC 7,14:?&quot;TOUCH TO RETRY&quot;:BEEP 30,10:WAIT 30
+170 IF !ANA(10) WAIT 2:GOTO 170
+180 GOTO 10
+200 FOR I=0 TO 8:X=5+(I%3)*10:Y=5+(I/3)*6
+210 LC X-3,Y-1:?&quot; .---. &quot;:LC X-3,Y:?&quot;|     |&quot;:LC X-3,Y+1:?&quot;&#x27;-----&#x27;&quot;
+220 FOR K=X-3 TO X+3:POKE #900+K+(Y+2)*32,3:NEXT:NEXT:RTN</code></pre>
+<h3>4-24. Touchscreen 13-Key Piano（<code>touch_piano</code>）</h3>
+<ul>
+<li><strong>Name</strong>: Touchscreen 13-Key Piano（<code>touch_piano</code>）</li>
+<li><strong>Target Boards</strong>: M5Stack Core2 / CoreS3、or <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+<li><strong>Description</strong>: 画面いっぱいに白鍵 8 本（<code>C〜C</code>）と黒鍵 5 本（<code>C#, D#, F#, G#, A#</code>）をグラデーションブロックで描画し、タッチした鍵盤が明るく光って <code>PLAY</code>（MML）で正確な12音階を鳴らせるタッチピアノです。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP touch_piano"</code></li>
+</ul>
+<p><img src="../images/touch_piano.png" alt="Touchscreen 13-Key Piano" width="135"></p>
+<pre><code>NEW
+10 CLS:PLAY&quot;T180L8O4&quot;:LC 10,1:?&quot;TOUCH PIANO&quot;:LC 29,0:?&quot;[X]&quot;:GSB 200
+20 IF !ANA(10) IF O&gt;=0 K=O:O=-1:GSB 300
+25 IF BTN() LRUN 0
+30 IF !ANA(10) WAIT 1:GOTO 20
+40 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 LRUN 0
+45 IF Y&lt;4 GOTO 20
+50 K=X/4:IF Y&lt;13 GSB 150
+60 IF K&lt;&gt;O IF O&gt;=0 T=K:K=O:O=-1:GSB 300:K=T
+70 IF K&lt;&gt;O O=K:GSB 300:GSB 400+K
+80 WAIT 2:GOTO 20
+150 FOR I=0 TO 4:Z=(I&gt;1)+I:IF ABS(X-(Z*4+3))&lt;=1 K=8+I
+160 NEXT:RTN
+200 O=-1:FOR K=0 TO 7:GSB 300:NEXT
+220 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:GSB 320:NEXT:RTN
+300 IF K&gt;7 I=K-8:Z=(I&gt;1)+I:C=4-(O=K)*2:GSB 320:RTN
+310 C=2-(O=K):FOR Y=4 TO 22:FOR X=K*4 TO K*4+2:POKE #900+X+Y*32,C:NEXT:NEXT
+315 LC K*4+1,21:?CHR$(65+(K+2)%7);:IF O=K RTN
+318 FOR I=0 TO 4:Z=(I&gt;1)+I:C=4:IF Z=K OR Z+1=K GSB 320
+319 NEXT:RTN
+320 FOR Y=4 TO 12:POKE #900+Z*4+3+Y*32,C:POKE #900+Z*4+4+Y*32,C:NEXT:RTN
+400 PLAY&quot;C&quot;:RTN
+401 PLAY&quot;D&quot;:RTN
+402 PLAY&quot;E&quot;:RTN
+403 PLAY&quot;F&quot;:RTN
+404 PLAY&quot;G&quot;:RTN
+405 PLAY&quot;A&quot;:RTN
+406 PLAY&quot;B&quot;:RTN
+407 PLAY&quot;&lt;C&gt;&quot;:RTN
+408 PLAY&quot;C#&quot;:RTN
+409 PLAY&quot;D#&quot;:RTN
+410 PLAY&quot;F#&quot;:RTN
+411 PLAY&quot;G#&quot;:RTN
+412 PLAY&quot;A#&quot;:RTN</code></pre>
+<h3>4-25. Touchscreen Missile Defense（<code>touch_defense</code>）</h3>
+<ul>
+<li><strong>Name</strong>: Touchscreen Missile Defense（<code>touch_defense</code>）</li>
+<li><strong>Target Boards</strong>: M5Stack Core2 / CoreS3、or <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+<li><strong>Description</strong>: 画面下部にグラデーションの地面と 5 つの街（<code>###</code>）が並び、空から降ってくる流星をタッチペンで直接タップして迎撃（<code>*</code> 爆発）するアクションゲームです。5 つの街がすべて破壊されるとゲームオーバーになります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP touch_defense"</code></li>
+</ul>
+<p><img src="../images/touch_defense.png" alt="Touchscreen Missile Defense" width="135"></p>
+<pre><code>NEW
+10 CLS:LC 4,8:?&quot;=== TOUCH DEFENSE ===&quot;:IF S LC 9,10:?&quot;SCORE: &quot;;S
+15 S=0:L=5:LC 8,12:?&quot;TOUCH TO START&quot;
+20 IF BTN() LRUN 0
+25 IF !ANA(10) WAIT 2:GOTO 20
+30 BEEP 20,4:WAIT 15:CLS:GSB 300:FOR I=0 TO 3:GSB 200:NEXT
+40 LC 0,0:?&quot;SC:&quot;;S;&quot;  CITY:&quot;;L;&quot;            [X]&quot;;
+50 IF BTN() LRUN 0
+55 IF ANA(10) GSB 150
+60 FOR I=0 TO 3:LC [I],[I+4]:?&quot; &quot;;:[I+4]=[I+4]+1
+70 [I]=[I]+[I+8]:IF [I]&lt;1 OR [I]&gt;30 [I+8]=-[I+8]:[I]=[I]+[I+8]
+80 IF [I+4]&gt;=21 GSB 250 ELSE LC [I],[I+4]:?CHR$(233);
+90 NEXT:IF L&lt;=0 BEEP 40,12:WAIT 30:GOTO 10
+100 WAIT 4:GOTO 40
+150 X=ANA(13):Y=ANA(14):IF Y=0&amp;&amp;X&gt;=29 LRUN 0
+155 IF Y&lt;1 OR Y&gt;20 RTN
+160 LC X,Y:?&quot;*&quot;;:BEEP 15,2
+170 FOR J=0 TO 3:IF ABS(X-[J])&lt;=2&amp;&amp;ABS(Y-[J+4])&lt;=2 S=S+10:LC [J],[J+4]:?&quot; &quot;;:I=J:GSB 200:BEEP 8,3
+180 NEXT:WAIT 2:LC X,Y:?&quot; &quot;;:RTN
+200 [I]=RND(28)+2:[I+4]=RND(3)+1:[I+8]=RND(3)-1:RTN
+250 C=([I]-1)/6:IF [12+C] [12+C]=0:L=L-1:LC C*6+2,21:?&quot;   &quot;:BEEP 50,10
+260 GSB 200:RTN
+300 FOR X=0 TO 31:POKE #900+X+22*32,3:POKE #900+X+23*32,4:NEXT
+310 FOR C=0 TO 4:[12+C]=1:LC C*6+2,21:?&quot;###&quot;;:NEXT:RTN</code></pre>
+<h3>4-26. 16-Color GJ Flash &amp; microSD Auto Launcher（<code>touch_launcher</code>）</h3>
+<ul>
+<li><strong>Name</strong>: 16-Color GJ Flash &amp; microSD Auto Launcher（<code>touch_launcher</code>）</li>
+<li><strong>Target Boards</strong>: M5Stack Core2 / CoreS3、or <code>MJ TOUCHPIN</code> で XPT2046 を有効化した外付け液晶モデル</li>
+<li><strong>Description</strong>: Slot 0 に保存（<code>SAVE 0</code>）しておくと <code>1 'ARUN</code> により電源オンで自動起動し、<strong>GraphicJack (<code>GJ</code>) の 16色カード UI</strong> で本体スロット（<code>1〜19</code>）と microSD（<code>/ij/</code> 内の <code>.bas</code> / <code>.txt</code>）のプログラム名（先頭行 <code>'タイトル</code>）を自動取得して一覧表示します。右端の <code>↑</code> / <code>↓</code> で 5 件ずつページ切り替えができます。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP touch_launcher"</code></li>
+</ul>
+<p><img src="../images/touch_launcher.png" alt="タッチパネルアプリ切替ランチャー" width="135"></p>
+<pre><code>NEW
+1 &#x27;ARUN
+10 ?&quot;GJ CLS&quot;:?&quot;GJ BOX 220 44 251 75 13 1&quot;:?&quot;GJ BOX 220 124 251 155 13 1&quot;
+15 ?&quot;MJ ICNT&quot;:N=INKEY()-64
+20 ?&quot;MJ SCNT&quot;:M=INKEY()-64
+25 Z=N+M:P=0:GSB 200
+40 IF !ANA(10) WAIT 2:GOTO 40
+50 X=ANA(13):Y=ANA(14)
+60 IF X&gt;25 O=P:P=P+(Y&gt;12&amp;&amp;P*5+5&lt;Z)-(Y&lt;=12&amp;&amp;P&gt;0):IF P&lt;&gt;O BEEP 20,2:GSB 200:GOTO 90 ELSE GOTO 40
+80 I=(Y-3)/4+1:IF Y&lt;3||Y&gt;22||P*5+I-1&gt;=Z GOTO 40
+84 IF ANA(10) WAIT 2:GOTO 84
+85 BEEP:?&quot;GJ OFF&quot;:WAIT 2:IF [I]&lt;100 LRUN [I] ELSE ?&quot;MJ SRUN &quot;;[I]-100:END
+90 IF ANA(10) WAIT 2:GOTO 90
+95 GOTO 40
+200 CLS:LC 29,7:?CHR$(226):LC 29,17:?CHR$(227):LC 0,22:?&quot;GJ BOX 0 4 255 20 11 1&quot;:LC 0,22:?&quot;GJ TEXT 16 8 5 IJ LAUNCHER &quot;;P+1;&quot;/&quot;;(Z-1)/5+1
+210 FOR I=1 TO 5:T=I*4:K=P*5+I-1:Q=T*8-6:C=0:IF K&lt;Z C=9+(K&gt;=N)*5
+215 LC 0,22:?&quot;GJ BOX 8 &quot;;Q;&quot; 202 &quot;;Q+18;&quot; &quot;;C;&quot; 1&quot;:IF K&gt;=Z GOTO 240
+220 LC 0,22:IF K&lt;N ?&quot;MJ INAME &quot;;K:S=INKEY()-64:[I]=S:LC 2,T:?S;&quot;. &quot;; ELSE J=K-N:[I]=100+J:?&quot;MJ SNAME &quot;;J:LC 2,T:?&quot;S&quot;;J+1;&quot;. &quot;;
+230 C=INKEY():IF C&gt;31 ?CHR$(C);:GOTO 230
+240 NEXT:LC 0,22:?&quot;                        &quot;;:RTN</code></pre>
+<h3>4-27. GraphicJack (GJ) 16-Color BG &amp; 12-Sprite Bounce Demo（<code>gj_demo</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) 16-Color BG &amp; 12-Sprite Bounce Demo（<code>gj_demo</code>）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（Core / Core2 / CoreS3 / StickC 系 / AtomS3 / Cardputer / 外付け液晶）</li>
+<li><strong>Description</strong>: <code>GraphicJack (GJ)</code> の 16色内蔵背景 6種（<code>IMAGE 0〜5</code>）を切り替えながら、12種類のオリジナル 16色ドット絵スプライト（<code>PSPR 0〜11</code>）を並べて表示し、大きなイチゴちゃんがブロック崩しのように上下左右へ跳ね返りながら飛び回ります。タッチまたは本体ボタンで <code>GJ OFF</code> してランチャーへ戻ります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_demo"</code></li>
+</ul>
+<p><img src="../images/gj_demo.png" alt="GraphicJack 16色デモ" width="135"></p>
+<pre><code>NEW
+1 &#x27;GAMEJACK DEMO
+10 ?&quot;GJ MODE 2&quot;:I=1:X=100:Y=100:U=3:V=2:C=0
+20 ?&quot;GJ IMAGE &quot;;I
+30 FOR J=0 TO 11:?&quot;GJ PSPR &quot;;J;&quot; &quot;;J*20+8;&quot; 56 &quot;;J;&quot; 2&quot;:NEXT
+40 ?&quot;GJ TEXT 8 8 1 GAMEJACK IMAGE:&quot;;I;&quot; (0-5)&quot;
+50 ?&quot;GJ TEXT 8 20 5 12 ORIGINAL 16-COL SPRITES!&quot;
+60 ?&quot;GJ PSPR 12 &quot;;X;&quot; &quot;;Y;&quot; 0 3&quot;
+70 X=X+U:Y=Y+V
+80 IF X&lt;=0 X=0:U=RND(3)+2
+90 IF X&gt;=232 X=232:U=-(RND(3)+2)
+100 IF Y&lt;=0 Y=0:V=RND(3)+2
+110 IF Y&gt;=168 Y=168:V=-(RND(3)+2)
+120 C=C+1:IF C&gt;60 C=0:I=(I+1)%6:GOTO 20
+125 IF BTN()||ANA(10) ?&quot;GJ OFF&quot;:WAIT 10:LRUN 0
+130 WAIT 2:GOTO 60</code></pre>
+<h3>4-28. GraphicJack (GJ) Vertical Car Race（<code>gj_race</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) Vertical Car Race（<code>gj_race</code>）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（Core / Core2 / CoreS3 / StickC 系 / AtomS3 / Cardputer / 外付け液晶）</li>
+<li><strong>Description</strong>: <code>GJ</code> の 16色サーキット背景とユーザー定義スプライト（<code>DEF</code> / <code>DSPR</code>）を使った縦スクロール・カーレースです。迫りくる敵車を避けながらダイヤを集めてハイスコアを目指します。</li>
+<li><strong>Controls</strong>: ←/→ キーまたは画面タッチで自車を左右に移動します。画面上端タッチでランチャーへ戻ります。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_race"</code></li>
+</ul>
+<p><img src="../images/gj_race.png" alt="GJ縦スクロール・カーレース" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJﾚｰｽ
+10 ?&quot;GJ MODE 2&quot;:?&quot;GJ DEF 0 00022000002222000C2AA2C00C2112C0002222000C2222C00C2552C000200200&quot;
+20 ?&quot;GJ DEF 1 00B00B000CB22BC00CBBBBC000BBBB000CBAABC00CBBBBC000BBBB00000BB000&quot;
+30 FOR I=0 TO 3:?&quot;GJ SPR &quot;;I;&quot; 120 0 124 1 2&quot;:NEXT:?&quot;GJ DSPR 4 0 0 1 2&quot;:?&quot;GJ DSPR 7 0 0 0 2&quot;
+50 ?&quot;GJ IMAGE 2&quot;:?&quot;GJ BOX 126 0 129 191 0 1&quot;:?&quot;GJ PSPR 8 0 0 -1&quot;:X=120:S=0:A=70:B=0:E=99:F=9
+60 V=3+S/150:IF V&gt;8 V=8
+70 L=(L+V)%48:FOR I=0 TO 3:?&quot;GJ SPR &quot;;I;&quot; 120 &quot;;I*48+L-24:NEXT
+80 IF ANA(10) T=ANA(13)*8:X=X-(T&lt;X+4)*5+(T&gt;X+12)*5:IF ANA(14)&lt;2 ?&quot;GJ MODE 0&quot;:LRUN 0
+90 K=INKEY():X=X-(K=28)*6+(K=29)*6:IF X&lt;56 X=56:ELSE IF X&gt;184 X=184
+100 B=B+V:IF B&gt;192 B=-20:A=56+RND(128)
+110 F=F+V:IF F&gt;192 F=-20:E=56+RND(128)
+120 ?&quot;GJ DSPR 4 &quot;;A;&quot; &quot;;B:?&quot;GJ PSPR 6 &quot;;E;&quot; &quot;;F;&quot; 5 2&quot;:?&quot;GJ DSPR 7 &quot;;X;&quot; 160&quot;
+130 IF ABS(X-E)&lt;14&amp;&amp;ABS(160-F)&lt;14 S=S+50:BEEP:F=200
+140 IF ABS(X-A)&lt;12&amp;&amp;ABS(160-B)&lt;13 ?&quot;GJ PSPR 8 &quot;;X;&quot; 160 9 3&quot;:BEEP 40,20:?&quot;GJ TEXT 99 88 5 OVER&quot;:WAIT 90:GOTO 50
+150 S=S+1:?&quot;GJ BOX 54 2 96 9 0 1&quot;:?&quot;GJ TEXT 56 2 1 &quot;;S:WAIT 2:GOTO 60</code></pre>
+<h3>4-29. GraphicJack (GJ) Paddle Bounce Game（<code>gj_bounce</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) Paddle Bounce Game（<code>gj_bounce</code>）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（Core / Core2 / CoreS3 / 外付け液晶など）</li>
+<li><strong>Description</strong>: <code>GJ PAD 2</code>（左右 3+3 仮想ボタン）と <code>GJ TITLE</code> を活用し、宇宙背景の上で跳ね回るスターをパドルで打ち返すバウンスゲームです。</li>
+<li><strong>Controls</strong>: ←/→ キー、画面タッチ、or <code>PAD 2</code> の <code>&lt;</code> / <code>&gt;</code> ボタンでパドルを操作します。<code>BTN()</code>（or <code>B</code> ボタン）で終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_bounce"</code></li>
+</ul>
+<p><img src="../images/gj_bounce.png" alt="GJ パドル・バウンスゲーム" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJ BOUNCE
+10 ?&quot;GJ MODE 2&quot;:?&quot;GJ PAD 2&quot;:?&quot;GJ TITLE GJ BOUNCE&quot;
+20 ?&quot;GJ IMAGE 4&quot;:?&quot;GJ BOX 0 0 255 12 12 1&quot;
+30 X=120:Y=60:U=3:V=3:P=108:S=0
+40 ?&quot;GJ TEXT 8 2 5 SC:&quot;;S
+50 @LOOP
+60 K=INKEY():P=P-(K=28)*8+(K=29)*8
+70 IF ANA(10) P=ANA(13)*8-16
+80 IF P&lt;8 P=8:ELSE IF P&gt;216 P=216
+90 ?&quot;GJ BOX 0 176 255 191 0 1&quot;
+100 ?&quot;GJ BOX &quot;;P;&quot; 176 &quot;;P+32;&quot; 181 10 1&quot;
+110 ?&quot;GJ PSPR 0 &quot;;X;&quot; &quot;;Y;&quot; 11 2&quot;
+120 X=X+U:Y=Y+V
+130 IF X&lt;4 X=4:U=ABS(U):BEEP 20,2
+140 IF X&gt;236 X=236:U=-ABS(U):BEEP 20,2
+150 IF Y&lt;14 Y=14:V=ABS(V):BEEP 20,2
+160 IF Y&gt;=160&amp;&amp;Y&lt;=176&amp;&amp;X+12&gt;=P&amp;&amp;X&lt;=P+32&amp;&amp;V&gt;0 V=-V:S=S+10:BEEP 10,3:?&quot;GJ BOX 0 0 96 12 12 1&quot;:?&quot;GJ TEXT 8 2 5 SC:&quot;;S
+170 IF Y&gt;184 BEEP 40,20:?&quot;GJ TEXT 92 88 2 GAME OVER&quot;:WAIT 90:GOTO 20
+180 IF BTN() ?&quot;GJ PAD 0&quot;:?&quot;GJ TITLE OFF&quot;:?&quot;GJ MODE 0&quot;:LRUN 0
+190 WAIT 2:GOTO 50</code></pre>
+<h3>11. GraphicJack (GJ) Frame/Color/Skin/PAD Loop Demo（<code>gj_ui_demo</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) Frame/Color/Skin/PAD Loop Demo（<code>gj_ui_demo</code> / Slot 11 推奨）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（周囲に余白がある 320×240 以上のモデル）</li>
+<li><strong>Description</strong>: <code>GJ TCOL</code>（文字色）、<code>GJ BORDER</code>（外枠色）、<code>GJ SKIN</code>（<code>0..9</code>）、<code>GJ PAD</code>（<code>0..8</code>）、<code>GJ TITLE</code>、および <code>LED 1/0</code> の各パラメータを一定間隔で切り替えながらループ表示するデモプログラムです。</li>
+<li><strong>Controls</strong>: <code>RUN</code> で開始します。<code>BTN()</code> or <code>ESC</code> キーを押すと設定を標準に戻して終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_ui_demo"</code></li>
+</ul>
+<p><img src="../images/gj_ui_demo.png" alt="GJ UIパラメータデモ" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJ UI DEMO
+10 I=0
+20 @LOOP
+30 C=RND(15)+1:B=RND(16):S=RND(10):P=RND(9)
+40 ?&quot;GJ TCOL &quot;;C;&quot; 0&quot;
+50 ?&quot;GJ BORDER &quot;;B
+60 ?&quot;GJ SKIN &quot;;S
+70 ?&quot;GJ PAD &quot;;P
+80 ?&quot;GJ TITLE UI DEMO &quot;;I;&quot; S:&quot;;S;&quot; P:&quot;;P
+90 CLS:?&quot;=== GJ UI PARAMETER DEMO ===&quot;
+100 ?:?&quot;TCOL  : &quot;;C;&quot; / 0&quot;
+110 ?&quot;BORDER: &quot;;B
+120 ?&quot;SKIN  : &quot;;S;&quot; (0..9)&quot;
+130 ?&quot;PAD   : &quot;;P;&quot; (0..8)&quot;
+140 ?:?&quot;LED   : &quot;;I%2:LED I%2
+150 ?:?&quot;BTN/ESC: RESET &amp; EXIT&quot;
+160 FOR W=0 TO 45
+170 IF BTN()||INKEY()=27 GOTO @EXIT
+180 WAIT 2:NEXT
+190 I=(I+1)%12:GOTO @LOOP
+200 @EXIT
+210 LED 0:?&quot;GJ TCOL -1&quot;:?&quot;GJ BORDER -1&quot;:?&quot;GJ SKIN 0&quot;:?&quot;GJ PAD 0&quot;:?&quot;GJ TITLE OFF&quot;:END</code></pre>
+<h3>12. GraphicJack (GJ) 4-Way Coin Action（<code>gj_maze</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) 4-Way Coin Action（<code>gj_maze</code> / Slot 12 推奨）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（タッチ対応モデルで <code>PAD 2</code> 操作可）</li>
+<li><strong>Description</strong>: <code>GJ SKIN 1</code>・<code>GJ PAD 2</code>・<code>GJ TITLE</code> を使い、上下左右キーまたは仮想パッドでイチゴちゃんを動かして、敵モンスターを避けながらコインを集めるアクションゲームです。</li>
+<li><strong>Controls</strong>: ↑/↓/←/→ キーor <code>PAD 2</code> で移動、<code>BTN()</code>（<code>B</code> ボタン）で終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_maze"</code></li>
+</ul>
+<p><img src="../images/gj_maze.png" alt="GJ 4方向コイン集めアクション" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJ MAZE
+10 ?&quot;GJ MODE 2&quot;:?&quot;GJ SKIN 1&quot;:?&quot;GJ PAD 2&quot;:?&quot;GJ TITLE GJ MAZE&quot;
+20 ?&quot;GJ CLS 12&quot;:?&quot;GJ BOX 0 0 255 12 11 1&quot;:?&quot;GJ BOX 8 16 247 183 9 0&quot;
+30 X=120:Y=96:S=0:A=40:B=40:C=200:D=140:U=3:V=2
+40 ?&quot;GJ TEXT 8 2 5 SC:&quot;;S
+50 @LOOP
+60 K=INKEY():X=X-(K=28)*6+(K=29)*6:Y=Y-(K=30)*6+(K=31)*6
+70 IF K=32 X=X-(K=28)*6+(K=29)*6
+80 IF X&lt;12 X=12:ELSE IF X&gt;228 X=228
+90 IF Y&lt;20 Y=20:ELSE IF Y&gt;164 Y=164
+100 C=C+U:D=D+V:IF C&lt;12||C&gt;228 U=-U
+110 IF D&lt;20||D&gt;164 V=-V
+120 ?&quot;GJ PSPR 0 &quot;;X;&quot; &quot;;Y;&quot; 0 2&quot;
+130 ?&quot;GJ PSPR 1 &quot;;A;&quot; &quot;;B;&quot; 5 2&quot;
+140 ?&quot;GJ PSPR 2 &quot;;C;&quot; &quot;;D;&quot; 8 2&quot;
+150 IF ABS(X-A)&lt;14&amp;&amp;ABS(Y-B)&lt;14 S=S+10:BEEP 10,3:A=16+RND(208):B=24+RND(136):?&quot;GJ BOX 0 0 96 12 11 1&quot;:?&quot;GJ TEXT 8 2 5 SC:&quot;;S
+160 IF ABS(X-C)&lt;12&amp;&amp;ABS(Y-D)&lt;12 BEEP 40,20:?&quot;GJ TEXT 92 88 2 GAME OVER&quot;:WAIT 90:GOTO 20
+170 IF BTN() ?&quot;GJ PAD 0&quot;:?&quot;GJ SKIN 0&quot;:?&quot;GJ TITLE OFF&quot;:?&quot;GJ MODE 0&quot;:LRUN 0
+180 WAIT 2:GOTO 50</code></pre>
+<h3>13. GraphicJack (GJ) PADKEY Custom Piano（<code>gj_pad_piano</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) PADKEY Custom Piano（<code>gj_pad_piano</code> / Slot 13 推奨）</li>
+<li><strong>Target Boards</strong>: LCD・タッチ搭載モデル</li>
+<li><strong>Description</strong>: <code>GJ PADKEY</code> を使って <code>PAD 2</code> の左右 6 ボタンの表示ラベルと送信キーを <code>C, D, E, F, G, A</code> に書き換え、タッチで音階を演奏できるサンプルです。</li>
+<li><strong>Controls</strong>: 左右の仮想パッド（<code>C〜A</code>）またはキーボードの <code>C〜A</code> キーで演奏、<code>ESC</code> キーで <code>GJ RESET</code> して終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_pad_piano"</code></li>
+</ul>
+<p><img src="../images/gj_pad_piano.png" alt="GJ PADKEY カスタム音階ピアノ" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJ PAD PIANO
+10 ?&quot;GJ MODE 2&quot;:?&quot;GJ SKIN 1&quot;:?&quot;GJ PAD 2&quot;:?&quot;GJ TITLE PAD PIANO&quot;
+20 ?&quot;GJ PADKEY 0 67 C&quot;:?&quot;GJ PADKEY 1 68 D&quot;:?&quot;GJ PADKEY 2 69 E&quot;
+30 ?&quot;GJ PADKEY 4 70 F&quot;:?&quot;GJ PADKEY 5 71 G&quot;:?&quot;GJ PADKEY 3 65 A&quot;
+40 ?&quot;GJ CLS 12&quot;:?&quot;GJ TEXT 24 40 5 TOUCH SIDE PAD!&quot;
+50 ?&quot;GJ TEXT 24 72 1 L: C  D  E&quot;
+60 ?&quot;GJ TEXT 24 92 1 R: F  G  A&quot;
+70 ?&quot;GJ TEXT 24 140 15 ESC: EXIT&quot;
+80 @LOOP
+90 K=INKEY()
+100 IF K=67 PLAY&quot;O4C8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+110 IF K=68 PLAY&quot;O4D8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+120 IF K=69 PLAY&quot;O4E8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+130 IF K=70 PLAY&quot;O4F8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+140 IF K=71 PLAY&quot;O4G8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+150 IF K=65 PLAY&quot;O4A8&quot;:?&quot;GJ PSPR 0 112 108 11 2&quot;
+160 IF K=27 GOTO @EXIT
+170 WAIT 1:GOTO @LOOP
+180 @EXIT
+190 ?&quot;GJ RESET&quot;:?&quot;GJ MODE 0&quot;:LRUN 0</code></pre>
+<h3>14. GraphicJack (GJ) Theme Customizer &amp; Save Tool（<code>gj_theme</code>）</h3>
+<ul>
+<li><strong>Name</strong>: GraphicJack (GJ) Theme Customizer &amp; Save Tool（<code>gj_theme</code> / Slot 14 推奨）</li>
+<li><strong>Target Boards</strong>: LCD 搭載モデル（周囲に余白があるモデル）</li>
+<li><strong>Description</strong>: <code>TCOL</code>・<code>BORDER</code>・<code>SKIN</code>・<code>PAD</code>・<code>VLED</code> を切り替えてプレビューし、気に入った設定を <code>GJ SAVE</code> で本体デフォルトとして保存（<code>GJ RESET</code> で初期化）できるツールです。</li>
+<li><strong>Controls</strong>: ↑/↓（or <code>PAD 2</code>）で項目選択、←/→ で値変更、<code>A</code> / <code>S</code> で <code>GJ SAVE</code>、<code>R</code> で <code>GJ RESET</code>、<code>ESC</code> / <code>BTN()</code> で終了します。</li>
+<li><strong>Download</strong>: <code>?"MJ GSP gj_theme"</code></li>
+</ul>
+<p><img src="../images/gj_theme.png" alt="GJ 見た目カスタム＆保存ツール" width="135"></p>
+<pre><code>NEW
+1 &#x27;GJ THEME
+10 T=1:B=0:S=1:P=2:V=1:M=0:GSB 200
+20 @LOOP
+30 K=INKEY():IF !K WAIT 2:GOTO 30
+40 IF K=30 M=(M+4)%5:GSB 200
+50 IF K=31 M=(M+1)%5:GSB 200
+60 IF K=29 D=1:GSB 300
+70 IF K=28 D=-1:GSB 300
+80 IF K=32||K=83 ?&quot;GJ SAVE&quot;:BEEP 10,4:LC 2,18:?&quot;SAVED!   &quot;
+90 IF K=82 ?&quot;GJ RESET&quot;:BEEP 30,6:T=1:B=0:S=0:P=0:V=1:GSB 200
+100 IF K=27||BTN() END
+110 GOTO 30
+200 ?&quot;GJ TCOL &quot;;T;&quot; 0&quot;:?&quot;GJ BORDER &quot;;B:?&quot;GJ SKIN &quot;;S:?&quot;GJ PAD &quot;;P:?&quot;GJ VLED &quot;;V:?&quot;GJ TITLE GJ THEME&quot;
+210 CLS:?&quot;=== GJ THEME TOOL ===&quot;
+220 ?CHR$(62*(M=0)+32);&quot; 1.TCOL  : &quot;;T
+230 ?CHR$(62*(M=1)+32);&quot; 2.BORDER: &quot;;B
+240 ?CHR$(62*(M=2)+32);&quot; 3.SKIN  : &quot;;S
+250 ?CHR$(62*(M=3)+32);&quot; 4.PAD   : &quot;;P
+260 ?CHR$(62*(M=4)+32);&quot; 5.VLED  : &quot;;V
+270 ?:?&quot;A/S:SAVE R:RESET ESC:END&quot;:RTN
+300 IF M=0 T=(T+16+D)%16
+310 IF M=1 B=(B+16+D)%16
+320 IF M=2 S=(S+10+D)%10
+330 IF M=3 P=(P+9+D)%9
+340 IF M=4 V=(V+3+D)%3
+350 GSB 200:RTN</code></pre>
+  </div>
+</body>
+</html>
