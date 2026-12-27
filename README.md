@@ -16,6 +16,7 @@ M5Stack 社の ESP32 / RISC-V マイコンシリーズおよび汎用 ESP32 ボ�
 - **サンプルプログラム集**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack コマンドリファレンス（`IJM5Stack` 対応表付き）**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html)
 - **仮想パッド（`GJ PAD`）＆ 画面レイアウトガイド**: [GJPadGuide.md](GJPadGuide.md) / [GJPadGuide.html](GJPadGuide.html)
+- **Web キーボード &amp; Wi-Fi 接続ガイド（QR / `APL` / `APC` / `SVR`）**: [WEBKBD_GUIDE.md](WEBKBD_GUIDE.md) / [HTML版](docs/webkbd-guide.html)（[English](en/WEBKBD_GUIDE.md)）
 - **IchigoJam-T 変換基板（ガーバー＆配線図・全12機種）**: [docs/pcb/index.html](docs/pcb/index.html)
   - M5Stamp / M5Atom: [Stamp C3U](docs/pcb/stamp_c3u/index.html) / [Stamp S3](docs/pcb/stamp_s3/index.html) / [Stamp Pico](docs/pcb/stamp_pico/index.html) / [Atom Lite/Matrix](docs/pcb/atom_lite/index.html) / [AtomS3](docs/pcb/atoms3/index.html)
   - M5Stack / M5Stick（L字等）: [M5Stack Core](docs/pcb/m5stack_core/index.html) / [M5StickC Plus/Plus2](docs/pcb/stickc_plus/index.html) / [M5StickS3](docs/pcb/stick_s3/index.html)

@@ -16,6 +16,7 @@ In addition to the standard IchigoJam BASIC command set, this firmware includes 
 - **Sample Programs**: [SAMPLES.md](SAMPLES.md) / [SAMPLES.html](SAMPLES.html)
 - **MicJack Command Reference (`IJM5Stack` Support Matrix)**: [MJRefer.md](MJRefer.md) / [MJRefer.html](MJRefer.html) ([日本語版](../MJRefer.md))
 - **Virtual Pad (`GJ PAD`) & Screen Layout Guide**: [GJPadGuide.md](GJPadGuide.md) / [GJPadGuide.html](GJPadGuide.html) ([日本語版](../GJPadGuide.md))
+- **Web Keyboard & Wi-Fi Setup Guide (QR / `APL` / `APC` / `SVR`)**: [WEBKBD_GUIDE.md](WEBKBD_GUIDE.md) / [HTML](../docs/webkbd-guide-en.html) ([日本語版](../WEBKBD_GUIDE.md))
 - **IchigoJam-T Adapter PCBs (Gerbers & Schematics — 12 Boards)**: [docs/pcb/index.html](../docs/pcb/index.html)
   - M5Stamp / M5Atom: [Stamp C3U](../docs/pcb/stamp_c3u/index.html) / [Stamp S3](../docs/pcb/stamp_s3/index.html) / [Stamp Pico](../docs/pcb/stamp_pico/index.html) / [Atom Lite/Matrix](../docs/pcb/atom_lite/index.html) / [AtomS3](../docs/pcb/atoms3/index.html)
   - M5Stack / M5Stick: [M5Stack Core](../docs/pcb/m5stack_core/index.html) / [M5StickC Plus/Plus2](../docs/pcb/stickc_plus/index.html) / [M5StickS3](../docs/pcb/stick_s3/index.html)
